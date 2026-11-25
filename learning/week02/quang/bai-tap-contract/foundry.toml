@@ -1,0 +1,7 @@
+[profile.default]
+src = "src"
+test = "test"
+out = "out"
+libs = ["../lab-sinh-vien/lib"]
+remappings = ["forge-std/=../lab-sinh-vien/lib/forge-std/src/"]
+solc_version = "0.8.24"
