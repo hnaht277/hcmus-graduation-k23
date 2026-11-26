@@ -93,4 +93,4 @@ Một lượt lỗi định dạng vẫn tính vào số lượt của đề. N�
 
 ## 5. Bảng chấm mẫu
 
-Xem [CSV](bang_cham_mau.csv) và [ví dụ Lab 3](vi_du_cham_lab3.md). Cột `vuln_type` dùng mã chuẩn nếu đã quy đổi được. `result` nhận `TP`, `FP` hoặc `miss`. Chỉ hàng `miss` có `reason` là `FN` được tính vào FN của điểm chính. Tra output gốc và đáp án để đối chiếu thêm theo `id`, file và mức nghiêm trọng.
+Xem [CSV](examples/sample-scoring.csv) và [ví dụ Lab 3](examples/lab-3-scoring-example.md). Cột `vuln_type` dùng mã chuẩn nếu đã quy đổi được. `result` nhận `TP`, `FP` hoặc `miss`. Chỉ hàng `miss` có `reason` là `FN` được tính vào FN của điểm chính. Tra output gốc và đáp án để đối chiếu thêm theo `id`, file và mức nghiêm trọng.

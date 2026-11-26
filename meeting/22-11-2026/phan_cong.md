@@ -147,7 +147,7 @@ Thiếu 1 trong 3 điều kiện thì **không tính** là tìm đúng, kể c�
 
 ### 7.5. Kết quả cần nộp
 
-- File luật chấm `scoring_rules_v1.md` trên repo, gồm các mục 7.1–7.4 ở trên đã chốt.
+- File luật chấm `docs/evaluation/scoring-rules.md` trên repo, gồm các mục 7.1–7.4 ở trên đã chốt.
 - **[ĐX]** Bảng chấm mẫu (CSV/Excel) có các cột: `ma_de`, `model`, `lan_chay`, `loai_loi`, `ham`, `dong`, `ket_qua` (TP/FP/trượt), `ly_do`, `nguoi_cham`. Cả nhóm dùng chung bảng này khi chấm ngày 05/12.
 - **Một ví dụ chấm hoàn chỉnh** (lấy 1 đề lab), để cả nhóm chấm theo cùng một cách.
 

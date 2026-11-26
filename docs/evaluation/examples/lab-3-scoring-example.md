@@ -1,6 +1,6 @@
 # Ví dụ chấm Lab 3 qua 4 lượt giả lập
 
-Ví dụ áp dụng các đề xuất trong [luật chấm v1](scoring_rules_v1.md). `LAB3-SAMPLE` là mã minh họa, `mock_gemini` là nhãn của dữ liệu dựng để kiểm tra cách tính. Dữ liệu dùng bốn lượt để minh họa cách tính trung bình và độ ổn định.
+Ví dụ áp dụng các đề xuất trong [luật chấm v1](../scoring-rules.md). `LAB3-SAMPLE` là mã minh họa, `mock_gemini` là nhãn của dữ liệu dựng để kiểm tra cách tính. Dữ liệu dùng bốn lượt để minh họa cách tính trung bình và độ ổn định.
 
 ## 1. Đáp án dùng để đối chiếu
 
@@ -85,4 +85,4 @@ JSON bên dưới ghi bốn phản hồi theo thứ tự lượt. Dấu ngoặc 
 | Độ ổn định của lỗi đáp án | Tìm đúng ở lượt 1 và 2, tương ứng `2/4 = 50%` |
 | Cảnh báo ngoài điểm chính | 1 cảnh báo Low cần review |
 
-[Bảng chấm CSV](bang_cham_mau.csv) minh họa cách nhập các kết quả trên. Các dòng `miss` có lý do `FN` dùng số dòng của đáp án. Dòng `invalid_format` của lượt 4 vẫn được lưu ngoài dòng `FN` để nhóm theo dõi chất lượng định dạng phản hồi.
+[Bảng chấm CSV](sample-scoring.csv) minh họa cách nhập các kết quả trên. Các dòng `miss` có lý do `FN` dùng số dòng của đáp án. Dòng `invalid_format` của lượt 4 vẫn được lưu ngoài dòng `FN` để nhóm theo dõi chất lượng định dạng phản hồi.

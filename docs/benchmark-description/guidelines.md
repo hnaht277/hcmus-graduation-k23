@@ -46,4 +46,4 @@ Sao chép [template](template.md) vào `description.md` của đề, rồi đi�
 ## Tham chiếu
 
 - [Phân công ngày 22/11, mục 2 và 8.4](../../meeting/22-11-2026/phan_cong.md).
-- [Quy ước tên file và thư mục của Khang, mục 2 và 4](../../task_n_output/Khang/benchmark-naming-and-folder-conventions.md).
+- [Quy ước tên file và thư mục của Khang, mục 2 và 4](../benchmark-conventions/naming-and-folder-structure.md).
