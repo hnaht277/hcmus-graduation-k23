@@ -9,12 +9,13 @@
 5. Thư mục `reference/`
 6. Chạy test Foundry
 7. Đề mức 4 nhiều file
+8. Branch và merge đề
 
 ---
 
 ## 1. Cấu trúc thư mục
 
-Repo tổ chức theo mức độ khó để người soạn và người chấm dễ tìm. AI không bao giờ thấy cấu trúc này, vì lúc chạy chỉ gửi `description.md` và các file trong `task_files` (xem mục 2).
+Kho đề nằm trên branch `dev` (mục 8). Repo tổ chức theo mức độ khó để người soạn và người chấm dễ tìm. AI không bao giờ thấy cấu trúc này, vì lúc chạy chỉ gửi `description.md` và các file trong `task_files` (xem mục 2).
 
 ```
 benchmark/
@@ -23,7 +24,7 @@ benchmark/
 ├── lib/
 │   └── forge-std/             # submodule, chỉ dùng cho test của kho đề
 ├── schema/
-│   └── answer_key.schema.json # schema của My
+│   └── answer_key.schema.json # bản copy schema của My (mục 8)
 ├── level-1/
 │   └── <thư mục đề>/         # 1 thư mục = 1 đề (mục 3)
 ├── level-2/
@@ -78,10 +79,10 @@ benchmark/level-2/L2-001/
 
 ### 3.2. Lấy số mới
 
-Trong cùng một mức, 2 người có thể lấy trùng số kế tiếp. Để tránh trùng:
+Trong cùng một mức, 2 người có thể lấy trùng số kế tiếp. Cách làm:
 
-1. Trước khi tạo đề, thêm 1 dòng vào bảng đăng ký trong `benchmark/README.md` với số kế tiếp của mức đó, rồi commit và push ngay.
-2. Nếu lúc push bị conflict ở bảng (người khác vừa lấy số đó), lấy số kế tiếp.
+1. Khi soạn đề, thêm 1 dòng vào bảng đăng ký trong `benchmark/README.md` với số kế tiếp của mức đó, ngay trong branch và PR của đề (mục 8).
+2. Nếu trước khi merge đã có PR khác vào `dev` dùng số đó (thường thấy qua conflict ở bảng), lấy số kế tiếp, đổi tên thư mục đề và `task_id`. Đề chưa merge nên không cần ghi vào bảng "Đổi mã".
 
 | `task_id` | Người soạn | Nguồn | Mô tả ngắn |
 | --- | --- | --- | --- |
@@ -185,3 +186,19 @@ benchmark/level-4/<thư mục đề>/
 ### 7.3. Chạy test
 
 Dự án thật thường có thư viện và remapping riêng, nên đề mức 4 có Foundry project riêng trong `reference/` (ngoại lệ so với `foundry.toml` chung ở mục 6). Dự án gốc dùng Hardhat thì test chứng minh lỗi vẫn viết bằng Foundry. `foundry.toml` chung ở mục 6 bỏ qua `level-4/` bằng `skip`, vì nếu biên dịch chung sẽ báo lỗi thiếu thư viện. Test của mỗi đề mức 4 chạy trong `reference/` của đề đó (`cd reference && forge test`).
+
+## 8. Branch và merge đề
+
+| Branch | Chứa |
+| --- | --- |
+| `documentation` | Tài liệu, quy định, biên bản họp. Đọc quy ước ở đây |
+| `dev` | Kho đề `benchmark/`, sau này có thêm code của app. Không chứa `docs/` |
+
+Quy trình đưa một đề lên:
+
+1. Tạo branch từ `dev`, đặt tên theo `AGENTS.md`, ví dụ `feat/SCRUM-25-clubfund-task`.
+2. Chỉ commit phần thuộc đề: thư mục đề và dòng đăng ký trong `benchmark/README.md`. Sửa tài liệu thì làm branch riêng từ `documentation`.
+3. Mở PR vào `dev`, mỗi ticket Jira một PR.
+4. Merge khi `forge test` của đề pass và người review đồng ý.
+
+`answer.json` cần schema để kiểm tra, nên `dev` có bản copy ở `benchmark/schema/answer_key.schema.json`. Bản gốc vẫn ở `docs/benchmark-conventions/schema/` trên `documentation`. Sửa schema thì sửa cả hai bản.
