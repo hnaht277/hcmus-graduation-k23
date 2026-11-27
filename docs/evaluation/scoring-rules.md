@@ -1,24 +1,30 @@
-# Luật chấm điểm v1 cho kết quả kiểm định smart contract
+# Quy tắc chấm điểm kết quả kiểm định smart contract
 
-Đối chiếu ngày 26/11/2026 với [quy ước đáp án và ma trận nghiêm trọng của My](My/answer-schema-and-severity-matrix.md) và [JSON Schema v1.0](My/schema/answer_key.schema.json). `[BB]` là quy tắc từ biên bản 22/11. `[ĐX]` là đề xuất cần nhóm chốt.
+Định dạng đáp án và cách gán mức nghiêm trọng đã được đối chiếu ngày 26/11/2026. [Quy ước đáp án và ma trận nghiêm trọng](../benchmark-conventions/answer-schema-and-severity-matrix.md) · [JSON Schema v1.0](../benchmark-conventions/schema/answer_key.schema.json)
 
-## 1. Đầu vào và định dạng kết quả AI
+## 1. Chuẩn bị dữ liệu cho mỗi lượt chấm
 
-| Đầu vào | Quy ước |
-| --- | --- |
-| Bản đề | `[BB]` AI nhận `task.sol` và 2–3 câu mô tả chức năng. Người chấm dùng chính file đã gửi cho AI để đối chiếu số dòng. |
-| Đáp án nội bộ | `answer_key.json` theo schema của My. Đọc `vulnerabilities` và dùng `id` để định danh từng lỗi, `vuln_type` và `accepted_alt_types` để so loại, `contract` và `function` để so vị trí, `line_start` và `line_end` để so dòng. Dùng `severity` của từng lỗi để phân nhóm điểm. |
-| Kết quả AI | `[ĐX]` Một đối tượng JSON có mảng `findings`. Mỗi phần tử có sáu trường bắt buộc bên dưới. **Thanh** đưa định dạng đã duyệt vào prompt chuẩn hóa. |
-| Tên loại lỗi | AI dùng tên tiếng Anh tự do trong `vuln_type`. Người chấm quy đổi theo mã và tên gọi khác ở mục 1.2 của My. Tên chưa có trong bảng được review theo nguyên nhân gốc rồi thống nhất cách quy đổi cho các lượt. Bảng mã và đáp án dùng nội bộ. |
+| Dữ liệu          | Cách sử dụng                                                                                                                                                   |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bản đề           | `[BB]` AI nhận mã nguồn Solidity của đề, thường là `task.sol`, và 2–3 câu mô tả chức năng. Người chấm đối chiếu số dòng trên đúng bản mã nguồn đã gửi cho AI.  |
+| Đáp án nội bộ    | Dùng `answer_key.json` theo schema v1.0. Trong mảng `vulnerabilities`, mỗi `id` định danh một lỗi. Dùng `severity` của từng lỗi để xác định phạm vi tính điểm. |
+| Phản hồi của AI  | `[ĐX]` Lưu nguyên văn phản hồi của mỗi lượt để đối chiếu.                                                                                                      |
+| Bảng mã loại lỗi | Dùng nội bộ cùng với đáp án. Tra mục 1.2 của quy ước đáp án để quy đổi tên lỗi do AI hoặc Slither báo.                                                         |
 
-| Trường kết quả AI    | Kiểu và quy ước đề xuất                                                                                                 |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `vuln_type`          | Chuỗi tên loại lỗi do AI mô tả. |
-| `contract`           | Chuỗi tên contract, giữ nguyên chữ hoa/thường.                                                                          |
-| `function`           | Chuỗi tên hàm, giữ nguyên chữ hoa/thường. Theo My, vị trí đặc biệt dùng `constructor`, `receive`, `fallback`, tên modifier hoặc `<state>`. `[ĐX]` Nếu cần phân biệt overload, dùng chữ ký gồm tên và kiểu tham số trong cả hai nguồn. |
-| `line`               | Số nguyên từ 1, đếm cả dòng trống trong file đề tương ứng. Dùng `null` khi AI xác định được hàm nhưng chưa xác định được dòng. |
-| `severity`           | Một trong `High`, `Medium`, `Low`, `Informational`.                                                                     |
-| `description`        | Chuỗi mô tả ngắn phát hiện.                                                                                             |
+### Định dạng phản hồi AI
+
+`[ĐX]` Phản hồi là một đối tượng JSON thuần có mảng `findings`. Nếu AI không có phát hiện, phản hồi hợp lệ là `{"findings": []}`. Mỗi phát hiện phải có đủ sáu trường trong bảng.
+
+| Trường        | Giá trị                                                                                                                                                                                                                                                 |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `vuln_type`   | Tên loại lỗi bằng tiếng Anh do AI tự mô tả.                                                                                                                                                                                                             |
+| `contract`    | Tên contract, đúng chữ hoa và chữ thường.                                                                                                                                                                                                               |
+| `function`    | Tên hàm, đúng chữ hoa và chữ thường. Dùng `constructor`, `receive`, `fallback`, tên modifier hoặc `<state>` cho vị trí tương ứng. Nếu cần phân biệt các hàm trùng tên (overload), dùng chữ ký gồm tên hàm và kiểu tham số trong cả phản hồi lẫn đáp án. |
+| `line`        | Số nguyên từ 1, đếm cả dòng trống. Dùng `null` khi xác định được hàm mà chưa xác định được dòng.                                                                                                                                                        |
+| `severity`    | Một trong bốn giá trị `High`, `Medium`, `Low`, `Informational`.                                                                                                                                                                                         |
+| `description` | Mô tả ngắn về phát hiện.                                                                                                                                                                                                                                |
+
+`[ĐX]` Nếu `task_files` có nhiều file, mỗi phát hiện phải có thêm trường `file` với đường dẫn khớp chính xác trường `file` của lỗi trong đáp án. Nếu đề có một file và AI bỏ qua trường này, lấy đường dẫn từ `task_files`.
 
 ```json
 {
@@ -27,7 +33,7 @@
       "vuln_type": "<issue name>",
       "contract": "<contract name>",
       "function": "<function name>",
-      "line": 1,
+      "line": 58,
       "severity": "Medium",
       "description": "<brief description>"
     }
@@ -35,62 +41,78 @@
 }
 ```
 
-`[ĐX]` Prompt của Thanh yêu cầu một đối tượng JSON thuần với các trường bắt buộc ở trên. Khi AI không có phát hiện, kết quả hợp lệ là `{"findings": []}`. Nội dung mẫu trong dấu `< >` biểu thị chỗ AI điền. Lưu output gốc của mỗi lượt để có thể đối chiếu lại.
-
-`[ĐX]` Khi `task_files` có nhiều file, yêu cầu thêm `file` trong từng phát hiện và đối chiếu chính xác đường dẫn với `file` của lỗi trong đáp án. Với một file, có thể suy ra file từ `task_files` khi AI bỏ qua trường này.
+Các giá trị trong dấu `< >` là chỗ điền nội dung thực tế.
 
 ## 2. Đối chiếu phát hiện với đáp án
 
-Một phát hiện đạt điều kiện tìm đúng khi thỏa cả ba tiêu chí `[BB]`:
+`[BB]` Một phát hiện khớp với lỗi trong đáp án khi đạt cả ba tiêu chí sau.
 
-1. **Đúng loại lỗi** khi mã đã quy đổi trùng `vuln_type` hoặc một mục trong `accepted_alt_types` của chính lỗi đó. Người soạn điền các mã thay thế trước khi chấm. Với mã `other`, xác nhận mô tả nói về cùng nguyên nhân gốc.
-2. **Đúng hàm trong đúng contract.**
-3. **Đúng vị trí trong khoảng sai số ±2 dòng**, tính cả hai đầu. Kiểm tra `line_start − 2 ≤ line ≤ line_end + 2` trên file tương ứng. Lỗi một dòng có `line_start = line_end`. Theo quy ước của My, khoảng đáp án bao tối đa 5 dòng trực tiếp liên quan.
+| Tiêu chí                     | Cách kiểm tra                                                                                                                                                                                                                                                                                                                             |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Đúng loại lỗi                | Quy đổi tên AI báo về mã chuẩn. Mã phải trùng `vuln_type` hoặc một mã trong `accepted_alt_types` của lỗi đang xét. Người soạn đề điền các mã thay thế trước khi chấm. Với mã `other`, đọc mô tả để xác nhận cùng nguyên nhân gốc. Nếu tên chưa có trong bảng mã, rà soát nguyên nhân gốc và thống nhất cách quy đổi để dùng cho mọi lượt. |
+| Đúng hàm trong đúng contract | So khớp chính xác `contract` và `function` trên file tương ứng.                                                                                                                                                                                                                                                                           |
+| Đúng khoảng dòng             | Chấp nhận sai số ±2 dòng, kể cả hai đầu. Với lỗi một dòng, `line_start = line_end`. Ví dụ, đáp án ở dòng 58 chấp nhận các dòng từ 56 đến 60. Với lỗi trải trên một khoảng, áp dụng `line_start − 2 ≤ line ≤ line_end + 2`. Khoảng trong đáp án chỉ bao tối đa 5 dòng trực tiếp liên quan theo quy ước đáp án.                             |
 
-`[ĐX]` Ghép mỗi phát hiện với tối đa một lỗi đáp án và mỗi lỗi đáp án với tối đa một phát hiện. Ghép cảnh báo High/Medium với lỗi đáp án High/Medium trước để tính điểm chính. Với nhiều lỗi có vùng dòng giao nhau, chọn cách ghép được nhiều cặp hợp lệ nhất. Nếu có nhiều cách ghép cùng số cặp, ưu tiên lỗi theo thứ tự trong đáp án, rồi đến phát hiện theo thứ tự trong output. Một cảnh báo High/Medium còn dư mà chỉ khớp các lỗi High/Medium đã được ghép được ghi `duplicate`. Các cảnh báo còn lại xử lý theo mục 3.
+`[ĐX]` Để tính điểm chính, ghép các báo cáo của AI với các lỗi đáp án trước. Mỗi phát hiện và mỗi lỗi đáp án chỉ được dùng trong tối đa một cặp. Nếu nhiều cách ghép cùng thỏa tiêu chí, chọn cách tạo nhiều cặp nhất. Khi số cặp bằng nhau, ưu tiên theo thứ tự lỗi trong `vulnerabilities`, rồi theo thứ tự phát hiện trong `findings`. Nếu một cảnh báo High/Medium còn dư chỉ khớp với các lỗi High/Medium đã có cặp, ghi `duplicate`. Xử lý các cảnh báo còn lại theo mục 3.
 
-`[ĐX]` Khi một phát hiện gần khớp, ghi lý do cụ thể như `wrong_type`, `wrong_file`, `wrong_contract`, `wrong_function`, `line_out_of_range` hoặc `missing_line`. Người chấm có thể ghi nhiều lý do nếu phù hợp. Một cảnh báo sai vị trí vẫn đi qua quy trình review nếu AI gán High/Medium.
+`[ĐX]` Khi một phát hiện gần khớp, ghi lý do cụ thể. Có thể ghi nhiều lý do cho cùng một phát hiện.
 
-## 3. Xử lý cảnh báo và khóa kết quả
+| Mã lý do            | Khi sử dụng                               |
+| ------------------- | ----------------------------------------- |
+| `wrong_type`        | Sai loại lỗi sau khi quy đổi.             |
+| `wrong_file`        | Sai file chứa lỗi.                        |
+| `wrong_contract`    | Sai tên contract.                         |
+| `wrong_function`    | Sai tên hàm hoặc vị trí đặc biệt.         |
+| `line_out_of_range` | Dòng được báo nằm ngoài khoảng chấp nhận. |
+| `missing_line`      | Trường `line` có giá trị `null`.          |
 
-| Tình huống                             | Xử lý                                                                                                                                                                                                                     |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| High/Medium khớp đáp án High/Medium    | `[ĐX]` Ghi `TP` cho cặp đã ghép trong phạm vi điểm chính. Hai mức `High` và `Medium` có thể lệch nhau. Ghi nhận mức lệch để phân tích.                                                                                    |
-| High/Medium chưa khớp đáp án           | `[BB]` Review thủ công. Nếu cảnh báo sai, ghi `FP`. Nếu phát hiện là lỗi thật chưa có trong đáp án, cập nhật đáp án qua review và xem xét chuyển đề Mức 2 lên Mức 3 khi phát hiện thêm lỗi ở hàm hoặc contract liên quan. |
-| High/Medium khớp một lỗi đáp án Low    | `[ĐX]` Ghi `severity_overrated` để review. Cặp này nằm ngoài điểm chính.                                                                                                                                                            |
-| AI gán Low/Informational               | `[BB]` Ghi riêng để review thủ công, ngoài điểm chính. `[ĐX]` Nếu lỗi chuẩn High/Medium chỉ được AI báo ở mức này, lỗi chuẩn vẫn là `FN` trong điểm chính.                                                                |
-| Phát hiện trùng                        | `[ĐX]` Giữ một kết quả tính điểm cho mỗi lỗi. Các phát hiện trùng được ghi `duplicate` và bỏ khỏi phép tính. Nếu nhiều cảnh báo thừa cùng mô tả một lỗi và review kết luận chúng trùng nhau, chỉ tính một kết quả review. |
-| Không phản hồi hoặc JSON sai định dạng | `[ĐX]` Ghi `invalid_format`, chấm như lượt chạy không có phát hiện. `line: null` là giá trị hợp lệ và xử lý với lý do `missing_line` ở cấp phát hiện.                                                                        |
+## 3. Rà soát cảnh báo và chốt kết quả
 
-`[ĐX]` Chỉ tổng hợp điểm chính thức sau khi review xong. Khi bổ sung lỗi đã xác minh vào đáp án, điền `found_by` theo dạng `ai:<model>`, dùng ma trận của My để gán `severity` từ `impact` và `likelihood`, rồi cập nhật `task_severity` theo mức cao nhất của các lỗi. Dùng cùng một phiên bản đáp án để chấm lại mọi output đã lưu của đề. Với cảnh báo còn chờ review, ghi `pending_review` để theo dõi.
+| Tình huống                                               | Cách xử lý                                                                                                                                                                                                                                        |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AI báo High/Medium và đã ghép với lỗi đáp án High/Medium | `[ĐX]` Ghi một `TP`, kể cả khi hai mức nghiêm trọng khác nhau. Ghi lại chênh lệch để phân tích.                                                                                                                                                   |
+| AI báo High/Medium và chưa khớp lỗi nào trong đáp án     | `[BB]` Rà soát thủ công, kể cả khi sai vị trí. Nếu xác nhận cảnh báo sai, ghi `FP`. Nếu xác nhận lỗi thật chưa có trong đáp án, bổ sung qua rà soát. Với đề Mức 2, xem xét chuyển lên Mức 3 khi phát hiện thêm lỗi ở hàm hoặc contract liên quan. |
+| AI báo High/Medium và khớp lỗi đáp án Low                | `[ĐX]` Ghi `severity_overrated` để rà soát. Cặp này nằm ngoài điểm chính.                                                                                                                                                                         |
+| AI báo Low/Informational                                 | `[BB]` Ghi riêng để rà soát thủ công, ngoài điểm chính. `[ĐX]` Nếu AI chỉ báo một lỗi đáp án High/Medium ở các mức này, lỗi đáp án vẫn là `FN` trong điểm chính.                                                                                  |
+| Phát hiện trùng                                          | `[ĐX]` Ghi `duplicate` cho bản lặp và loại khỏi phép tính. Nếu nhiều cảnh báo dư được xác nhận là cùng một lỗi khi rà soát, chỉ ghi nhận một kết quả rà soát.                                                                                     |
+| Thiếu phản hồi hoặc phản hồi sai định dạng               | `[ĐX]` Ghi `invalid_format` cho cả lượt và chấm như một lượt không có phát hiện. `line: null` hợp lệ và chỉ ghi `missing_line` cho phát hiện đó.                                                                                                  |
 
-## 4. Cách tính điểm
+`[ĐX]` Ghi `pending_review` cho cảnh báo còn chờ rà soát. Chỉ tổng hợp điểm chính thức khi đã xử lý hết các cảnh báo cần rà soát. Khi bổ sung lỗi do AI phát hiện, ghi `found_by` theo dạng `ai:<model>`, tra ma trận để gán `severity` từ `impact` và `likelihood`, rồi cập nhật `task_severity` theo mức cao nhất của các lỗi. Sau khi cập nhật, chấm lại mọi phản hồi đã lưu của đề theo cùng một phiên bản đáp án.
+
+## 4. Tính và tổng hợp điểm
 
 ### Một lượt chạy
 
-`[ĐX]` Điểm chính xét **lỗi đáp án High/Medium** và **cảnh báo AI High/Medium**. `TP` là cặp hợp lệ trong phạm vi này. `FP` là cảnh báo đã review và kết luận báo sai. `FN` là lỗi đáp án High/Medium chưa có `TP` tương ứng trong lượt.
+`[ĐX]` Điểm chính xét lỗi đáp án High/Medium và cảnh báo AI High/Medium. Đếm `TP` theo số cặp hợp lệ, `FP` theo số cảnh báo đã xác nhận là báo sai, và `FN` theo số lỗi đáp án High/Medium chưa có `TP`.
 
-| Chỉ số    | Công thức và trường hợp biên                                                                           |
-| --------- | ------------------------------------------------------------------------------------------------------ |
-| Recall    | `TP / (TP + FN)`. Nếu đề không có lỗi đáp án High/Medium, ghi `N/A`.                                   |
-| Precision | `TP / (TP + FP)`. Nếu lượt không có `TP` hay `FP`, ghi `N/A` và báo số lượt này cùng kết quả tổng hợp. |
+| Chỉ số                                                          | Cách tính        | Khi nào ghi `N/A`                                           |
+| --------------------------------------------------------------- | ---------------- | ----------------------------------------------------------- |
+| Recall, tỷ lệ tìm được lỗi trong đáp án                         | `TP / (TP + FN)` | Đề có 0 lỗi đáp án High/Medium.                             |
+| Precision, tỷ lệ cảnh báo đúng trong số cảnh báo được tính điểm | `TP / (TP + FP)` | Lượt có 0 `TP` và 0 `FP`. Báo số lượt như vậy khi tổng hợp. |
 
-Một lượt lỗi định dạng vẫn tính vào số lượt của đề. Nếu đề có lỗi đáp án High/Medium thì lượt đó có Recall bằng 0 và Precision là `N/A` theo công thức trên.
+Lượt `invalid_format` vẫn tính vào tổng số lượt. Nếu đề có lỗi đáp án High/Medium, lượt này có Recall bằng 0 và Precision là `N/A`.
 
-`[ĐX]` Báo thêm **Recall trên toàn bộ đáp án** để đối chiếu với quy ước mẫu số của My. Công thức là số `id` trong `vulnerabilities` có phát hiện khớp sau review chia cho số phần tử của `vulnerabilities`. Giữ các cặp `TP` của điểm chính, sau đó ghép một-một các phát hiện còn lại đã được review với những `id` chưa ghép theo mục 2. Chỉ số bổ sung có thể tính cả cảnh báo Low/Informational đã được xác minh. Khi có lỗi Low trong đáp án, ghi rõ phạm vi của từng Recall trong báo cáo.
+`[ĐX]` Báo thêm **Recall trên toàn bộ đáp án** để đối chiếu với quy ước mẫu số của tài liệu đáp án. Giữ các cặp `TP` đã xác định, sau đó ghép một-một các phát hiện còn lại đã qua rà soát với các lỗi chưa có cặp theo mục 2. Có thể tính cả cảnh báo Low/Informational đã được xác minh. Chia số `id` có cặp cho tổng số lỗi trong `vulnerabilities`. Khi đáp án có lỗi Low, ghi rõ phạm vi của từng chỉ số Recall trong báo cáo.
 
 ### Một đề
 
-- `[BB]` Chạy 3–5 lượt cho mỗi đề.
-- `[ĐX]` Lấy trung bình Recall và Precision theo từng chỉ số qua các lượt có giá trị. Nếu mọi lượt đều `N/A` cho một chỉ số, kết quả của đề cũng là `N/A` cho chỉ số đó. Báo kèm số lượt có giá trị để đọc đúng mức trung bình.
-- `[ĐX]` Báo độ ổn định **theo từng lỗi đáp án High/Medium** bằng số lượt tìm đúng lỗi đó chia cho tổng số lượt. Ví dụ một lỗi được tìm đúng 4 trong 5 lượt có độ ổn định `4/5`.
+- `[BB]` Chạy 3–5 lượt cho mỗi đề trên cùng một model, dùng prompt chuẩn hóa chung.
+- `[ĐX]` Với từng chỉ số, lấy trung bình các lượt có giá trị và báo số lượt dùng để tính trung bình. Nếu tất cả đều là `N/A`, ghi `N/A` cho chỉ số của đề.
+- `[ĐX]` Tính độ ổn định cho từng lỗi đáp án High/Medium. Chia số lượt lỗi đó có `TP` cho tổng số lượt. Ví dụ, tìm đúng ở 4 trong 5 lượt thì ghi `4/5`.
 
 ### Toàn kho đề
 
-- `[ĐX]` Theo **mức độ khó**, dùng `difficulty` để lấy trung bình điểm từng đề trong mỗi nhóm với trọng số mỗi đề bằng nhau. Tính riêng cho từng model và báo số đề có điểm cho mỗi chỉ số. Khi so các biến thể của cùng đề, gom đề gốc và biến thể theo `origin_task_id`, dùng `task_id` nếu `origin_task_id` là `null`.
-- `[ĐX]` Theo **mức nghiêm trọng**, tính Recall với TP/FN phân theo mức **của lỗi đáp án**. Tính Precision với TP/FP phân theo mức **AI báo**, vì FP không có mức đáp án. Tính lại theo cấp lượt → đề → nhóm mức và áp dụng quy tắc `N/A` như trên. Báo số lượng cảnh báo Low/Informational và kết quả review riêng.
-- `[BB]` Với Slither, quy đổi tên cảnh báo qua cùng bảng mã, áp dụng cùng luật đối chiếu và chỉ xét cảnh báo High/Medium của công cụ. `[ĐX]` Dùng các chỉ số điểm chính khi so sánh trực tiếp AI với Slither.
+| Phạm vi báo cáo       | Cách tổng hợp                                                                                                                                                                                                                                                                             |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Theo độ khó           | `[ĐX]` Với từng model, nhóm đề theo `difficulty`, lấy trung bình điểm các đề có giá trị với trọng số bằng nhau và báo số đề có điểm cho từng chỉ số. Khi so các biến thể, dùng `origin_task_id` để nhóm cùng đề gốc. Nếu giá trị này là `null`, dùng `task_id`.                           |
+| Theo mức nghiêm trọng | `[ĐX]` Khi tính Recall, phân `TP` và `FN` theo mức trong đáp án. Khi tính Precision, phân `TP` và `FP` theo mức AI báo vì `FP` không có mức trong đáp án. Tổng hợp theo cấp lượt, đề, rồi nhóm mức, với quy tắc `N/A` ở trên. Báo riêng số cảnh báo Low/Informational và kết quả rà soát. |
+| So sánh với Slither   | `[BB]` Dùng cùng bảng mã, cùng tiêu chí đối chiếu và chỉ xét cảnh báo High/Medium của Slither. `[ĐX]` Dùng các chỉ số điểm chính để so sánh trực tiếp với AI.                                                                                                                             |
 
-## 5. Bảng chấm mẫu
+## 5. Ghi bảng chấm và kiểm tra trước khi bàn giao
 
-Xem [CSV](examples/sample-scoring.csv) và [ví dụ Lab 3](examples/lab-3-scoring-example.md). Cột `vuln_type` dùng mã chuẩn nếu đã quy đổi được. `result` nhận `TP`, `FP` hoặc `miss`. Chỉ hàng `miss` có `reason` là `FN` được tính vào FN của điểm chính. Tra output gốc và đáp án để đối chiếu thêm theo `id`, file và mức nghiêm trọng.
+Trong bảng chấm mẫu, dùng mã chuẩn ở cột `vuln_type` khi đã quy đổi được. Cột `result` nhận `TP`, `FP` hoặc `miss`. Chỉ dòng có `result` là `miss` và `reason` là `FN` được tính vào số lỗi bỏ sót của điểm chính. Khi cần kiểm tra `id`, file hoặc mức nghiêm trọng, tra lại phản hồi gốc và đáp án. [Bảng chấm mẫu CSV](examples/sample-scoring.csv) · [Ví dụ chấm Lab 3 qua bốn lượt](examples/lab-3-scoring-example.md)
+
+- [ ] Đã lưu nguyên văn các phản hồi nhận được và đánh dấu các lượt `invalid_format`.
+- [ ] Đã dùng cùng một phiên bản đáp án để chấm mọi lượt của cùng đề.
+- [ ] Đã rà soát cảnh báo cần xác minh, loại bản lặp khỏi phép tính và ghi đủ `TP`, `FP`, `FN`.
+- [ ] Đã ghi rõ phạm vi Recall, số lượt hoặc số đề dùng để tính trung bình, và kết quả rà soát cảnh báo phụ.
