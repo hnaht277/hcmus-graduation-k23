@@ -1,0 +1,27 @@
+# Benchmark
+
+Kho đề của nhóm. Cấu trúc thư mục, mã đề và cách đưa đề lên `dev` theo [quy ước đặt tên](https://github.com/hnaht277/hcmus-graduation-k23/blob/documentation/docs/benchmark-conventions/naming-and-folder-structure.md) trên branch `documentation`. Đáp án kiểm tra theo [schema](schema/answer_key.schema.json), bản copy từ schema của My trong `docs/`; sửa schema thì sửa cả hai bản. Bản nháp, chờ nhóm duyệt.
+
+## Chạy test
+
+```bash
+git submodule update --init                      # lần đầu clone, để tải lib/forge-std
+cd benchmark
+forge test                                       # tất cả đề mức 1-3
+forge test --match-path "level-1/L1-001/*" -vv   # một đề
+```
+
+Đề mức 4 có `foundry.toml` riêng, chạy trong `reference/` của đề đó.
+
+## Mã đề đã dùng
+
+Khi soạn đề mới, thêm một dòng với số kế tiếp của mức ngay trong PR của đề. Nếu trước khi merge số đó đã bị PR khác dùng thì lấy số kế tiếp.
+
+| `task_id` | Người soạn | Nguồn | Mô tả ngắn |
+| --- | --- | --- | --- |
+| `L1-001` | Khang | final_lab | Quỹ câu lạc bộ |
+
+## Đổi mã
+
+| Mã cũ | Mã mới | Ngày | Lý do |
+| --- | --- | --- | --- |
