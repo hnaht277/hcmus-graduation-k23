@@ -16,7 +16,7 @@ contract ClubFundFixed {
     }
 
     function joinClub() external payable {
-        require(msg.value >= 1 ether, "Can it nhat 1 ether phi thanh vien");
+        require(msg.value >= 1 ether, "Membership fee is at least 1 ether");
         if (!isMember[msg.sender]) {
             isMember[msg.sender] = true;
             memberCount++;
