@@ -1,0 +1,30 @@
+{
+  "$schema": "../../schema/answer_key.schema.json",
+  "schema_version": "1.0",
+  "task_id": "L1-003",
+  "difficulty": 1,
+  "origin_task_id": null,
+  "transformations": [],
+  "task_severity": "High",
+  "source": "lab",
+  "author": "Quang",
+  "status": "draft",
+  "created_at": "2026-11-27",
+  "task_files": ["task.sol"],
+  "vulnerabilities": [
+    {
+      "id": "L1",
+      "vuln_type": "unchecked-call-return",
+      "contract": "TokenVault",
+      "function": "deposit",
+      "line_start": 17,
+      "line_end": 17,
+      "impact": "High",
+      "likelihood": "Medium",
+      "severity": "High",
+      "description": "Deposit accounting ignores the return value of the token transfer. A failed transfer that returns false can leave recorded deposits out of sync with the vault's token balance.",
+      "exploit_test": "reference/TokenVault.t.sol",
+      "found_by": "author"
+    }
+  ]
+}
