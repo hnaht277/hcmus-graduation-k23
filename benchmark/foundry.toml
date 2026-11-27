@@ -1,0 +1,9 @@
+[profile.default]
+src = "."
+test = "."
+out = "out"
+cache_path = "cache"
+libs = ["../lib"]
+solc_version = "0.8.24"
+remappings = ["forge-std/=../lib/forge-std/src/"]
+skip = ["level-4/**"]
