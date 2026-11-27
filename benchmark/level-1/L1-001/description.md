@@ -1,0 +1,1 @@
+The contract manages a shared ETH fund for a club. Anyone can pay a membership fee of at least 1 ether to join, and the admin can transfer the admin role and pay out ETH from the fund to cover club expenses.
