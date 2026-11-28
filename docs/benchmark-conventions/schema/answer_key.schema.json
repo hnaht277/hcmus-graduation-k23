@@ -100,7 +100,7 @@
         "exploit_test"
       ],
       "properties": {
-        "id": { "type": "string", "pattern": "^L[0-9]+$" },
+        "id": { "type": "string", "pattern": "^V[0-9]+$" },
         "vuln_type": { "$ref": "#/$defs/vuln_type" },
         "accepted_alt_types": {
           "type": "array",
