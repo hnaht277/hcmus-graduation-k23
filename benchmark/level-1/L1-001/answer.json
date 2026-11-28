@@ -13,7 +13,7 @@
   "task_files": ["task.sol"],
   "vulnerabilities": [
     {
-      "id": "L1",
+      "id": "V1",
       "vuln_type": "access-control",
       "contract": "ClubFund",
       "function": "payout",
