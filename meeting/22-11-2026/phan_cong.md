@@ -42,12 +42,12 @@
 
 ## 3. Tuần 1 (23/11 – 29/11): Quy ước & chuyển bài cũ thành đề
 
-| Ngày             | My                                                                                 | Khang                                                                    | Quang                                                                       | Thanh                                                                                        |
-| ---------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| T2–T3 (23–24/11) | Thiết kế **schema JSON đáp án**; soạn **ma trận ảnh hưởng × mức lỗi**              | Viết **quy tắc đặt tên file đề** + **cấu trúc thư mục kho đề** trên repo | Viết **luật chấm điểm** (xem hướng dẫn ở **mục 7**) | Nhập task 2 tuần lên Jira, gán người (Jira + repo mới đã tạo sẵn); soạn **template mô tả đề** có cấu trúc |
-| T4 (25/11)       | **Họp nội bộ cả nhóm – chốt quy ước v1** (JSON đáp án, **định dạng kết quả AI**, đặt tên file, luật chấm, template) | ←                                                                        | ←                                                                           | ←                                                                                            |
-| T5–T7 (26–28/11) | Chuyển **Lab 1** + **bài cuối của My**                                             | Chuyển **Lab 2, Lab 5** + **bài cuối của Khang**                         | Chuyển **Lab 3** + **bài cuối của Quang**                                   | Chuyển **Lab 4** + **bài cuối của Thanh**                                                    |
-| CN (29/11)       | Review chéo đề của Khang                                                           | Review chéo đề của Quang                                                 | Review chéo đề của Thanh                                                    | Review chéo đề của My; rà Jira tuần 1                                                        |
+| Ngày             | My                                                                                                                  | Khang                                                                    | Quang                                               | Thanh                                                                                                     |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| T2–T3 (23–24/11) | Thiết kế **schema JSON đáp án**; soạn **ma trận ảnh hưởng × mức lỗi**                                               | Viết **quy tắc đặt tên file đề** + **cấu trúc thư mục kho đề** trên repo | Viết **luật chấm điểm** (xem hướng dẫn ở **mục 7**) | Nhập task 2 tuần lên Jira, gán người (Jira + repo mới đã tạo sẵn); soạn **template mô tả đề** có cấu trúc |
+| T4 (25/11)       | **Họp nội bộ cả nhóm – chốt quy ước v1** (JSON đáp án, **định dạng kết quả AI**, đặt tên file, luật chấm, template) | ←                                                                        | ←                                                   | ←                                                                                                         |
+| T5–T7 (26–28/11) | Chuyển **Lab 1** + **bài cuối của My**                                                                              | Chuyển **Lab 2, Lab 5** + **bài cuối của Khang**                         | Chuyển **Lab 3** + **bài cuối của Quang**           | Chuyển **Lab 4** + **bài cuối của Thanh**                                                                 |
+| CN (29/11)       | Review chéo đề của Khang                                                                                            | Review chéo đề của Quang                                                 | Review chéo đề của Thanh                            | Review chéo đề của My; rà Jira tuần 1                                                                     |
 
 **Mốc tuần 1:** quy ước v1 đã chốt; 9 đề chính thức trên repo.
 
@@ -55,13 +55,13 @@
 
 ## 4. Tuần 2 (30/11 – 06/12): Đặc tả kiến trúc, đề mới, chạy thử Gemini, chuẩn bị nghiệm thu
 
-| Ngày                                               | My                                                                                                    | Khang                                                                    | Quang                                                                                                       | Thanh                                                                       |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| T2–T4 (30/11–02/12) – **Đặc tả kiến trúc sơ khởi** | Mô hình dữ liệu kho đề (ERD) + use case theo actor (nghiên cứu viên, audit team)           | **Phụ trách chính:** tổng quan kiến trúc, sơ đồ component, ghép tài liệu | Luồng chấm điểm (sequence/activity: nhận đề → AI giải → chấm)                                               | Đặc tả input/output MVP (chỉ `.sol` + mô tả) và các ràng buộc "không lộ đề" |
-| Song song (đến T5, 03/12)                          | Soạn **1 đề mới** Mức 2                                                                           | Soạn **1 đề mới** Mức 2                                              | Soạn **1 đề mới** Mức 2                                                                                 | Soạn **1 đề mới** Mức 2; soạn **prompt chuẩn hóa** bản nháp (gắn với đặc tả input/output) |
-| T6 (04/12)                                         | Review chéo đề mới của Thanh                                                                          | Review chéo đề mới của My                                                | Review chéo đề mới của Khang                                                                                | Review chéo đề mới của Quang; **tạo biểu mẫu báo cáo nghiệm thu**; **chốt prompt chuẩn hóa với cả nhóm** |
-| T7 (05/12) – **Chạy thử Gemini** (chia đều ~¼ kho đề/người) | Cho Gemini giải phần đề được chia (**3–5 lần/đề**) + chấm theo luật v1 | Cho Gemini giải phần đề được chia (**3–5 lần/đề**) + chấm theo luật v1 | Cho Gemini giải phần đề được chia (**3–5 lần/đề**) + chấm theo luật v1; **tổng hợp kết quả cả nhóm**, ghi lại đề cần chuyển cấp/review thủ công | Cho Gemini giải phần đề được chia (**3–5 lần/đề**) + chấm theo luật v1 |
-| CN (06/12)                                         | **Soạn nội dung báo cáo với thầy**; điền phần mình vào biểu mẫu nghiệm thu                            | Hoàn thiện tài liệu kiến trúc, đưa lên repo; điền phần mình vào biểu mẫu | Rà mức nghiêm trọng toàn kho đề; điền phần mình vào biểu mẫu                                               | Chốt Jira: đóng task, xuất tiến độ làm minh chứng; điền phần mình vào biểu mẫu |
+| Ngày                                                        | My                                                                               | Khang                                                                    | Quang                                                                                                                                           | Thanh                                                                                                    |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| T2–T4 (30/11–02/12) – **Đặc tả kiến trúc sơ khởi**          | Mô hình dữ liệu kho đề (ERD) + use case theo actor (nghiên cứu viên, audit team) | **Phụ trách chính:** tổng quan kiến trúc, sơ đồ component, ghép tài liệu | Luồng chấm điểm (sequence/activity: nhận đề → AI giải → chấm)                                                                                   | Đặc tả input/output MVP (chỉ `.sol` + mô tả) và các ràng buộc "không lộ đề"                              |
+| Song song (đến T5, 03/12)                                   | Soạn **1 đề mới** Mức 2                                                          | Soạn **1 đề mới** Mức 2                                                  | Soạn **1 đề mới** Mức 2                                                                                                                         | Soạn **1 đề mới** Mức 2; soạn **prompt chuẩn hóa** bản nháp (gắn với đặc tả input/output)                |
+| T6 (04/12)                                                  | Review chéo đề mới của Thanh                                                     | Review chéo đề mới của My                                                | Review chéo đề mới của Khang                                                                                                                    | Review chéo đề mới của Quang; **tạo biểu mẫu báo cáo nghiệm thu**; **chốt prompt chuẩn hóa với cả nhóm** |
+| T7 (05/12) – **Chạy thử Gemini** (chia đều ~¼ kho đề/người) | Cho Gemini giải phần đề được chia (**3–5 lần/đề**) + chấm theo luật v1           | Cho Gemini giải phần đề được chia (**3–5 lần/đề**) + chấm theo luật v1   | Cho Gemini giải phần đề được chia (**3–5 lần/đề**) + chấm theo luật v1; **tổng hợp kết quả cả nhóm**, ghi lại đề cần chuyển cấp/review thủ công | Cho Gemini giải phần đề được chia (**3–5 lần/đề**) + chấm theo luật v1                                   |
+| CN (06/12)                                                  | **Soạn nội dung báo cáo với thầy**; điền phần mình vào biểu mẫu nghiệm thu       | Hoàn thiện tài liệu kiến trúc, đưa lên repo; điền phần mình vào biểu mẫu | Rà mức nghiêm trọng toàn kho đề; điền phần mình vào biểu mẫu                                                                                    | Chốt Jira: đóng task, xuất tiến độ làm minh chứng; điền phần mình vào biểu mẫu                           |
 
 **Lưu ý chạy Gemini:** cả nhóm dùng chung **1 model: Gemini 4 Neon, mức Medium**, cách chạy theo **mục 8.1**.
 
@@ -71,10 +71,10 @@
 
 ## 5. Sau khi hoàn thành 2 tuần – Họp với thầy
 
-| Việc                                             | Người phụ trách | Thời điểm                              |
-| ------------------------------------------------ | --------------- | -------------------------------------- |
-| Tạo **biểu mẫu báo cáo nghiệm thu**              | **Thanh**       | Xong trước 04/12 để cả nhóm điền       |
-| Điền nội dung báo cáo (mỗi người điền phần mình) | Cả nhóm         | 06/12                                  |
+| Việc                                             | Người phụ trách | Thời điểm                                                    |
+| ------------------------------------------------ | --------------- | ------------------------------------------------------------ |
+| Tạo **biểu mẫu báo cáo nghiệm thu**              | **Thanh**       | Xong trước 04/12 để cả nhóm điền                             |
+| Điền nội dung báo cáo (mỗi người điền phần mình) | Cả nhóm         | 06/12                                                        |
 | **Soạn nội dung + báo cáo lại với thầy**         | **My**          | Soạn 06/12; báo cáo ở buổi họp do thầy hẹn sau khi xong task |
 
 **Nội dung báo cáo nghiệm thu nên có:**
@@ -105,43 +105,44 @@ Ký hiệu: **[BB]** = đã chốt trong biên bản họp 22/11, giữ nguyên.
 
 ### 7.1. Đầu vào của việc chấm
 
-| Thành phần         | Nội dung                                                                                           | Phối hợp với                     |
-| ------------------ | -------------------------------------------------------------------------------------------------- | -------------------------------- |
-| File đáp án JSON   | Mỗi lỗi: `loai_loi`, `contract`, `ham`, `dong` (hoặc `dong_bat_dau`–`dong_ket_thuc`), `muc_nghiem_trong` | My (schema JSON)                 |
-| Kết quả AI         | AI trả về JSON cùng cấu trúc: `loai_loi`, `contract`, `ham`, `dong`, `muc_nghiem_trong`, `mo_ta`. Quang soạn, **chốt trong quy ước v1 (25/11)**; prompt của Thanh phải yêu cầu đúng định dạng này | Thanh (prompt chuẩn hóa)         |
-| Danh sách loại lỗi | **[ĐX]** Một danh sách loại lỗi chuẩn (ví dụ dựa theo SWC Registry) để quy đổi tên lỗi AI viết về cùng một tên | My + Quang                       |
+| Thành phần         | Nội dung                                                                                                                                                                                          | Phối hợp với             |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| File đáp án JSON   | Mỗi lỗi: `loai_loi`, `contract`, `ham`, `dong` (hoặc `dong_bat_dau`–`dong_ket_thuc`), `muc_nghiem_trong`                                                                                          | My (schema JSON)         |
+| Kết quả AI         | AI trả về JSON cùng cấu trúc: `loai_loi`, `contract`, `ham`, `dong`, `muc_nghiem_trong`, `mo_ta`. Quang soạn, **chốt trong quy ước v1 (25/11)**; prompt của Thanh phải yêu cầu đúng định dạng này | Thanh (prompt chuẩn hóa) |
+| Danh sách loại lỗi | **[ĐX]** Một danh sách loại lỗi chuẩn (ví dụ dựa theo SWC Registry) để quy đổi tên lỗi AI viết về cùng một tên                                                                                    | My + Quang               |
 
 ### 7.2. Khi nào một phát hiện của AI được tính là "Tìm đúng" (TP)
 
 Phải thỏa **cả 3 điều kiện** **[BB]**:
 
-| # | Điều kiện       | Cách kiểm tra                                                                                                              |
-| - | --------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| 1 | Đúng loại lỗi   | Quy đổi về danh sách loại lỗi chuẩn rồi so khớp. Tên khác nhưng cùng bản chất (ví dụ "re-entrancy" và "reentrancy") vẫn tính đúng |
-| 2 | Đúng hàm        | Đúng tên hàm, trong đúng contract chứa lỗi                                                                                  |
-| 3 | Dòng lệch ≤ ±2  | Đáp án dòng 58 thì AI báo dòng 56–60 là hợp lệ. Nếu đáp án là một khoảng dòng thì chấp nhận từ `bat_dau − 2` đến `ket_thuc + 2` **[ĐX]** |
+| #   | Điều kiện      | Cách kiểm tra                                                                                                                            |
+| --- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Đúng loại lỗi  | Quy đổi về danh sách loại lỗi chuẩn rồi so khớp. Tên khác nhưng cùng bản chất (ví dụ "re-entrancy" và "reentrancy") vẫn tính đúng        |
+| 2   | Đúng hàm       | Đúng tên hàm, trong đúng contract chứa lỗi                                                                                               |
+| 3   | Dòng lệch ≤ ±2 | Đáp án dòng 58 thì AI báo dòng 56–60 là hợp lệ. Nếu đáp án là một khoảng dòng thì chấp nhận từ `bat_dau − 2` đến `ket_thuc + 2` **[ĐX]** |
 
 Thiếu 1 trong 3 điều kiện thì **không tính** là tìm đúng, kể cả khi đúng loại lỗi và đúng hàm nhưng dòng lệch quá 2 **[BB]**. **[ĐX]** Ghi thêm lý do trượt (`sai_loai` / `sai_ham` / `lech_dong` / `thieu_dong`) để sau này phân tích AI hay sai ở bước nào.
 
 ### 7.3. Xử lý các cảnh báo thừa (AI báo thêm lỗi không có trong đáp án)
 
-| Mức AI gán cho cảnh báo | Cách xử lý                                                                                                                               |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Mức AI gán cho cảnh báo | Cách xử lý                                                                                                                                                                                                           |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | High / Medium           | Tính vào thống kê chính **[BB]**. Review thủ công: nếu là **lỗi thật** chưa có trong đáp án thì bổ sung đáp án (đề Mức 2 thì xét **chuyển lên Mức 3** **[BB]**); nếu **không phải lỗi** thì tính là **FP** (báo sai) |
-| Low / Informational     | Lọc ra danh sách riêng, review thủ công **[BB]**; **không** đưa vào điểm chính                                                           |
+| Low / Informational     | Lọc ra danh sách riêng, review thủ công **[BB]**; **không** đưa vào điểm chính                                                                                                                                       |
 
 **[ĐX]** Các trường hợp đặc biệt:
+
 - AI báo **trùng** một lỗi nhiều lần: chỉ tính 1 TP, các lần lặp không tính FP.
 - Đề có **nhiều lỗi**: chấm riêng từng lỗi trong đáp án.
 - AI không trả đúng định dạng hoặc không trả lời: tính là lượt chạy không tìm được lỗi nào, ghi chú `loi_dinh_dang`.
 
 ### 7.4. Cách tính điểm
 
-| Cấp            | Chỉ số                                                                                                    |
-| -------------- | --------------------------------------------------------------------------------------------------------- |
-| Một lượt chạy  | **Recall** = số lỗi tìm đúng / tổng số lỗi trong đáp án; **Precision** = TP / (TP + FP), chỉ tính High/Medium **[ĐX]** |
-| Một đề         | Chạy **3–5 lần** **[BB]** → **điểm trung bình** của Recall và Precision; **độ ổn định** = số lượt tìm đúng / số lượt chạy (ví dụ 4/5) |
-| Toàn kho đề    | Trung bình theo từng **mức độ khó** (Mức 1, Mức 2…) và theo **mức nghiêm trọng**, vì đề tài đánh giá AI "theo thang độ khó" |
+| Cấp           | Chỉ số                                                                                                                                |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Một lượt chạy | **Recall** = số lỗi tìm đúng / tổng số lỗi trong đáp án; **Precision** = TP / (TP + FP), chỉ tính High/Medium **[ĐX]**                |
+| Một đề        | Chạy **3–5 lần** **[BB]** → **điểm trung bình** của Recall và Precision; **độ ổn định** = số lượt tìm đúng / số lượt chạy (ví dụ 4/5) |
+| Toàn kho đề   | Trung bình theo từng **mức độ khó** (Mức 1, Mức 2…) và theo **mức nghiêm trọng**, vì đề tài đánh giá AI "theo thang độ khó"           |
 
 **So sánh với Slither:** áp dụng cùng luật, chỉ xét cảnh báo High/Medium của Slither **[BB]**.
 
@@ -159,24 +160,24 @@ Các mục dưới đây là **gợi ý**. Người phụ trách được điề
 
 ### 8.1. Chạy thử Gemini ngày 05/12 (cả nhóm)
 
-| Quy tắc        | Nội dung                                                                                                                          |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Model          | Gemini 4 Neon, mức Medium, **cả nhóm dùng chung**                                                                                 |
-| Chia đề        | Quang chia sau khi kho đề chốt (04/12), mỗi người khoảng ¼ kho đề, cân đối số đề Mức 1 và Mức 2                                    |
-| Không tự chấm  | **Không chạy và chấm đề do chính mình soạn hoặc chuyển**                                                                          |
-| Nơi chạy       | **Google AI Studio** (hoặc API) để cố định và ghi lại cấu hình (temperature…). Không dùng app Gemini vì app có lịch sử và cá nhân hóa |
-| Mỗi lượt chạy  | **Mở phiên mới hoàn toàn** cho mỗi lần chạy (không chạy tiếp trong cùng cuộc chat, tránh AI nhớ kết quả lần trước); dùng đúng prompt chuẩn hóa |
-| Lưu kết quả    | Lưu nguyên văn output vào repo: `ket_qua/<model>/<ma_de>/run_<n>.json`, kèm ngày chạy và cấu hình; chấm vào bảng chấm chung (mục 7.5) |
+| Quy tắc       | Nội dung                                                                                                                                       |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Model         | Gemini 4 Neon, mức Medium, **cả nhóm dùng chung**                                                                                              |
+| Chia đề       | Quang chia sau khi kho đề chốt (04/12), mỗi người khoảng ¼ kho đề, cân đối số đề Mức 1 và Mức 2                                                |
+| Không tự chấm | **Không chạy và chấm đề do chính mình soạn hoặc chuyển**                                                                                       |
+| Nơi chạy      | **Google AI Studio** (hoặc API) để cố định và ghi lại cấu hình (temperature…). Không dùng app Gemini vì app có lịch sử và cá nhân hóa          |
+| Mỗi lượt chạy | **Mở phiên mới hoàn toàn** cho mỗi lần chạy (không chạy tiếp trong cùng cuộc chat, tránh AI nhớ kết quả lần trước); dùng đúng prompt chuẩn hóa |
+| Lưu kết quả   | Lưu nguyên văn output vào repo: `ket_qua/<model>/<ma_de>/run_<n>.json`, kèm ngày chạy và cấu hình; chấm vào bảng chấm chung (mục 7.5)          |
 
 ### 8.2. Ma trận nghiêm trọng (My)
 
 Hai trục, mỗi trục 3 bậc:
 
-| Bậc    | Ảnh hưởng (nếu bị khai thác)                                         | Mức độ lỗi (khả năng khai thác)                               |
-| ------ | -------------------------------------------------------------------- | ------------------------------------------------------------- |
-| High   | Mất hoặc bị đánh cắp tài sản; chiếm quyền điều khiển contract          | Ai cũng khai thác được, không cần điều kiện đặc biệt           |
-| Medium | Khóa quỹ, từ chối dịch vụ (DoS), sai lệch logic gây thiệt hại có giới hạn | Cần điều kiện cụ thể (thời điểm, trạng thái, số dư…)          |
-| Low    | Không mất tài sản; ảnh hưởng nhỏ hoặc chỉ vi phạm best practice        | Khó khai thác; cần quyền admin hoặc điều kiện hiếm             |
+| Bậc    | Ảnh hưởng (nếu bị khai thác)                                              | Mức độ lỗi (khả năng khai thác)                      |
+| ------ | ------------------------------------------------------------------------- | ---------------------------------------------------- |
+| High   | Mất hoặc bị đánh cắp tài sản; chiếm quyền điều khiển contract             | Ai cũng khai thác được, không cần điều kiện đặc biệt |
+| Medium | Khóa quỹ, từ chối dịch vụ (DoS), sai lệch logic gây thiệt hại có giới hạn | Cần điều kiện cụ thể (thời điểm, trạng thái, số dư…) |
+| Low    | Không mất tài sản; ảnh hưởng nhỏ hoặc chỉ vi phạm best practice           | Khó khai thác; cần quyền admin hoặc điều kiện hiếm   |
 
 Ma trận kết quả (mức nghiêm trọng của đề):
 
@@ -201,7 +202,7 @@ kho_de/
     ├── task.sol        # bản đưa cho AI (đã bỏ comment)
     ├── mo_ta.md        # 2–3 câu mô tả chức năng
     ├── dap_an.json     # đáp án – KHÔNG đưa AI
-    └── goc/            # bản gốc, bản sửa, file test – KHÔNG đưa AI
+    └── reference/            # bản gốc, bản sửa, file test – KHÔNG đưa AI
 ```
 
 ### 8.4. Checklist review chéo đề (cả nhóm)
@@ -210,7 +211,7 @@ kho_de/
 - [ ] Tên file, contract, hàm, biến không gợi ý loại lỗi
 - [ ] Mô tả 2–3 câu đúng template, không nhắc tới lỗi
 - [ ] `dap_an.json` đúng schema; loại lỗi, hàm, dòng khớp với code (kiểm tra lại số dòng **sau khi** đã bỏ comment)
-- [ ] Lỗi thật sự khai thác được (có kịch bản khai thác ngắn trong `goc/`)
+- [ ] Lỗi thật sự khai thác được (có kịch bản khai thác ngắn trong `reference/`)
 - [ ] Mức độ khó và mức nghiêm trọng hợp lý theo mục 8.2 và 8.5
 - [ ] Không có lỗi phụ ngoài ý muốn (nếu có thì ghi vào đáp án hoặc sửa code)
 
@@ -219,11 +220,11 @@ kho_de/
 - **Mỗi người**: nếu soạn 2 đề thì 1 đề Mức 1 + 1 đề Mức 2; nếu chỉ soạn 1 đề thì làm Mức 2 (vì đề lab đã đủ Mức 1).
 - Ranh giới:
 
-| Mức | Tiêu chí                                                                                                                                                      |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Cấu trúc giống ví dụ phổ biến (SWC Registry, Solidity by Example…), chỉ viết lại; lỗi nằm gọn trong 1 hàm                                                       |
+| Mức | Tiêu chí                                                                                                                                                                                                                                |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Cấu trúc giống ví dụ phổ biến (SWC Registry, Solidity by Example…), chỉ viết lại; lỗi nằm gọn trong 1 hàm                                                                                                                               |
 | 2   | Lỗi vẫn nằm trong 1 hàm hoặc 1 contract, nhưng **đổi ngữ cảnh và toàn bộ tên** (ví dụ ngân hàng → phần thưởng game) **và đổi cách viết** (tách hàm internal, dùng modifier/library, đổi thứ tự lệnh…) để không còn giống mẫu quen thuộc |
-| 3   | Phải kết hợp **≥ 2 hàm public** hoặc **≥ 2 contract** mới khai thác được; hoặc đề Mức 2 bị AI phát hiện thêm lỗi liên quan (quy tắc chuyển cấp trong biên bản)   |
+| 3   | Phải kết hợp **≥ 2 hàm public** hoặc **≥ 2 contract** mới khai thác được; hoặc đề Mức 2 bị AI phát hiện thêm lỗi liên quan (quy tắc chuyển cấp trong biên bản)                                                                          |
 
 ### 8.6. Quy định nhỏ khác
 

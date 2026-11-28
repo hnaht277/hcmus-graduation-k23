@@ -32,11 +32,11 @@ benchmark/
 └── level-4/
 ```
 
-| Quy tắc                                                    | Giải thích                                                                                        |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Tên file, thư mục bằng tiếng Anh, chữ thường, nối bằng `-` | Trừ tên contract trong `reference/` (giữ PascalCase như Solidity)                                 |
+| Quy tắc                                                    | Giải thích                                                                     |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Tên file, thư mục bằng tiếng Anh, chữ thường, nối bằng `-` | Trừ tên contract trong `reference/` (giữ PascalCase như Solidity)              |
 | Có 4 thư mục `level-1` đến `level-4`                       | Theo 4 mức trong biên bản họp 22/11, khớp `difficulty` 1-4 trong schema của My |
-| Thư mục đề nằm ở level hiện tại của đề                     | Khi đổi mức thì đổi cả mã đề và dời thư mục (mục 3.3)                      |
+| Thư mục đề nằm ở level hiện tại của đề                     | Khi đổi mức thì đổi cả mã đề và dời thư mục (mục 3.3)                          |
 
 ## 2. Các file trong một đề
 
@@ -44,19 +44,19 @@ benchmark/
 benchmark/level-2/L2-001/
 ├── task.sol            # bản đưa cho AI, đã bỏ comment
 ├── description.md      # 2-3 câu mô tả chức năng, đưa cho AI
-├── answer.json         # đáp án theo schema của My, KHÔNG đưa AI
+├── answer_key.json         # đáp án theo schema của My, KHÔNG đưa AI
 └── reference/          # bản gốc, bản sửa, test, KHÔNG đưa AI
     ├── ClubFund.sol
     ├── ClubFundFixed.sol
     └── ClubFund.t.sol
 ```
 
-| File             | AI thấy? | Nội dung                                                                           |
-| ---------------- | -------- | ---------------------------------------------------------------------------------- |
-| `task.sol`       | Có       | Code có lỗi, đã bỏ toàn bộ comment. Số dòng trong `answer.json` tính trên file này |
-| `description.md` | Có       | 2-3 câu mô tả contract làm gì. Không nhắc tới lỗi, loại lỗi hay hàm có lỗi         |
-| `answer.json`    | Không    | Đáp án, theo `schema/answer_key.schema.json` của My                                |
-| `reference/`     | Không    | Tài liệu cho người soạn và người chấm (mục 5)                                      |
+| File              | AI thấy? | Nội dung                                                                               |
+| ----------------- | -------- | -------------------------------------------------------------------------------------- |
+| `task.sol`        | Có       | Code có lỗi, đã bỏ toàn bộ comment. Số dòng trong `answer_key.json` tính trên file này |
+| `description.md`  | Có       | 2-3 câu mô tả contract làm gì. Không nhắc tới lỗi, loại lỗi hay hàm có lỗi             |
+| `answer_key.json` | Không    | Đáp án, theo `schema/answer_key.schema.json` của My                                    |
+| `reference/`      | Không    | Tài liệu cho người soạn và người chấm (mục 5)                                          |
 
 **Mức 4 (nhiều file):** thay `task.sol` bằng thư mục `task/`, giữ cấu trúc con của dự án gốc. `task_files` liệt kê đường dẫn tương đối, ví dụ `["task/Vault.sol", "task/libraries/Math.sol"]`. Chi tiết ở mục 7.
 
@@ -66,16 +66,16 @@ benchmark/level-2/L2-001/
 
 `task_id` có dạng `L<mức>-<số>`, số gồm 3 chữ số, mỗi mức đánh số riêng từ `001`. Tên thư mục đề chính là `task_id`.
 
-| Thư mục | `task_id` | Ý nghĩa |
-| --- | --- | --- |
-| `level-1/L1-001/` | `L1-001` | Đề thứ 1 của mức 1 |
-| `level-1/L1-003/` | `L1-003` | Đề thứ 3 của mức 1 |
-| `level-2/L2-001/` | `L2-001` | Đề thứ 1 của mức 2 |
-| `level-4/L4-001/` | `L4-001` | Đề thứ 1 của mức 4 |
+| Thư mục           | `task_id` | Ý nghĩa            |
+| ----------------- | --------- | ------------------ |
+| `level-1/L1-001/` | `L1-001`  | Đề thứ 1 của mức 1 |
+| `level-1/L1-003/` | `L1-003`  | Đề thứ 3 của mức 1 |
+| `level-2/L2-001/` | `L2-001`  | Đề thứ 1 của mức 2 |
+| `level-4/L4-001/` | `L4-001`  | Đề thứ 1 của mức 4 |
 
 - Mức có trong mã nên `L1-001` và `L4-001` không trùng nhau.
 - Số chỉ để phân biệt đề, không thể hiện thứ tự hay độ khó trong cùng mức.
-- Không có tiền tố theo nguồn (`LAB`) hay người soạn. Nguồn và người soạn đã có ở trường `source` và `author` trong `answer.json`.
+- Không có tiền tố theo nguồn (`LAB`) hay người soạn. Nguồn và người soạn đã có ở trường `source` và `author` trong `answer_key.json`.
 
 ### 3.2. Lấy số mới
 
@@ -84,17 +84,17 @@ Trong cùng một mức, 2 người có thể lấy trùng số kế tiếp. Cá
 1. Khi soạn đề, thêm 1 dòng vào bảng đăng ký trong `benchmark/README.md` với số kế tiếp của mức đó, ngay trong branch và PR của đề (mục 8).
 2. Nếu trước khi merge đã có PR khác vào `dev` dùng số đó (thường thấy qua conflict ở bảng), lấy số kế tiếp, đổi tên thư mục đề và `task_id`. Đề chưa merge nên không cần ghi vào bảng "Đổi mã".
 
-| `task_id` | Người soạn | Nguồn | Mô tả ngắn |
-| --- | --- | --- | --- |
-| `L1-001` | My | lab | Ngân hàng gửi/rút ETH |
-| `L2-001` | Khang | final_lab | Quỹ câu lạc bộ |
+| `task_id` | Người soạn | Nguồn     | Mô tả ngắn            |
+| --------- | ---------- | --------- | --------------------- |
+| `L1-001`  | My         | lab       | Ngân hàng gửi/rút ETH |
+| `L2-001`  | Khang      | final_lab | Quỹ câu lạc bộ        |
 
 ### 3.3. Khi đề đổi mức
 
 Mức được chốt khi review chéo, và đề mức 2 có thể lên mức 3 nếu AI phát hiện thêm lỗi liên quan. Khi đổi mức thì đổi luôn mã:
 
 1. Lấy số mới ở mức mới theo mục 3.2, ví dụ `L2-001` thành `L3-002`.
-2. `git mv` thư mục đề sang `level-<mức mới>/<mã mới>/`, sửa `task_id` và `difficulty` trong `answer.json`.
+2. `git mv` thư mục đề sang `level-<mức mới>/<mã mới>/`, sửa `task_id` và `difficulty` trong `answer_key.json`.
 3. Sửa `origin_task_id` của các đề biến thể đang trỏ về mã cũ (nếu có).
 4. Nếu đề đã có kết quả chạy AI, đổi tên thư mục `results/<model>/<mã cũ>/` sang mã mới.
 5. Ghi vào bảng "Đổi mã" trong `benchmark/README.md`: mã cũ, mã mới, ngày, lý do. Mã cũ không dùng lại cho đề khác.
@@ -115,12 +115,12 @@ Mức được chốt khi review chéo, và đề mức 2 có thể lên mức 3
 
 Chứa tài liệu để soạn, review và chạy chứng minh lỗi. Có thể giữ tên thật và comment vì AI không bao giờ thấy.
 
-| File                  | Bắt buộc | Nội dung                                                                                                                                                       |
-| --------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `<Contract>.sol`      | Có       | Bản gốc có comment, cùng logic với `task.sol`                                                                                                                  |
-| `<Contract>Fixed.sol` | Có       | Bản đã sửa lỗi                                                                                                                                                 |
-| `<Contract>.t.sol`    | Có       | Test Foundry: tấn công thành công trên bản gốc, thất bại trên bản sửa. `exploit_test` trong `answer.json` trỏ tới file này, ví dụ `"reference/ClubFund.t.sol"` |
-| `notes.md`            | Không    | Giải thích lỗi, kết quả Slither, ghi chú review                                                                                                                |
+| File                  | Bắt buộc | Nội dung                                                                                                                                                           |
+| --------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `<Contract>.sol`      | Có       | Bản gốc có comment, cùng logic với `task.sol`                                                                                                                      |
+| `<Contract>Fixed.sol` | Có       | Bản đã sửa lỗi                                                                                                                                                     |
+| `<Contract>.t.sol`    | Có       | Test Foundry: tấn công thành công trên bản gốc, thất bại trên bản sửa. `exploit_test` trong `answer_key.json` trỏ tới file này, ví dụ `"reference/ClubFund.t.sol"` |
+| `notes.md`            | Không    | Giải thích lỗi, kết quả Slither, ghi chú review                                                                                                                    |
 
 Ví dụ với bài ClubFund: `reference/ClubFund.sol`, `reference/ClubFundFixed.sol`, `reference/ClubFund.t.sol`. Test import bằng đường dẫn tương đối `./ClubFund.sol`.
 
@@ -162,7 +162,7 @@ benchmark/level-4/<thư mục đề>/
 │   └── libraries/
 │       └── Math.sol
 ├── description.md        # AI thấy: mô tả cả hệ thống, không chỉ 1 contract
-├── answer.json
+├── answer_key.json
 └── reference/
     ├── foundry.toml      # ngoại lệ: Foundry project riêng của đề
     ├── src/              # bản đầy đủ đã cấy lỗi, giữ comment
@@ -173,15 +173,15 @@ benchmark/level-4/<thư mục đề>/
 
 ### 7.2. Quy tắc cho `task/`
 
-| Vấn đề | Quy tắc |
-| --- | --- |
-| Lấy những file nào | Chỉ các contract trong phạm vi audit (thường là `src/`). Bỏ test, script, deploy, README, báo cáo audit cũ |
+| Vấn đề                                 | Quy tắc                                                                                                           |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Lấy những file nào                     | Chỉ các contract trong phạm vi audit (thường là `src/`). Bỏ test, script, deploy, README, báo cáo audit cũ        |
 | Thư viện ngoài (OpenZeppelin, solmate) | Không copy vào `task/`, giữ dòng `import "@openzeppelin/..."`. Ghi tên thư viện và version trong `description.md` |
-| Tên file | Giữ tên gốc của dự án. Chỉ đổi file có tên gợi ý đúng lỗi đã cấy, và sửa luôn các dòng `import` |
-| Comment | Bỏ hết ở mọi file như mức 1-3. Bỏ bằng script để số dòng nhất quán |
-| Code cấy vào | Tên hàm, biến mới theo phong cách của dự án, không gợi ý lỗi |
-| `answer.json` | Bắt buộc ghi `file` cho từng lỗi. Số dòng tính trong file đó, sau khi đã bỏ comment |
-| `task_files` | Liệt kê đủ mọi file `.sol` trong `task/` |
+| Tên file                               | Giữ tên gốc của dự án. Chỉ đổi file có tên gợi ý đúng lỗi đã cấy, và sửa luôn các dòng `import`                   |
+| Comment                                | Bỏ hết ở mọi file như mức 1-3. Bỏ bằng script để số dòng nhất quán                                                |
+| Code cấy vào                           | Tên hàm, biến mới theo phong cách của dự án, không gợi ý lỗi                                                      |
+| `answer_key.json`                      | Bắt buộc ghi `file` cho từng lỗi. Số dòng tính trong file đó, sau khi đã bỏ comment                               |
+| `task_files`                           | Liệt kê đủ mọi file `.sol` trong `task/`                                                                          |
 
 ### 7.3. Chạy test
 
@@ -189,10 +189,10 @@ Dự án thật thường có thư viện và remapping riêng, nên đề mức
 
 ## 8. Branch và merge đề
 
-| Branch | Chứa |
-| --- | --- |
-| `documentation` | Tài liệu, quy định, biên bản họp. Đọc quy ước ở đây |
-| `dev` | Kho đề `benchmark/`, sau này có thêm code của app. Không chứa `docs/` |
+| Branch          | Chứa                                                                  |
+| --------------- | --------------------------------------------------------------------- |
+| `documentation` | Tài liệu, quy định, biên bản họp. Đọc quy ước ở đây                   |
+| `dev`           | Kho đề `benchmark/`, sau này có thêm code của app. Không chứa `docs/` |
 
 Quy trình đưa một đề lên:
 
@@ -201,4 +201,4 @@ Quy trình đưa một đề lên:
 3. Mở PR vào `dev`, mỗi ticket Jira một PR.
 4. Merge khi `forge test` của đề pass và người review đồng ý.
 
-`answer.json` cần schema để kiểm tra, nên `dev` có bản copy ở `benchmark/schema/answer_key.schema.json`. Bản gốc vẫn ở `docs/benchmark-conventions/schema/` trên `documentation`. Sửa schema thì sửa cả hai bản.
+`answer_key.json` cần schema để kiểm tra, nên `dev` có bản copy ở `benchmark/schema/answer_key.schema.json`. Bản gốc vẫn ở `docs/benchmark-conventions/schema/` trên `documentation`. Sửa schema thì sửa cả hai bản.

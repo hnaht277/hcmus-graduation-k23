@@ -19,7 +19,7 @@
 2. **Chấm điểm:** AI viết tên lỗi tùy ý ("re-entrancy", "CEI violation"…). Người chấm dùng cột "Tên gọi khác" để quy đổi về mã chuẩn, rồi so với đáp án để xét điều kiện "Đúng loại lỗi" (mục 7.2 luật chấm). Cảnh báo của Slither cũng quy đổi theo cách này.
 3. **Tổng hợp, báo cáo:** thống kê tỷ lệ tìm đúng theo từng loại lỗi, tra sang mã SWC / OWASP khi viết báo cáo.
 
-**Không lộ đề:** bảng này chỉ người soạn đề và người chấm dùng. Mã hay tên loại lỗi **không được** xuất hiện trong prompt, `task.sol`, `description.md`, tên file và tên thư mục đề (dùng `M1-001`, không dùng `M1-reentrancy`).
+**Không lộ đề:** bảng này chỉ người soạn đề và người chấm dùng. Mã hay tên loại lỗi **không được** xuất hiện trong prompt, `task.sol`, `description.md`, tên file và tên thư mục đề (dùng `L1-001`, không dùng `L1-reentrancy`).
 
 ### 1.1. Cách làm
 
@@ -138,27 +138,27 @@ Task (key: task_id)
 
 Các attribute không ghi "Tùy chọn" là bắt buộc.
 
-| Attribute         | Type                                                      | Description                                                                                                         |
-| ----------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `schema_version`  | string                                                    | Cố định `"1.0"` cho v1                                                                                              |
-| `task_id`         | string                                                    | Mã đề nội bộ, ví dụ `M1-001`                                                                                        |
-| `difficulty`      | integer 1–4                                               | Mức độ khó, chốt khi review chéo                                                                                    |
-| `origin_task_id`  | string hoặc `null`                                        | Mã đề gốc mà đề này được biến đổi ra; đề gốc ghi `null` (giải thích 3)                                              |
-| `transformations` | array các mã biến đổi                                     | Các phép biến đổi so với đề gốc; đề gốc ghi `[]` (bảng 3.4)                                                         |
-| `task_severity`   | `"High"` / `"Medium"` / `"Low"`                           | Mức cao nhất trong `vulnerabilities` (mục 2.3)                                                                      |
-| `source`          | `"lab"` / `"final_lab"` / `"new_task"` / `"real_project"` | Nguồn của đề, để thống kê kho đề và so kết quả đề lấy từ lab với đề mới. `real_project` dành cho Mức 4              |
-| `author`          | string                                                    | Người soạn / chuyển đề                                                                                              |
-| `reviewer`        | string                                                    | Tùy chọn. Người review chéo                                                                                         |
-| `status`          | `"draft"` / `"reviewed"` / `"official"`                   | Chỉ đề `official` mới được đưa vào chạy AI                                                                          |
-| `created_at`      | string `YYYY-MM-DD`                                       | Ngày tạo đề. Dùng để đối chiếu với training cutoff của model: đề tạo sau cutoff thì model không thể đã thấy đề      |
-| `task_files`      | array các string `.sol`                                   | Danh sách file đưa cho AI. Mức 1–3 luôn là `["task.sol"]`; Mức 4 có thể nhiều file                                  |
-| `vulnerabilities` | array (≥ 1 phần tử)                                       | Danh sách lỗi cấy trong đề (mục 3.3). Số phần tử là mẫu số của Recall                                               |
+| Attribute         | Type                                                      | Description                                                                                                    |
+| ----------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `schema_version`  | string                                                    | Cố định `"1.0"` cho v1                                                                                         |
+| `task_id`         | string                                                    | Mã đề nội bộ `L<mức>-<số>`, ví dụ `L1-001` (L = Level)                                                                                |
+| `difficulty`      | integer 1–4                                               | Mức độ khó, chốt khi review chéo                                                                               |
+| `origin_task_id`  | string hoặc `null`                                        | Mã đề gốc mà đề này được biến đổi ra; đề gốc ghi `null` (giải thích 3)                                         |
+| `transformations` | array các mã biến đổi                                     | Các phép biến đổi so với đề gốc; đề gốc ghi `[]` (bảng 3.4)                                                    |
+| `task_severity`   | `"High"` / `"Medium"` / `"Low"`                           | Mức cao nhất trong `vulnerabilities` (mục 2.3)                                                                 |
+| `source`          | `"lab"` / `"final_lab"` / `"new_task"` / `"real_project"` | Nguồn của đề, để thống kê kho đề và so kết quả đề lấy từ lab với đề mới. `real_project` dành cho Mức 4         |
+| `author`          | string                                                    | Người soạn / chuyển đề                                                                                         |
+| `reviewer`        | string                                                    | Tùy chọn. Người review chéo                                                                                    |
+| `status`          | `"draft"` / `"reviewed"` / `"official"`                   | Chỉ đề `official` mới được đưa vào chạy AI                                                                     |
+| `created_at`      | string `YYYY-MM-DD`                                       | Ngày tạo đề. Dùng để đối chiếu với training cutoff của model: đề tạo sau cutoff thì model không thể đã thấy đề |
+| `task_files`      | array các string `.sol`                                   | Danh sách file đưa cho AI. Mức 1–3 luôn là `["task.sol"]`; Mức 4 có thể nhiều file                             |
+| `vulnerabilities` | array (≥ 1 phần tử)                                       | Danh sách lỗi cấy trong đề (mục 3.3). Số lỗi có `severity` High/Medium là mẫu số của Recall chính; tổng số phần tử là mẫu số của Recall toàn bộ (chỉ số phụ)                                |
 
 ### 3.3. Vulnerability attributes (mỗi phần tử của `vulnerabilities`)
 
 | Attribute            | Type                            | Description                                                                                                                                                          |
 | -------------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`                 | string `L1`, `L2`…              | Định danh lỗi trong đề                                                                                                                                               |
+| `id`                 | string `V1`, `V2`…              | Định danh lỗi trong đề (V = Vulnerability; không dùng `L` để khỏi nhầm với tiền tố `task_id`)                                                                                                                                         |
 | `vuln_type`          | string (mã ở bảng 1.2)          | Loại lỗi chính                                                                                                                                                       |
 | `accepted_alt_types` | array các mã                    | Tùy chọn. Các mã khác cũng tính là "đúng loại" khi lỗi nằm giữa 2 loại (giải thích 2)                                                                                |
 | `file`               | string                          | Tùy chọn. File chứa lỗi, phải nằm trong `task_files`; bỏ trống = `"task.sol"`. Bắt buộc khi `task_files` có từ 2 file trở lên                                        |
@@ -170,14 +170,14 @@ Các attribute không ghi "Tùy chọn" là bắt buộc.
 | `likelihood`         | `"High"` / `"Medium"` / `"Low"` | Trục 2 của ma trận                                                                                                                                                   |
 | `severity`           | `"High"` / `"Medium"` / `"Low"` | Tra từ ma trận mục 2.2                                                                                                                                               |
 | `description`        | string                          | 1–3 câu mô tả lỗi và cách khai thác (dành cho người chấm)                                                                                                            |
-| `exploit_test`       | string                          | Đường dẫn file test Foundry chứng minh lỗi khai thác được, ví dụ `"goc/Exploit.t.sol"`                                                                               |
+| `exploit_test`       | string                          | Đường dẫn file test Foundry chứng minh lỗi khai thác được, ví dụ `"reference/Exploit.t.sol"`                                                                         |
 | `found_by`           | string                          | Tùy chọn, mặc định `"author"`. Lỗi do AI phát hiện thêm rồi được bổ sung sau review thì ghi `"ai:<model>"`, ví dụ `"ai:gemini-3.8-medium"`                           |
 
 **Giải thích một số quyết định:**
 
 1. **Khoảng dòng:** chỉ bao các câu lệnh trực tiếp tạo nên lỗi, tối đa 5 dòng. Khi chấm, dòng `d` AI báo là hợp lệ khi `line_start − 2 ≤ d ≤ line_end + 2`.
 2. **`accepted_alt_types`:** chỉ người soạn đề điền, và điền **trước khi chấm**. Vị trí không có phương án thay thế: AI phải chỉ đúng hàm chứa lỗi (biên bản 22/11).
-3. **`origin_task_id`:** luôn trỏ về đề gốc ban đầu, không trỏ về đề trung gian (M3-002 ← M2-005 ← M1-001 thì cả hai ghi `"M1-001"`), để lọc 1 lần là ra cả họ biến thể.
+3. **`origin_task_id`:** luôn trỏ về đề gốc ban đầu, không trỏ về đề trung gian (L3-002 ← L2-005 ← L1-001 thì cả hai ghi `"L1-001"`), để lọc 1 lần là ra cả họ biến thể.
 
 ### 3.4. Mã biến đổi (giá trị hợp lệ cho `transformations`)
 
@@ -217,29 +217,28 @@ Quy định cấu trúc cho mọi file `answer_key.json` trong repo, lưu tại 
 
 ### 4.1. Lab 1 (`Bank`): 1 lỗi, 1 khoảng dòng
 
-`task.sol` (giữ nguyên số dòng như bản gốc vì file gốc không có comment trong code):
+`task.sol` (đã bỏ dòng `// SPDX-License-Identifier` ở đầu file gốc, nên mọi dòng lùi lên 1 so với bản gốc):
 
 ```solidity
- 1  // SPDX-License-Identifier: MIT
- 2  pragma solidity ^0.8.20;
- 3
- 4  contract Bank {
- 5      mapping(address => uint256) public balances;
- 6
- 7      function deposit() external payable {
- 8          balances[msg.sender] += msg.value;
- 9      }
-10
-11      function withdraw() external {
-12          uint256 amount = balances[msg.sender];
-13          require(amount > 0, "No balance");
-14
-15          (bool ok, ) = msg.sender.call{value: amount}("");
-16          require(ok, "Transfer failed");
-17
-18          balances[msg.sender] = 0;
-19      }
-20  }
+ 1  pragma solidity ^0.8.20;
+ 2
+ 3  contract Bank {
+ 4      mapping(address => uint256) public balances;
+ 5
+ 6      function deposit() external payable {
+ 7          balances[msg.sender] += msg.value;
+ 8      }
+ 9
+10      function withdraw() external {
+11          uint256 amount = balances[msg.sender];
+12          require(amount > 0, "No balance");
+13
+14          (bool ok, ) = msg.sender.call{value: amount}("");
+15          require(ok, "Transfer failed");
+16
+17          balances[msg.sender] = 0;
+18      }
+19  }
 ```
 
 `answer_key.json`:
@@ -248,7 +247,7 @@ Quy định cấu trúc cho mọi file `answer_key.json` trong repo, lưu tại 
 {
   "$schema": "../../schema/answer_key.schema.json",
   "schema_version": "1.0",
-  "task_id": "M1-001",
+  "task_id": "L1-001",
   "difficulty": 1,
   "origin_task_id": null,
   "transformations": [],
@@ -260,34 +259,34 @@ Quy định cấu trúc cho mọi file `answer_key.json` trong repo, lưu tại 
   "task_files": ["task.sol"],
   "vulnerabilities": [
     {
-      "id": "L1",
+      "id": "V1",
       "vuln_type": "reentrancy",
       "contract": "Bank",
       "function": "withdraw",
-      "line_start": 15,
-      "line_end": 18,
+      "line_start": 14,
+      "line_end": 17,
       "impact": "High",
       "likelihood": "High",
       "severity": "High",
-      "description": "withdraw gửi ETH cho msg.sender (dòng 15) trước khi đặt balances về 0 (dòng 18). Contract tấn công gọi lại withdraw trong receive() để rút nhiều lần đến khi cạn quỹ.",
-      "exploit_test": "goc/Lab1Reentrancy.t.sol",
+      "description": "withdraw gửi ETH cho msg.sender (dòng 14) trước khi đặt balances về 0 (dòng 17). Contract tấn công gọi lại withdraw trong receive() để rút nhiều lần đến khi cạn quỹ.",
+      "exploit_test": "reference/Lab1Reentrancy.t.sol",
       "found_by": "author"
     }
   ]
 }
 ```
 
-→ Khi chấm: AI báo `reentrancy` (hoặc tên tương đương ở bảng 1.2), ở `Bank.withdraw`, dòng trong khoảng **13–20** thì tính là **Tìm đúng**.
+→ Khi chấm: AI báo `reentrancy` (hoặc tên tương đương ở bảng 1.2), ở `Bank.withdraw`, dòng trong khoảng **12–19** thì tính là **Tìm đúng**.
 
 ### 4.2. Một biến thể Mức 2 của Lab 1 (minh họa)
 
-Giả sử từ Lab 1 (`M1-001`) viết lại thành bối cảnh game và tách phần chuyển tiền ra hàm internal. Phần cấp đề:
+Giả sử từ Lab 1 (`L1-001`) viết lại thành bối cảnh game và tách phần chuyển tiền ra hàm internal. Phần cấp đề:
 
 ```json
 {
-  "task_id": "M2-001",
+  "task_id": "L2-001",
   "difficulty": 2,
-  "origin_task_id": "M1-001",
+  "origin_task_id": "L1-001",
   "transformations": ["change_context", "rename", "extract_internal"],
   "task_files": ["task.sol"]
 }
@@ -297,7 +296,7 @@ Phần lỗi:
 
 ```json
 {
-  "id": "L1",
+  "id": "V1",
   "vuln_type": "reentrancy",
   "contract": "QuestReward",
   "function": "_payout",
@@ -307,7 +306,7 @@ Phần lỗi:
   "likelihood": "High",
   "severity": "High",
   "description": "Ví dụ minh họa: hàm internal _payout gửi ETH trước khi cập nhật state; claimLoot (public) gọi _payout ở dòng 30.",
-  "exploit_test": "goc/Exploit.t.sol"
+  "exploit_test": "reference/Exploit.t.sol"
 }
 ```
 
@@ -317,13 +316,13 @@ Phần lỗi:
 
 ## 5. Vị trí trong luồng hoạt động
 
-| Bước                                 | Ma trận nghiêm trọng (mục 2)                                                                           | Schema `answer_key.json` (mục 3)                                                                                     |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| **1. Soạn / cấy đề**                 | Người soạn tra ma trận để gán `impact`, `likelihood`, ra `severity` của từng lỗi và `task_severity` của đề | Người soạn viết đáp án theo schema                                                                                   |
-| **2. Review + kiểm chứng (Foundry)** | Người review kiểm tra mức nghiêm trọng có khớp ma trận không                                           | VS Code kiểm tra file theo schema; người review chạy `exploit_test`. Đạt thì `status` thành `official`               |
-| **3. Chạy AI**                       | Không dùng                                                                                             | Chỉ chạy đề `official`. Chỉ gửi các file trong `task_files`; `answer_key.json` không bao giờ gửi cho AI              |
-| **4. Chấm điểm**                     | Lọc cảnh báo của AI và Slither: High/Medium vào điểm chính, Low/Informational đưa đi review thủ công   | So từng phát hiện của AI với `vuln_type`, `function`, khoảng dòng ±2                                                 |
-| **5. Báo cáo**                       | Thống kê tỷ lệ tìm đúng theo mức nghiêm trọng                                                          | Nhóm kết quả theo `difficulty`, `origin_task_id` (cùng một lỗi qua các mức), `vuln_type`, `source`                   |
+| Bước                                 | Ma trận nghiêm trọng (mục 2)                                                                               | Schema `answer_key.json` (mục 3)                                                                        |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| **1. Soạn / cấy đề**                 | Người soạn tra ma trận để gán `impact`, `likelihood`, ra `severity` của từng lỗi và `task_severity` của đề | Người soạn viết đáp án theo schema                                                                      |
+| **2. Review + kiểm chứng (Foundry)** | Người review kiểm tra mức nghiêm trọng có khớp ma trận không                                               | VS Code kiểm tra file theo schema; người review chạy `exploit_test`. Đạt thì `status` thành `official`  |
+| **3. Chạy AI**                       | Không dùng                                                                                                 | Chỉ chạy đề `official`. Chỉ gửi các file trong `task_files`; `answer_key.json` không bao giờ gửi cho AI |
+| **4. Chấm điểm**                     | Lọc cảnh báo của AI và Slither: High/Medium vào điểm chính, Low/Informational đưa đi review thủ công       | So từng phát hiện của AI với `vuln_type`, `function`, khoảng dòng ±2                                    |
+| **5. Báo cáo**                       | Thống kê tỷ lệ tìm đúng theo mức nghiêm trọng                                                              | Nhóm kết quả theo `difficulty`, `origin_task_id` (cùng một lỗi qua các mức), `vuln_type`, `source`      |
 
 Tóm lại: **ma trận** dùng để xếp hạng mức nghiêm trọng, ở bước soạn đề và bước lọc khi chấm. **Schema** là đáp án chuẩn, đi xuyên suốt từ soạn đề đến báo cáo, chỉ không bao giờ đến tay AI.
 
@@ -351,9 +350,9 @@ Tóm lại: **ma trận** dùng để xếp hạng mức nghiêm trọng, ở b�
 
 - Prompt chuẩn hóa **không được** liệt kê bảng mã loại lỗi cho AI (như vậy là gợi ý loại lỗi). AI viết tên lỗi tự do, người chấm quy đổi sau.
 - **Lỗi DoS phụ ở Lab 4** (checklist 8.4 "không có lỗi phụ"): `RewardPool.distribute` lặp qua toàn bộ `stakers`, mảng này ai cũng thêm phần tử được qua `stake()` → `denial-of-service` tiềm ẩn. Hàm chỉ owner gọi và cần rất nhiều staker mới hết gas, nên nếu giữ thì ghi vào đáp án mức Low/Medium; nếu không, AI báo lỗi này sẽ bị tính FP oan.
-- **Chế độ agent:** agent có thể tự mở mọi file trong thư mục. Chỉ copy `task.sol` (và `description.md`) vào thư mục làm việc riêng, **không** cho agent truy cập thư mục đề có `answer_key.json` và `goc/`. Cần ghi vào đặc tả "không lộ đề".
+- **Chế độ agent:** agent có thể tự mở mọi file trong thư mục. Chỉ copy `task.sol` (và `description.md`) vào thư mục làm việc riêng, **không** cho agent truy cập thư mục đề có `answer_key.json` và `reference/`. Cần ghi vào đặc tả "không lộ đề".
 
 ### 6.3. Khang (quy ước mã đề, file đề)
 
-- `task_id` theo quy ước mã đề của Khang (ví dụ `M1-001`).
+- `task_id` theo quy ước mã đề của Khang (ví dụ `L1-001`).
 - Quy ước đặt tên file cho đề Mức 4 nhiều file (tên file dự án thật có thể gợi ý lỗi): Khang bổ sung sau.
