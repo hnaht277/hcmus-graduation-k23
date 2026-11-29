@@ -105,23 +105,23 @@ Ký hiệu: **[BB]** = đã chốt trong biên bản họp 22/11, giữ nguyên.
 
 ### 7.1. Đầu vào của việc chấm
 
-| Thành phần         | Nội dung                                                                                                                                                                                          | Phối hợp với             |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| File đáp án JSON   | Mỗi lỗi: `loai_loi`, `contract`, `ham`, `dong` (hoặc `dong_bat_dau`–`dong_ket_thuc`), `muc_nghiem_trong`                                                                                          | My (schema JSON)         |
-| Kết quả AI         | AI trả về JSON cùng cấu trúc: `loai_loi`, `contract`, `ham`, `dong`, `muc_nghiem_trong`, `mo_ta`. Quang soạn, **chốt trong quy ước v1 (25/11)**; prompt của Thanh phải yêu cầu đúng định dạng này | Thanh (prompt chuẩn hóa) |
-| Danh sách loại lỗi | **[ĐX]** Một danh sách loại lỗi chuẩn (ví dụ dựa theo SWC Registry) để quy đổi tên lỗi AI viết về cùng một tên                                                                                    | My + Quang               |
+| Thành phần         | Nội dung                                                                                                                                                                                              | Phối hợp với             |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| File đáp án JSON   | Mỗi lỗi: `vuln_type`, `contract`, `function`, `line` (hoặc `line_start`–`line_end`), `severity`                                                                                                       | My (schema JSON)         |
+| Kết quả AI         | AI trả về JSON cùng cấu trúc: `vuln_type`, `contract`, `function`, `line`, `severity`, `description`. Quang soạn, **chốt trong quy ước v1 (25/11)**; prompt của Thanh phải yêu cầu đúng định dạng này | Thanh (prompt chuẩn hóa) |
+| Danh sách loại lỗi | **[ĐX]** Một danh sách loại lỗi chuẩn (ví dụ dựa theo SWC Registry) để quy đổi tên lỗi AI viết về cùng một tên                                                                                        | My + Quang               |
 
 ### 7.2. Khi nào một phát hiện của AI được tính là "Tìm đúng" (TP)
 
 Phải thỏa **cả 3 điều kiện** **[BB]**:
 
-| #   | Điều kiện      | Cách kiểm tra                                                                                                                            |
-| --- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Đúng loại lỗi  | Quy đổi về danh sách loại lỗi chuẩn rồi so khớp. Tên khác nhưng cùng bản chất (ví dụ "re-entrancy" và "reentrancy") vẫn tính đúng        |
-| 2   | Đúng hàm       | Đúng tên hàm, trong đúng contract chứa lỗi                                                                                               |
-| 3   | Dòng lệch ≤ ±2 | Đáp án dòng 58 thì AI báo dòng 56–60 là hợp lệ. Nếu đáp án là một khoảng dòng thì chấp nhận từ `bat_dau − 2` đến `ket_thuc + 2` **[ĐX]** |
+| #   | Điều kiện      | Cách kiểm tra                                                                                                                               |
+| --- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Đúng loại lỗi  | Quy đổi về danh sách loại lỗi chuẩn rồi so khớp. Tên khác nhưng cùng bản chất (ví dụ "re-entrancy" và "reentrancy") vẫn tính đúng           |
+| 2   | Đúng hàm       | Đúng tên hàm, trong đúng contract chứa lỗi                                                                                                  |
+| 3   | Dòng lệch ≤ ±2 | Đáp án dòng 58 thì AI báo dòng 56–60 là hợp lệ. Nếu đáp án là một khoảng dòng thì chấp nhận từ `line_start − 2` đến `line_end + 2` **[ĐX]** |
 
-Thiếu 1 trong 3 điều kiện thì **không tính** là tìm đúng, kể cả khi đúng loại lỗi và đúng hàm nhưng dòng lệch quá 2 **[BB]**. **[ĐX]** Ghi thêm lý do trượt (`sai_loai` / `sai_ham` / `lech_dong` / `thieu_dong`) để sau này phân tích AI hay sai ở bước nào.
+Thiếu 1 trong 3 điều kiện thì **không tính** là tìm đúng, kể cả khi đúng loại lỗi và đúng hàm nhưng dòng lệch quá 2 **[BB]**. **[ĐX]** Ghi thêm lý do trượt (`wrong_type` / `wrong_function` / `line_out_of_range` / `missing_line`) để sau này phân tích AI hay sai ở bước nào.
 
 ### 7.3. Xử lý các cảnh báo thừa (AI báo thêm lỗi không có trong đáp án)
 
@@ -134,7 +134,7 @@ Thiếu 1 trong 3 điều kiện thì **không tính** là tìm đúng, kể c�
 
 - AI báo **trùng** một lỗi nhiều lần: chỉ tính 1 TP, các lần lặp không tính FP.
 - Đề có **nhiều lỗi**: chấm riêng từng lỗi trong đáp án.
-- AI không trả đúng định dạng hoặc không trả lời: tính là lượt chạy không tìm được lỗi nào, ghi chú `loi_dinh_dang`.
+- AI không trả đúng định dạng hoặc không trả lời: tính là lượt chạy không tìm được lỗi nào, ghi chú `invalid_format`.
 
 ### 7.4. Cách tính điểm
 
@@ -149,7 +149,7 @@ Thiếu 1 trong 3 điều kiện thì **không tính** là tìm đúng, kể c�
 ### 7.5. Kết quả cần nộp
 
 - File luật chấm `docs/evaluation/scoring-rules.md` trên repo, gồm các mục 7.1–7.4 ở trên đã chốt.
-- **[ĐX]** Bảng chấm mẫu (CSV/Excel) có các cột: `ma_de`, `model`, `lan_chay`, `loai_loi`, `ham`, `dong`, `ket_qua` (TP/FP/trượt), `ly_do`, `nguoi_cham`. Cả nhóm dùng chung bảng này khi chấm ngày 05/12.
+- **[ĐX]** Bảng chấm mẫu (CSV/Excel) có các cột: `task_id`, `model`, `run_number`, `vuln_type`, `function`, `line`, `result` (TP/FP/miss), `reason`, `reviewer`. Cả nhóm dùng chung bảng này khi chấm ngày 05/12.
 - **Một ví dụ chấm hoàn chỉnh** (lấy 1 đề lab), để cả nhóm chấm theo cùng một cách.
 
 ---
@@ -167,7 +167,7 @@ Các mục dưới đây là **gợi ý**. Người phụ trách được điề
 | Không tự chấm | **Không chạy và chấm đề do chính mình soạn hoặc chuyển**                                                                                       |
 | Nơi chạy      | **Google AI Studio** (hoặc API) để cố định và ghi lại cấu hình (temperature…). Không dùng app Gemini vì app có lịch sử và cá nhân hóa          |
 | Mỗi lượt chạy | **Mở phiên mới hoàn toàn** cho mỗi lần chạy (không chạy tiếp trong cùng cuộc chat, tránh AI nhớ kết quả lần trước); dùng đúng prompt chuẩn hóa |
-| Lưu kết quả   | Lưu nguyên văn output vào repo: `ket_qua/<model>/<ma_de>/run_<n>.json`, kèm ngày chạy và cấu hình; chấm vào bảng chấm chung (mục 7.5)          |
+| Lưu kết quả   | Lưu nguyên văn output vào repo: `results/<model>/<task_id>/run_<n>.json`, kèm ngày chạy và cấu hình; chấm vào bảng chấm chung (mục 7.5)        |
 
 ### 8.2. Ma trận nghiêm trọng (My)
 
@@ -192,17 +192,18 @@ Ghi chú: trục "mức độ lỗi" ở đây hiểu là khả năng khai thác
 ### 8.3. Đặt tên và cấu trúc thư mục kho đề (Khang)
 
 - **Tách 2 loại tên:**
-  - **Mã đề nội bộ**: chỉ dùng trong repo và đáp án, được chứa thông tin phân loại. Ví dụ `M1-001`.
+  - **Mã đề nội bộ**: chỉ dùng trong repo và đáp án, được chứa thông tin phân loại. Ví dụ `L1-001`.
   - **File đưa cho AI**: luôn là `task.sol`. Tên contract, hàm, biến trong code không được gợi ý lỗi (ví dụ không dùng `VulnerableBank`, `unsafeWithdraw`).
 - Cấu trúc gợi ý:
 
 ```
-kho_de/
-└── M1-001/
-    ├── task.sol        # bản đưa cho AI (đã bỏ comment)
-    ├── mo_ta.md        # 2–3 câu mô tả chức năng
-    ├── dap_an.json     # đáp án – KHÔNG đưa AI
-    └── reference/            # bản gốc, bản sửa, file test – KHÔNG đưa AI
+benchmark/
+└── level-1/
+    └── L1-001/
+        ├── task.sol          # bản đưa cho AI (đã bỏ comment)
+        ├── description.md    # 2–3 câu mô tả chức năng
+        ├── answer_key.json   # đáp án – KHÔNG đưa AI
+        └── reference/        # bản gốc, bản sửa, file test – KHÔNG đưa AI
 ```
 
 ### 8.4. Checklist review chéo đề (cả nhóm)
@@ -210,7 +211,7 @@ kho_de/
 - [ ] `task.sol` compile được, đã bỏ hết comment
 - [ ] Tên file, contract, hàm, biến không gợi ý loại lỗi
 - [ ] Mô tả 2–3 câu đúng template, không nhắc tới lỗi
-- [ ] `dap_an.json` đúng schema; loại lỗi, hàm, dòng khớp với code (kiểm tra lại số dòng **sau khi** đã bỏ comment)
+- [ ] `answer_key.json` đúng schema; loại lỗi, hàm, dòng khớp với code (kiểm tra lại số dòng **sau khi** đã bỏ comment)
 - [ ] Lỗi thật sự khai thác được (có kịch bản khai thác ngắn trong `reference/`)
 - [ ] Mức độ khó và mức nghiêm trọng hợp lý theo mục 8.2 và 8.5
 - [ ] Không có lỗi phụ ngoài ý muốn (nếu có thì ghi vào đáp án hoặc sửa code)

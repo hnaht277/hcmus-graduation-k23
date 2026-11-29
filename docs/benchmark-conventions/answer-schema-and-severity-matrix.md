@@ -138,27 +138,27 @@ Task (key: task_id)
 
 Các attribute không ghi "Tùy chọn" là bắt buộc.
 
-| Attribute         | Type                                                      | Description                                                                                                    |
-| ----------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `schema_version`  | string                                                    | Cố định `"1.0"` cho v1                                                                                         |
-| `task_id`         | string                                                    | Mã đề nội bộ `L<mức>-<số>`, ví dụ `L1-001` (L = Level)                                                                                |
-| `difficulty`      | integer 1–4                                               | Mức độ khó, chốt khi review chéo                                                                               |
-| `origin_task_id`  | string hoặc `null`                                        | Mã đề gốc mà đề này được biến đổi ra; đề gốc ghi `null` (giải thích 3)                                         |
-| `transformations` | array các mã biến đổi                                     | Các phép biến đổi so với đề gốc; đề gốc ghi `[]` (bảng 3.4)                                                    |
-| `task_severity`   | `"High"` / `"Medium"` / `"Low"`                           | Mức cao nhất trong `vulnerabilities` (mục 2.3)                                                                 |
-| `source`          | `"lab"` / `"final_lab"` / `"new_task"` / `"real_project"` | Nguồn của đề, để thống kê kho đề và so kết quả đề lấy từ lab với đề mới. `real_project` dành cho Mức 4         |
-| `author`          | string                                                    | Người soạn / chuyển đề                                                                                         |
-| `reviewer`        | string                                                    | Tùy chọn. Người review chéo                                                                                    |
-| `status`          | `"draft"` / `"reviewed"` / `"official"`                   | Chỉ đề `official` mới được đưa vào chạy AI                                                                     |
-| `created_at`      | string `YYYY-MM-DD`                                       | Ngày tạo đề. Dùng để đối chiếu với training cutoff của model: đề tạo sau cutoff thì model không thể đã thấy đề |
-| `task_files`      | array các string `.sol`                                   | Danh sách file đưa cho AI. Mức 1–3 luôn là `["task.sol"]`; Mức 4 có thể nhiều file                             |
-| `vulnerabilities` | array (≥ 1 phần tử)                                       | Danh sách lỗi cấy trong đề (mục 3.3). Số lỗi có `severity` High/Medium là mẫu số của Recall chính; tổng số phần tử là mẫu số của Recall toàn bộ (chỉ số phụ)                                |
+| Attribute         | Type                                                            | Description                                                                                                                                                  |
+| ----------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `schema_version`  | string                                                          | Cố định `"1.0"` cho v1                                                                                                                                       |
+| `task_id`         | string                                                          | Mã đề nội bộ `L<mức>-<số>`, ví dụ `L1-001` (L = Level)                                                                                                       |
+| `difficulty`      | integer 1–4                                                     | Mức độ khó, chốt khi review chéo                                                                                                                             |
+| `origin_task_id`  | string hoặc `null`                                              | Mã đề gốc mà đề này được biến đổi ra; đề gốc ghi `null` (giải thích 3)                                                                                       |
+| `transformations` | array các mã biến đổi                                           | Các phép biến đổi so với đề gốc; đề gốc ghi `[]` (bảng 3.4)                                                                                                  |
+| `task_severity`   | `"High"` / `"Medium"` / `"Low"`                                 | Mức cao nhất trong `vulnerabilities` (mục 2.3)                                                                                                               |
+| `source`          | `"lab"` / `"final_lab"` / `"new_task"` / `"real_project"`       | Nguồn của đề, để thống kê kho đề và so kết quả đề lấy từ lab với đề mới. `real_project` dành cho Mức 4                                                       |
+| `author`          | string                                                          | Người soạn / chuyển đề                                                                                                                                       |
+| `reviewer`        | string                                                          | Tùy chọn. Người review chéo                                                                                                                                  |
+| `status`          | `"draft"` / `"changes_requested"` / `"reviewed"` / `"official"` | Chỉ đề `official` mới được đưa vào chạy AI. Điều kiện chuyển trạng thái ở mục 3.6                                                                            |
+| `created_at`      | string `YYYY-MM-DD`                                             | Ngày tạo đề. Dùng để đối chiếu với training cutoff của model: đề tạo sau cutoff thì model không thể đã thấy đề                                               |
+| `task_files`      | array các string `.sol`                                         | Danh sách file đưa cho AI. Mức 1–3 luôn là `["task.sol"]`; Mức 4 có thể nhiều file                                                                           |
+| `vulnerabilities` | array (≥ 1 phần tử)                                             | Danh sách lỗi cấy trong đề (mục 3.3). Số lỗi có `severity` High/Medium là mẫu số của Recall chính; tổng số phần tử là mẫu số của Recall toàn bộ (chỉ số phụ) |
 
 ### 3.3. Vulnerability attributes (mỗi phần tử của `vulnerabilities`)
 
 | Attribute            | Type                            | Description                                                                                                                                                          |
 | -------------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`                 | string `V1`, `V2`…              | Định danh lỗi trong đề (V = Vulnerability; không dùng `L` để khỏi nhầm với tiền tố `task_id`)                                                                                                                                         |
+| `id`                 | string `V1`, `V2`…              | Định danh lỗi trong đề (V = Vulnerability; không dùng `L` để khỏi nhầm với tiền tố `task_id`)                                                                        |
 | `vuln_type`          | string (mã ở bảng 1.2)          | Loại lỗi chính                                                                                                                                                       |
 | `accepted_alt_types` | array các mã                    | Tùy chọn. Các mã khác cũng tính là "đúng loại" khi lỗi nằm giữa 2 loại (giải thích 2)                                                                                |
 | `file`               | string                          | Tùy chọn. File chứa lỗi, phải nằm trong `task_files`; bỏ trống = `"task.sol"`. Bắt buộc khi `task_files` có từ 2 file trở lên                                        |
@@ -210,6 +210,30 @@ Quy định cấu trúc cho mọi file `answer_key.json` trong repo, lưu tại 
 - `origin_task_id` là `null` thì `transformations` là `[]`; ngược lại `transformations` có ≥ 1 phần tử và `origin_task_id` phải là mã của một đề gốc có thật
 - Mức 1–3 thì `task_files` = `["task.sol"]`; `task_files` có ≥ 2 file thì mỗi lỗi phải có `file` nằm trong `task_files`
 - `contract`, `function`, số dòng khớp thật với `task.sol` **sau khi bỏ comment**
+
+### 3.6. Trạng thái đề (`status`)
+
+| Chuyển trạng thái                          | Người làm         | Điều kiện                                                                                                                              |
+| ------------------------------------------ | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| (mới tạo) → `draft`                        | Người soạn đề     | Có đủ `task.sol`, `description.md`, `answer_key.json`, `reference/`. Chưa ai review                                                    |
+| `draft` → `reviewed`                       | Người review chéo | Đạt **toàn bộ** checklist bên dưới; điền `reviewer`. Nếu `reviewer` đã có tên (đề sửa lại) thì chính người đó review                   |
+| `reviewed` → `official`                    | Người review chéo | `exploit_test` của **mọi** lỗi trong `vulnerabilities` chạy pass bằng Foundry trong Docker (đề tài: chỉ đề khai thác được mới vào kho) |
+| `draft` / `reviewed` → `changes_requested` | Người review chéo | Không đạt checklist hoặc có `exploit_test` fail. Điền `reviewer`, ghi lý do vào task Jira của đề để người soạn sửa                     |
+| `changes_requested` → `draft`              | Người soạn đề     | Đã sửa hết các mục trong task Jira. **Giữ nguyên `reviewer`**, báo lại cho `reviewer`                                                  |
+
+- `draft` + `reviewer` trống = đề mới, chưa ai review. `draft` + `reviewer` có tên = đề đã sửa, chờ đúng người đó review lại (tránh review trùng hoặc đổi người giữa chừng).
+- Review lại vẫn đi đủ 2 bước: đạt checklist → `reviewed`, mọi `exploit_test` pass → `official`.
+- Không có trạng thái "loại hẳn": đề không thể sửa thì xóa thư mục đề và ghi vào bảng "Đổi mã" của `benchmark/README.md` (mã cũ không dùng lại).
+
+**Checklist review chéo**
+
+- [ ] `task.sol` compile được, đã bỏ hết comment
+- [ ] Tên file, `contract`, `function`, biến không gợi ý loại lỗi (mục 1, "Không lộ đề")
+- [ ] `description.md` có 2–3 câu đúng template, không nhắc tới lỗi
+- [ ] `answer_key.json` pass JSON Schema và các ràng buộc kiểm tay ở mục 3.5; `vuln_type`, `contract`, `function`, `line_start`/`line_end` khớp `task.sol` đã bỏ comment
+- [ ] Có `exploit_test` cho từng lỗi, nằm trong `reference/`
+- [ ] `difficulty` đúng ranh giới các mức (mục 8.5 `phan_cong.md`); `impact`, `likelihood`, `severity`, `task_severity` đúng ma trận mục 2
+- [ ] Không có lỗi phụ ngoài ý muốn (nếu có thì thêm vào `vulnerabilities` hoặc sửa code)
 
 ---
 
@@ -316,13 +340,13 @@ Phần lỗi:
 
 ## 5. Vị trí trong luồng hoạt động
 
-| Bước                                 | Ma trận nghiêm trọng (mục 2)                                                                               | Schema `answer_key.json` (mục 3)                                                                        |
-| ------------------------------------ | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| **1. Soạn / cấy đề**                 | Người soạn tra ma trận để gán `impact`, `likelihood`, ra `severity` của từng lỗi và `task_severity` của đề | Người soạn viết đáp án theo schema                                                                      |
-| **2. Review + kiểm chứng (Foundry)** | Người review kiểm tra mức nghiêm trọng có khớp ma trận không                                               | VS Code kiểm tra file theo schema; người review chạy `exploit_test`. Đạt thì `status` thành `official`  |
-| **3. Chạy AI**                       | Không dùng                                                                                                 | Chỉ chạy đề `official`. Chỉ gửi các file trong `task_files`; `answer_key.json` không bao giờ gửi cho AI |
-| **4. Chấm điểm**                     | Lọc cảnh báo của AI và Slither: High/Medium vào điểm chính, Low/Informational đưa đi review thủ công       | So từng phát hiện của AI với `vuln_type`, `function`, khoảng dòng ±2                                    |
-| **5. Báo cáo**                       | Thống kê tỷ lệ tìm đúng theo mức nghiêm trọng                                                              | Nhóm kết quả theo `difficulty`, `origin_task_id` (cùng một lỗi qua các mức), `vuln_type`, `source`      |
+| Bước                                 | Ma trận nghiêm trọng (mục 2)                                                                               | Schema `answer_key.json` (mục 3)                                                                                                                                          |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1. Soạn / cấy đề**                 | Người soạn tra ma trận để gán `impact`, `likelihood`, ra `severity` của từng lỗi và `task_severity` của đề | Người soạn viết đáp án theo schema                                                                                                                                        |
+| **2. Review + kiểm chứng (Foundry)** | Người review kiểm tra mức nghiêm trọng có khớp ma trận không                                               | VS Code kiểm tra file theo schema. Đạt checklist thì `status` thành `reviewed`; mọi `exploit_test` pass thì thành `official`; không đạt thì `changes_requested` (mục 3.6) |
+| **3. Chạy AI**                       | Không dùng                                                                                                 | Chỉ chạy đề `official`. Chỉ gửi các file trong `task_files`; `answer_key.json` không bao giờ gửi cho AI                                                                   |
+| **4. Chấm điểm**                     | Lọc cảnh báo của AI và Slither: High/Medium vào điểm chính, Low/Informational đưa đi review thủ công       | So từng phát hiện của AI với `vuln_type`, `function`, khoảng dòng ±2                                                                                                      |
+| **5. Báo cáo**                       | Thống kê tỷ lệ tìm đúng theo mức nghiêm trọng                                                              | Nhóm kết quả theo `difficulty`, `origin_task_id` (cùng một lỗi qua các mức), `vuln_type`, `source`                                                                        |
 
 Tóm lại: **ma trận** dùng để xếp hạng mức nghiêm trọng, ở bước soạn đề và bước lọc khi chấm. **Schema** là đáp án chuẩn, đi xuyên suốt từ soạn đề đến báo cáo, chỉ không bao giờ đến tay AI.
 
