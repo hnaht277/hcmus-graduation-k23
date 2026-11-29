@@ -12,7 +12,8 @@ Mỗi dòng có một mã `result`.
 | `FP` | Cảnh báo High/Medium không ghép được và đã được rà soát, xác nhận báo sai. | Đếm 1 FP. |
 | `FN` | Một lỗi High/Medium trong đáp án chưa có TP ở lượt này. Ghi một dòng theo vị trí trong đáp án. | Đếm 1 FN. |
 | `duplicate` | Cảnh báo lặp lại một phát hiện đã được ghi nhận. | Bỏ bản lặp khỏi phép tính. |
-| `invalid_format` | Thiếu phản hồi hoặc phản hồi sai định dạng. Ghi một dòng cho cả lượt. | Chấm như lượt không có phát hiện. Ghi một dòng FN riêng cho mỗi lỗi High/Medium trong đáp án. |
+| `invalid_format` | AI trả về nội dung nhưng sai định dạng, kể cả văn bản từ chối. Ghi một dòng cho cả lượt. | Chấm như lượt không có phát hiện. Ghi một dòng FN riêng cho mỗi lỗi High/Medium trong đáp án. |
+| `no_response` | AI vẫn không phản hồi sau 3 lần thử lại ngay. Ghi một dòng cho cả lượt. | Không chấm và không tính vào tổng số lượt. Model bị đánh dấu không dùng được và bị loại khỏi bảng tổng hợp. |
 | `pending_review` | Cảnh báo đang chờ rà soát. Ghi lý do cụ thể nếu đã xác định được. | Chờ xử lý trước khi chốt điểm chính thức. |
 | `excluded` | Cảnh báo đã rà soát và thuộc diện ngoài điểm chính. Ghi `secondary_warning` hoặc `severity_overrated` tùy trường hợp. | Xét theo quy tắc Recall trên toàn bộ đáp án ở mục 4 của luật chấm. |
 
@@ -35,6 +36,6 @@ Cột `reason` ghi mã giải thích nếu có và để trống khi mã kết q
 
 Khi một lý do có nhiều mã kết quả, chọn `pending_review` lúc còn chờ rà soát, `FP` khi cảnh báo High/Medium đã được xác nhận là báo sai, hoặc `excluded` khi đã rà soát và cảnh báo thuộc diện ngoài điểm chính. Với `excluded`, ghi kèm `secondary_warning` hoặc `severity_overrated` tùy trường hợp.
 
-Để trống `reason` khi `result` là `FN`, `duplicate` hoặc `invalid_format`.
+Để trống `reason` khi `result` là `FN`, `duplicate`, `invalid_format` hoặc `no_response`. Lỗi của từng lần thử ghi trong nhật ký chạy.
 
 Đối chiếu tiêu chí ghép cặp, rà soát và tổng hợp điểm tại [luật chấm](scoring-rules.md).
