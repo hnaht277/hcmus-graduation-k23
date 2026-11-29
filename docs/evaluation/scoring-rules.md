@@ -43,6 +43,17 @@
 
 Các giá trị trong dấu `< >` là chỗ điền nội dung thực tế.
 
+### Khi AI không phản hồi
+
+`[ĐX]` Lượt **không phản hồi** là lượt không nhận được nội dung từ AI: lỗi kết nối hoặc lỗi API, hết thời gian chờ, hay phản hồi rỗng chỉ có khoảng trắng. Đây là sự cố khi chạy, không phải kết quả kiểm định, nên lượt này không được chấm như một lượt chạy sai. Nếu AI trả về nội dung nhưng sai định dạng, kể cả văn bản từ chối, vẫn ghi `invalid_format` theo mục 3.
+
+| Bước                    | Cách xử lý                                                                                                                                                                                                                        |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Thử lại ngay            | Gửi lại đúng prompt và cấu hình của lượt đó, tối đa 3 lần. Ghi thời điểm và lỗi của mỗi lần thử vào nhật ký chạy.                                                                                                                 |
+| Thử lại thành công      | Chấm phản hồi nhận được như một lượt bình thường. Giữ nguyên `run_number` và ghi số lần thử trong nhật ký.                                                                                                                         |
+| Hết số lần thử          | Ghi một dòng `no_response` cho lượt. Lượt này không được chấm, không tính vào tổng số lượt và không sinh dòng `FN`. Đánh dấu model là **không dùng được** và dừng gửi yêu cầu tới model này.                                  |
+| Model không dùng được   | Không đưa điểm của model vào các bảng tổng hợp và so sánh ở mục 4. Báo cáo ghi tên model, đề và lượt cuối cùng, cùng lỗi đã gặp. Nếu muốn đánh giá lại sau khi đã khắc phục nguyên nhân, chạy lại toàn bộ kho đề trong một đợt mới. |
+
 ## 2. Đối chiếu phát hiện với đáp án
 
 `[BB]` Một phát hiện khớp với lỗi trong đáp án khi đạt cả ba tiêu chí sau.
@@ -66,7 +77,8 @@ Các giá trị trong dấu `< >` là chỗ điền nội dung thực tế.
 | AI báo High/Medium và khớp lỗi đáp án Low                | `[ĐX]` Ghi lý do `severity_overrated` để rà soát. Cặp này nằm ngoài điểm chính. |
 | AI báo Low/Informational                                 | `[BB]` Ghi riêng để rà soát thủ công, ngoài điểm chính. Dùng lý do `secondary_warning`. `[ĐX]` Nếu AI chỉ báo một lỗi đáp án High/Medium ở các mức này, lỗi đáp án vẫn là `FN` trong điểm chính. |
 | Phát hiện trùng                                          | `[ĐX]` Ghi `duplicate` cho bản lặp và loại khỏi phép tính. Nếu nhiều cảnh báo dư được xác nhận là cùng một lỗi khi rà soát, chỉ ghi nhận một kết quả rà soát.                                                                                     |
-| Thiếu phản hồi hoặc phản hồi sai định dạng               | `[ĐX]` Ghi `invalid_format` cho cả lượt và chấm như một lượt không có phát hiện. `line: null` hợp lệ và chỉ ghi `missing_line` cho phát hiện đó.                                                                                                  |
+| AI không phản hồi                                        | `[ĐX]` Thử lại ngay theo mục 1, phần "Khi AI không phản hồi". Chỉ ghi `no_response` khi đã hết số lần thử.                                                                                                                                        |
+| Phản hồi sai định dạng                                   | `[ĐX]` Ghi `invalid_format` cho cả lượt và chấm như một lượt không có phát hiện. `line: null` hợp lệ và chỉ ghi `missing_line` cho phát hiện đó.                                                                                                  |
 
 `[ĐX]` Ghi `result = pending_review` cho cảnh báo còn chờ rà soát. Sau khi xử lý, cập nhật kết quả theo bảng mã. Cảnh báo đã rà soát và thuộc diện ngoài điểm chính ghi `result = excluded`. Chỉ tổng hợp điểm chính thức khi đã xử lý hết các cảnh báo cần rà soát. Khi bổ sung lỗi do AI phát hiện, ghi `found_by` theo dạng `ai:<model>`, tra ma trận để gán `severity` từ `impact` và `likelihood`, rồi cập nhật `task_severity` theo mức cao nhất của các lỗi. Sau khi cập nhật, chấm lại mọi phản hồi đã lưu của đề theo cùng một phiên bản đáp án.
 
@@ -81,7 +93,7 @@ Các giá trị trong dấu `< >` là chỗ điền nội dung thực tế.
 | Recall, tỷ lệ tìm được lỗi trong đáp án                         | `TP / (TP + FN)` | Đề có 0 lỗi đáp án High/Medium.                             |
 | Precision, tỷ lệ cảnh báo đúng trong số cảnh báo được tính điểm | `TP / (TP + FP)` | Lượt có 0 `TP` và 0 `FP`. Báo số lượt như vậy khi tổng hợp. |
 
-Lượt `invalid_format` vẫn tính vào tổng số lượt. Nếu đề có lỗi đáp án High/Medium, lượt này có Recall bằng 0 và Precision là `N/A`.
+Lượt `invalid_format` vẫn tính vào tổng số lượt. Nếu đề có lỗi đáp án High/Medium, lượt này có Recall bằng 0 và Precision là `N/A`. Lượt `no_response` không tính vào tổng số lượt.
 
 `[ĐX]` Báo thêm **Recall trên toàn bộ đáp án** để đối chiếu với quy ước mẫu số của tài liệu đáp án. Giữ các cặp `TP` đã xác định, sau đó ghép một-một các phát hiện còn lại đã qua rà soát với các lỗi chưa có cặp theo mục 2. Có thể tính cả cảnh báo Low/Informational đã được xác minh. Chia số `id` có cặp cho tổng số lỗi trong `vulnerabilities`. Khi đáp án có lỗi Low, ghi rõ phạm vi của từng chỉ số Recall trong báo cáo.
 
@@ -104,6 +116,7 @@ Lượt `invalid_format` vẫn tính vào tổng số lượt. Nếu đề có l
 Trong bảng chấm mẫu, dùng mã chuẩn ở cột `vuln_type` khi đã quy đổi được. Điền `result` và `reason` theo [bảng mã chấm điểm](scoring-codes.md). Tính điểm chính bằng cách đếm các dòng có `result` là `TP`, `FP` hoặc `FN`. Khi cần kiểm tra `id`, file hoặc mức nghiêm trọng, tra lại phản hồi gốc và đáp án. [Bảng chấm mẫu CSV](examples/sample-scoring.csv) · [Ví dụ chấm Lab 3 qua bốn lượt](examples/lab-3-scoring-example.md)
 
 - [ ] Đã lưu nguyên văn các phản hồi nhận được và đánh dấu các lượt `invalid_format`.
+- [ ] Đã ghi nhật ký các lần thử lại, và loại khỏi bảng tổng hợp mọi model có lượt `no_response`.
 - [ ] Đã dùng cùng một phiên bản đáp án để chấm mọi lượt của cùng đề.
 - [ ] Đã rà soát cảnh báo cần xác minh, loại bản lặp khỏi phép tính và ghi đủ `TP`, `FP`, `FN`.
 - [ ] Đã ghi rõ phạm vi Recall, số lượt hoặc số đề dùng để tính trung bình, và kết quả rà soát cảnh báo phụ.
