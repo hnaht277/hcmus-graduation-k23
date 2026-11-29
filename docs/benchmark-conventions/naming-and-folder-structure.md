@@ -2,14 +2,14 @@
 
 **Mục lục:**
 
-1. Cấu trúc thư mục
-2. Các file trong một đề
-3. Mã đề
-4. Quy tắc "không lộ đề" khi đặt tên
-5. Thư mục `reference/`
-6. Chạy test Foundry
-7. Đề mức 4 nhiều file
-8. Branch và merge đề
+1. [Cấu trúc thư mục](#1-cấu-trúc-thư-mục)
+2. [Các file trong một đề](#2-các-file-trong-một-đề)
+3. [Mã đề](#3-mã-đề-task_id)
+4. [Quy tắc "không lộ đề" khi đặt tên](#4-quy-tắc-không-lộ-đề-khi-đặt-tên)
+5. [Thư mục `reference/`](#5-thư-mục-reference)
+6. [Chạy test Foundry](#6-chạy-test-foundry)
+7. [Đề mức 4 nhiều file](#7-đề-mức-4-nhiều-file)
+8. [Branch và merge đề](#8-branch-và-merge-đề)
 
 ---
 
@@ -24,7 +24,7 @@ benchmark/
 ├── lib/
 │   └── forge-std/             # submodule, chỉ dùng cho test của kho đề
 ├── schema/
-│   └── answer_key.schema.json # bản copy schema của My (mục 8)
+│   └── answer_key.schema.json # bản copy schema đáp án (mục 8)
 ├── level-1/
 │   └── <thư mục đề>/         # 1 thư mục = 1 đề (mục 3)
 ├── level-2/
@@ -32,11 +32,11 @@ benchmark/
 └── level-4/
 ```
 
-| Quy tắc                                                    | Giải thích                                                                     |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| Tên file, thư mục bằng tiếng Anh, chữ thường, nối bằng `-` | Trừ tên contract trong `reference/` (giữ PascalCase như Solidity)              |
-| Có 4 thư mục `level-1` đến `level-4`                       | Theo 4 mức trong biên bản họp 22/11, khớp `difficulty` 1-4 trong schema của My |
-| Thư mục đề nằm ở level hiện tại của đề                     | Khi đổi mức thì đổi cả mã đề và dời thư mục (mục 3.3)                          |
+| Quy tắc                                                    | Giải thích                                                                                                             |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Tên file, thư mục bằng tiếng Anh, chữ thường, nối bằng `-` | Trừ tên contract trong `reference/` (giữ PascalCase như Solidity)                                                      |
+| Có 4 thư mục `level-1` đến `level-4`                       | Theo 4 mức trong biên bản họp 22/11, khớp `difficulty` 1-4 trong [schema đáp án](answer-schema-and-severity-matrix.md) |
+| Thư mục đề nằm ở level hiện tại của đề                     | Khi đổi mức thì đổi cả mã đề và dời thư mục (mục 3.3)                                                                  |
 
 ## 2. Các file trong một đề
 
@@ -44,7 +44,7 @@ benchmark/
 benchmark/level-2/L2-001/
 ├── task.sol            # bản đưa cho AI, đã bỏ comment
 ├── description.md      # 2-3 câu mô tả chức năng, đưa cho AI
-├── answer_key.json         # đáp án theo schema của My, KHÔNG đưa AI
+├── answer_key.json     # đáp án theo answer_key.schema.json, KHÔNG đưa AI
 └── reference/          # bản gốc, bản sửa, test, KHÔNG đưa AI
     ├── ClubFund.sol
     ├── ClubFundFixed.sol
@@ -55,10 +55,10 @@ benchmark/level-2/L2-001/
 | ----------------- | -------- | -------------------------------------------------------------------------------------- |
 | `task.sol`        | Có       | Code có lỗi, đã bỏ toàn bộ comment. Số dòng trong `answer_key.json` tính trên file này |
 | `description.md`  | Có       | 2-3 câu mô tả contract làm gì. Không nhắc tới lỗi, loại lỗi hay hàm có lỗi             |
-| `answer_key.json` | Không    | Đáp án, theo `schema/answer_key.schema.json` của My                                    |
+| `answer_key.json` | Không    | Đáp án, theo [`schema/answer_key.schema.json`](schema/answer_key.schema.json)          |
 | `reference/`      | Không    | Tài liệu cho người soạn và người chấm (mục 5)                                          |
 
-**Mức 4 (nhiều file):** thay `task.sol` bằng thư mục `task/`, giữ cấu trúc con của dự án gốc. `task_files` liệt kê đường dẫn tương đối, ví dụ `["task/Vault.sol", "task/libraries/Math.sol"]`. Chi tiết ở mục 7.
+**Mức 4 (nhiều file):** thay `task.sol` bằng thư mục `task/`, giữ cấu trúc con của dự án gốc. `task_files` liệt kê đường dẫn tương đối, ví dụ `["task/Vault.sol", "task/libraries/Math.sol"]`. Đề mức 4 có thêm `dependencies.md` (AI thấy) ghi thư viện ngoài. Chi tiết ở mục 7.
 
 ## 3. Mã đề (`task_id`)
 
@@ -101,7 +101,7 @@ Mức được chốt khi review chéo, và đề mức 2 có thể lên mức 3
 
 ## 4. Quy tắc "không lộ đề" khi đặt tên
 
-Áp dụng cho mọi thứ AI thấy: `task.sol`, `description.md`, các file trong `task_files`.
+Áp dụng cho mọi thứ AI thấy: `task.sol`, `description.md`, `dependencies.md` (mức 4), các file trong `task_files`.
 
 | Không được                                                                        | Thay bằng                                             |
 | --------------------------------------------------------------------------------- | ----------------------------------------------------- |
@@ -162,6 +162,7 @@ benchmark/level-4/<thư mục đề>/
 │   └── libraries/
 │       └── Math.sol
 ├── description.md        # AI thấy: mô tả cả hệ thống, không chỉ 1 contract
+├── dependencies.md       # AI thấy: tên + version thư viện ngoài (mục 7.2)
 ├── answer_key.json
 └── reference/
     ├── foundry.toml      # ngoại lệ: Foundry project riêng của đề
@@ -173,15 +174,26 @@ benchmark/level-4/<thư mục đề>/
 
 ### 7.2. Quy tắc cho `task/`
 
-| Vấn đề                                 | Quy tắc                                                                                                           |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Lấy những file nào                     | Chỉ các contract trong phạm vi audit (thường là `src/`). Bỏ test, script, deploy, README, báo cáo audit cũ        |
-| Thư viện ngoài (OpenZeppelin, solmate) | Không copy vào `task/`, giữ dòng `import "@openzeppelin/..."`. Ghi tên thư viện và version trong `description.md` |
-| Tên file                               | Giữ tên gốc của dự án. Chỉ đổi file có tên gợi ý đúng lỗi đã cấy, và sửa luôn các dòng `import`                   |
-| Comment                                | Bỏ hết ở mọi file như mức 1-3. Bỏ bằng script để số dòng nhất quán                                                |
-| Code cấy vào                           | Tên hàm, biến mới theo phong cách của dự án, không gợi ý lỗi                                                      |
-| `answer_key.json`                      | Bắt buộc ghi `file` cho từng lỗi. Số dòng tính trong file đó, sau khi đã bỏ comment                               |
-| `task_files`                           | Liệt kê đủ mọi file `.sol` trong `task/`                                                                          |
+| Vấn đề                                 | Quy tắc                                                                                                            |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Lấy những file nào                     | Chỉ các contract trong phạm vi audit (thường là `src/`). Bỏ test, script, deploy, README, báo cáo audit cũ         |
+| Thư viện ngoài (OpenZeppelin, solmate) | Không copy vào `task/`, giữ dòng `import "@openzeppelin/..."`. Ghi tên thư viện và version trong `dependencies.md` |
+| Tên file                               | Giữ tên gốc của dự án. Chỉ đổi file có tên gợi ý đúng lỗi đã cấy, và sửa luôn các dòng `import`                    |
+| Comment                                | Bỏ hết ở mọi file như mức 1-3. Bỏ bằng script để số dòng nhất quán                                                 |
+| Code cấy vào                           | Tên hàm, biến mới theo phong cách của dự án, không gợi ý lỗi                                                       |
+| `answer_key.json`                      | Bắt buộc ghi `file` cho từng lỗi. Số dòng tính trong file đó, sau khi đã bỏ comment                                |
+| `task_files`                           | Liệt kê đủ mọi file `.sol` trong `task/`                                                                           |
+
+Mỗi đề mức 4 có một `dependencies.md` riêng, vì mỗi đề lấy từ một dự án khác nhau và version thư viện ảnh hưởng tới hành vi của code (ví dụ `Ownable` của OpenZeppelin 4.x và 5.x khác nhau). Mức 1-3 không có file này vì code không import thư viện ngoài. `description.md` vẫn chỉ gồm 2-3 câu nghiệp vụ.
+
+File chỉ liệt kê tên và version, lấy từ submodule trong `lib/` hoặc `package.json` của dự án gốc, không mô tả thêm để tránh lộ gợi ý:
+
+```
+- @openzeppelin/contracts 4.9.3
+- solmate 6.2.0
+```
+
+Prompt chuẩn có một câu chung cho biết `dependencies.md`, nếu có, là danh sách thư viện ngoài mà code import.
 
 ### 7.3. Chạy test
 
