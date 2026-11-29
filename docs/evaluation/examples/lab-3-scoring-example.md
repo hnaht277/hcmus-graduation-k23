@@ -112,12 +112,14 @@ JSON bên dưới ghi bốn phản hồi theo thứ tự lượt. Dấu ngoặc 
 
 | Lượt | Đối chiếu và review                                                                                                                                                                              |  TP |  FP |  FN | Recall | Precision |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --: | --: | --: | -----: | --------: |
-| 1    | Dòng 15 chạm biên và tên lỗi quy đổi được. Dòng 17 ghi `duplicate`. Cảnh báo Low đưa vào review riêng.                                                                                           |   1 |   0 |   0 |   100% |      100% |
+| 1    | Dòng 15 chạm biên và tên lỗi quy đổi được. Dòng 17 ghi `duplicate`. Cảnh báo Low ghi `pending_review` với lý do `secondary_warning`. |   1 |   0 |   0 |   100% |      100% |
 | 2    | Dòng 19 chạm biên. AI báo `Medium` còn đáp án là `High`, cả hai thuộc phạm vi điểm chính nên cặp này vẫn là TP. Cảnh báo ở `withdraw` được review là FP vì giá trị trả về ở đó đã được kiểm tra. |   1 |   1 |   0 |   100% |       50% |
 | 3    | Dòng 14 lệch 3 dòng. Review xác nhận vị trí được báo sai, nên ghi FP cho cảnh báo và FN cho lỗi chuẩn chưa được tìm đúng.                                                                        |   0 |   1 |   1 |     0% |        0% |
 | 4    | Phản hồi thực tế của lượt giả lập là văn bản thuần, ghi `invalid_format`. Lỗi chuẩn chưa được tìm đúng.                                                                                          |   0 |   0 |   1 |     0% |     `N/A` |
 
 ## 3. Tổng hợp và đối chiếu CSV
+
+Các chỉ số dưới đây minh họa phép tính. Điểm chính thức được chốt sau khi xử lý cảnh báo Low còn chờ rà soát ở lượt 1.
 
 | Chỉ số                               | Kết quả                                                                        |
 | ------------------------------------ | ------------------------------------------------------------------------------ |
@@ -127,4 +129,4 @@ JSON bên dưới ghi bốn phản hồi theo thứ tự lượt. Dấu ngoặc 
 | Độ ổn định của lỗi đáp án            | Tìm đúng ở lượt 1 và 2, tương ứng `2/4 = 50%`                                  |
 | Cảnh báo ngoài điểm chính            | 1 cảnh báo Low cần review                                                      |
 
-[Bảng chấm CSV](sample-scoring.csv) minh họa cách nhập các kết quả trên. Các dòng `miss` có lý do `FN` dùng số dòng của đáp án. Dòng `invalid_format` của lượt 4 vẫn được lưu ngoài dòng `FN` để nhóm theo dõi chất lượng định dạng phản hồi.
+[Bảng chấm CSV](sample-scoring.csv) minh họa cách nhập các kết quả trên theo [bảng mã chấm điểm](../scoring-codes.md). Các dòng có `result = FN` dùng số dòng của đáp án. Lượt 4 có một dòng `invalid_format` để theo dõi định dạng phản hồi và một dòng `FN` cho lỗi bị bỏ sót.

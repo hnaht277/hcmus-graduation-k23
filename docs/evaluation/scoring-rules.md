@@ -55,16 +55,7 @@ Các giá trị trong dấu `< >` là chỗ điền nội dung thực tế.
 
 `[ĐX]` Để tính điểm chính, ghép các báo cáo của AI với các lỗi đáp án trước. Mỗi phát hiện và mỗi lỗi đáp án chỉ được dùng trong tối đa một cặp. Nếu nhiều cách ghép cùng thỏa tiêu chí, chọn cách tạo nhiều cặp nhất. Khi số cặp bằng nhau, ưu tiên theo thứ tự lỗi trong `vulnerabilities`, rồi theo thứ tự phát hiện trong `findings`. Nếu một cảnh báo High/Medium còn dư chỉ khớp với các lỗi High/Medium đã có cặp, ghi `duplicate`. Xử lý các cảnh báo còn lại theo mục 3.
 
-`[ĐX]` Khi một phát hiện gần khớp, ghi lý do cụ thể. Có thể ghi nhiều lý do cho cùng một phát hiện.
-
-| Mã lý do            | Khi sử dụng                               |
-| ------------------- | ----------------------------------------- |
-| `wrong_type`        | Sai loại lỗi sau khi quy đổi.             |
-| `wrong_file`        | Sai file chứa lỗi.                        |
-| `wrong_contract`    | Sai tên contract.                         |
-| `wrong_function`    | Sai tên hàm hoặc vị trí đặc biệt.         |
-| `line_out_of_range` | Dòng được báo nằm ngoài khoảng chấp nhận. |
-| `missing_line`      | Trường `line` có giá trị `null`.          |
+`[ĐX]` Khi có tiêu chí đối chiếu chưa đạt, ghi lý do cụ thể theo [bảng mã chấm điểm](scoring-codes.md). Có thể ghi nhiều lý do cho cùng một phát hiện.
 
 ## 3. Rà soát cảnh báo và chốt kết quả
 
@@ -72,12 +63,12 @@ Các giá trị trong dấu `< >` là chỗ điền nội dung thực tế.
 | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | AI báo High/Medium và đã ghép với lỗi đáp án High/Medium | `[ĐX]` Ghi một `TP`, kể cả khi hai mức nghiêm trọng khác nhau. Ghi lại chênh lệch để phân tích.                                                                                                                                                   |
 | AI báo High/Medium và chưa khớp lỗi nào trong đáp án     | `[BB]` Rà soát thủ công, kể cả khi sai vị trí. Nếu xác nhận cảnh báo sai, ghi `FP`. Nếu xác nhận lỗi thật chưa có trong đáp án, bổ sung qua rà soát. Với đề Mức 2, xem xét chuyển lên Mức 3 khi phát hiện thêm lỗi ở hàm hoặc contract liên quan. |
-| AI báo High/Medium và khớp lỗi đáp án Low                | `[ĐX]` Ghi `severity_overrated` để rà soát. Cặp này nằm ngoài điểm chính.                                                                                                                                                                         |
-| AI báo Low/Informational                                 | `[BB]` Ghi riêng để rà soát thủ công, ngoài điểm chính. `[ĐX]` Nếu AI chỉ báo một lỗi đáp án High/Medium ở các mức này, lỗi đáp án vẫn là `FN` trong điểm chính.                                                                                  |
+| AI báo High/Medium và khớp lỗi đáp án Low                | `[ĐX]` Ghi lý do `severity_overrated` để rà soát. Cặp này nằm ngoài điểm chính. |
+| AI báo Low/Informational                                 | `[BB]` Ghi riêng để rà soát thủ công, ngoài điểm chính. Dùng lý do `secondary_warning`. `[ĐX]` Nếu AI chỉ báo một lỗi đáp án High/Medium ở các mức này, lỗi đáp án vẫn là `FN` trong điểm chính. |
 | Phát hiện trùng                                          | `[ĐX]` Ghi `duplicate` cho bản lặp và loại khỏi phép tính. Nếu nhiều cảnh báo dư được xác nhận là cùng một lỗi khi rà soát, chỉ ghi nhận một kết quả rà soát.                                                                                     |
 | Thiếu phản hồi hoặc phản hồi sai định dạng               | `[ĐX]` Ghi `invalid_format` cho cả lượt và chấm như một lượt không có phát hiện. `line: null` hợp lệ và chỉ ghi `missing_line` cho phát hiện đó.                                                                                                  |
 
-`[ĐX]` Ghi `pending_review` cho cảnh báo còn chờ rà soát. Chỉ tổng hợp điểm chính thức khi đã xử lý hết các cảnh báo cần rà soát. Khi bổ sung lỗi do AI phát hiện, ghi `found_by` theo dạng `ai:<model>`, tra ma trận để gán `severity` từ `impact` và `likelihood`, rồi cập nhật `task_severity` theo mức cao nhất của các lỗi. Sau khi cập nhật, chấm lại mọi phản hồi đã lưu của đề theo cùng một phiên bản đáp án.
+`[ĐX]` Ghi `result = pending_review` cho cảnh báo còn chờ rà soát. Sau khi xử lý, cập nhật kết quả theo bảng mã. Cảnh báo đã rà soát và thuộc diện ngoài điểm chính ghi `result = excluded`. Chỉ tổng hợp điểm chính thức khi đã xử lý hết các cảnh báo cần rà soát. Khi bổ sung lỗi do AI phát hiện, ghi `found_by` theo dạng `ai:<model>`, tra ma trận để gán `severity` từ `impact` và `likelihood`, rồi cập nhật `task_severity` theo mức cao nhất của các lỗi. Sau khi cập nhật, chấm lại mọi phản hồi đã lưu của đề theo cùng một phiên bản đáp án.
 
 ## 4. Tính và tổng hợp điểm
 
@@ -110,7 +101,7 @@ Lượt `invalid_format` vẫn tính vào tổng số lượt. Nếu đề có l
 
 ## 5. Ghi bảng chấm và kiểm tra trước khi bàn giao
 
-Trong bảng chấm mẫu, dùng mã chuẩn ở cột `vuln_type` khi đã quy đổi được. Cột `result` nhận `TP`, `FP` hoặc `miss`. Chỉ dòng có `result` là `miss` và `reason` là `FN` được tính vào số lỗi bỏ sót của điểm chính. Khi cần kiểm tra `id`, file hoặc mức nghiêm trọng, tra lại phản hồi gốc và đáp án. [Bảng chấm mẫu CSV](examples/sample-scoring.csv) · [Ví dụ chấm Lab 3 qua bốn lượt](examples/lab-3-scoring-example.md)
+Trong bảng chấm mẫu, dùng mã chuẩn ở cột `vuln_type` khi đã quy đổi được. Điền `result` và `reason` theo [bảng mã chấm điểm](scoring-codes.md). Tính điểm chính bằng cách đếm các dòng có `result` là `TP`, `FP` hoặc `FN`. Khi cần kiểm tra `id`, file hoặc mức nghiêm trọng, tra lại phản hồi gốc và đáp án. [Bảng chấm mẫu CSV](examples/sample-scoring.csv) · [Ví dụ chấm Lab 3 qua bốn lượt](examples/lab-3-scoring-example.md)
 
 - [ ] Đã lưu nguyên văn các phản hồi nhận được và đánh dấu các lượt `invalid_format`.
 - [ ] Đã dùng cùng một phiên bản đáp án để chấm mọi lượt của cùng đề.
