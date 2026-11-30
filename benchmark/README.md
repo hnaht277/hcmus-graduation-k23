@@ -20,6 +20,7 @@ Khi soạn đề mới, thêm một dòng với số kế tiếp của mức nga
 | `task_id` | Người soạn | Nguồn | Mô tả ngắn |
 | --- | --- | --- | --- |
 | `L1-001` | Khang | final_lab | Quỹ câu lạc bộ |
+| `L1-002` | My | lab | Ngân hàng gửi/rút ETH |
 | `L1-003` | Quang | lab | Kho nạp và rút token ERC-20 |
 | `L1-004` | My | final_lab | Ví chung CLB có hạn mức chi theo ngày |
 
