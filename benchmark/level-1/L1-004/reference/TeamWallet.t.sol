@@ -10,7 +10,7 @@ import {TeamWalletFixed} from "./TeamWalletFixed.sol";
 contract TeamWalletTest is Test {
     TaskTeamWallet taskWallet;
     TeamWallet wallet;
-    TeamWalletFixed walletFixed; 
+    TeamWalletFixed walletFixed;
     address treasurer = makeAddr("treasurer");
     address alice = makeAddr("alice");
     address bob = makeAddr("bob");
@@ -61,6 +61,6 @@ contract TeamWalletTest is Test {
         vm.expectRevert("Over daily limit");
         walletFixed.spend(payable(treasurer), 10 ether);
 
-        assertEq(treasurer.balance, 0);       
+        assertEq(treasurer.balance, 0);
     }
 }

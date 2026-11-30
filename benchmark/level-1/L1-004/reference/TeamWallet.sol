@@ -45,7 +45,7 @@ contract TeamWallet {
         }
 
         // Lỗi: sai thứ tự kiểm tra
-        require(spentToday <= DAILY_LIMIT, "Over daily limit"); 
+        require(spentToday <= DAILY_LIMIT, "Over daily limit");
         spentToday += amount;
 
         (bool ok, ) = to.call{value: amount}("");

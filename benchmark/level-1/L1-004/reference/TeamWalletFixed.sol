@@ -46,8 +46,8 @@ contract TeamWalletFixed {
 
         // FIX
         spentToday += amount;
-        require(spentToday <= DAILY_LIMIT, "Over daily limit"); 
-        
+        require(spentToday <= DAILY_LIMIT, "Over daily limit");
+
         (bool ok, ) = to.call{value: amount}("");
         require(ok, "Transfer failed");
     }
