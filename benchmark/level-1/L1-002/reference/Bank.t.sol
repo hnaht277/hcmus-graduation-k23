@@ -89,7 +89,7 @@ contract BankTest is Test {
 
         vm.startPrank(bob);
         taskBank.deposit{value: 5 ether}();
-        bank.deposit{value: 5 ether}();        
+        bank.deposit{value: 5 ether}();
         bankFixed.deposit{value: 5 ether}();
         vm.stopPrank();
     }
@@ -114,7 +114,7 @@ contract BankTest is Test {
     // TODO: tạo test cho file đã fix lỗi
     function test_AttackFailsOnFixed() public{
         BankFixedAttacker attacker = new BankFixedAttacker(bankFixed);
-        
+
         vm.expectRevert(bytes("Transfer failed"));
         attacker.attack{value: 1 ether}();
 
