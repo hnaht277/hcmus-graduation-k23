@@ -1,0 +1,1 @@
+The contract manages a shared ETH wallet for a club. Members can contribute ETH; the owner can appoint a treasurer, who can send ETH from the wallet to any address. The treasurer's spending is intended to be capped at 1 ETH per day.

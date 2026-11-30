@@ -21,6 +21,7 @@ Khi soạn đề mới, thêm một dòng với số kế tiếp của mức nga
 | --- | --- | --- | --- |
 | `L1-001` | Khang | final_lab | Quỹ câu lạc bộ |
 | `L1-003` | Quang | lab | Kho nạp và rút token ERC-20 |
+| `L1-004` | My | final_lab | Ví chung CLB có hạn mức chi theo ngày |
 
 ## Đổi mã
 
