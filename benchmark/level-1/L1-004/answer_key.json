@@ -1,0 +1,30 @@
+{
+  "$schema": "../../schema/answer_key.schema.json",
+  "schema_version": "1.0",
+  "task_id": "L1-004",
+  "difficulty": 1,
+  "origin_task_id": null,
+  "transformations": [],
+  "task_severity": "Medium",
+  "source": "final_lab",
+  "author": "My",
+  "status": "draft",
+  "created_at": "2026-11-30",
+  "task_files": ["task.sol"],
+  "vulnerabilities": [
+    {
+      "id": "V1",
+      "vuln_type": "business-logic",
+      "contract": "TeamWallet",
+      "function": "spend",
+      "line_start": 44,
+      "line_end": 45,
+      "impact": "High",
+      "likelihood": "Low",
+      "severity": "Medium",
+      "description": "spend kiểm tra spentToday <= DAILY_LIMIT (dòng 44) trước khi cộng amount vào spentToday (dòng 45), nên số tiền của lần chi hiện tại không bị so với hạn mức. Treasurer chi toàn bộ quỹ trong một lần gọi dù hạn mức là 1 ETH/ngày.",
+      "exploit_test": "reference/TeamWallet.t.sol",
+      "found_by": "author"
+    }
+  ]
+}
