@@ -115,14 +115,27 @@ Mức được chốt khi review chéo, và đề mức 2 có thể lên mức 3
 
 Chứa tài liệu để soạn, review và chạy chứng minh lỗi. Có thể giữ tên thật và comment vì AI không bao giờ thấy.
 
-| File                  | Bắt buộc | Nội dung                                                                                                                                                           |
-| --------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `<Contract>.sol`      | Có       | Bản gốc có comment, cùng logic với `task.sol`                                                                                                                      |
-| `<Contract>Fixed.sol` | Có       | Bản đã sửa lỗi                                                                                                                                                     |
-| `<Contract>.t.sol`    | Có       | Test Foundry: tấn công thành công trên bản gốc, thất bại trên bản sửa. `exploit_test` trong `answer_key.json` trỏ tới file này, ví dụ `"reference/ClubFund.t.sol"` |
-| `notes.md`            | Không    | Giải thích lỗi, kết quả Slither, ghi chú review                                                                                                                    |
+| File                  | Bắt buộc | Nội dung                                                                                                                                               |
+| --------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `<Contract>.sol`      | Có       | Bản gốc có comment, cùng logic với `task.sol`                                                                                                          |
+| `<Contract>Fixed.sol` | Có       | Bản đã sửa lỗi                                                                                                                                         |
+| `<Contract>.t.sol`    | Có       | Test Foundry chứng minh lỗi, nội dung tối thiểu ở mục 5.1. `exploit_test` trong `answer_key.json` trỏ tới file này, ví dụ `"reference/ClubFund.t.sol"` |
+| `notes.md`            | Không    | Giải thích lỗi, kết quả Slither, ghi chú review                                                                                                        |
 
 Ví dụ với bài ClubFund: `reference/ClubFund.sol`, `reference/ClubFundFixed.sol`, `reference/ClubFund.t.sol`. Test import bằng đường dẫn tương đối `./ClubFund.sol`.
+
+### 5.1. Nội dung file test
+
+File test phải chứng minh được lỗi khai thác được, không chỉ kiểm tra bản sửa chạy đúng. Mỗi lỗi trong `answer_key.json` cần đủ các test sau, cùng một kịch bản tấn công:
+
+1. Tấn công thành công trên `task.sol` (import `../task.sol`). Test này bảo đảm bản đưa cho AI vẫn còn lỗi sau khi bỏ comment và đổi tên.
+2. Tấn công thành công trên bản gốc `<Contract>.sol`.
+3. Tấn công thất bại trên `<Contract>Fixed.sol`, ví dụ bằng `vm.expectRevert` hoặc kiểm tra số dư không đổi.
+4. Nên có: chức năng hợp lệ vẫn chạy trên bản sửa, để chắc bản sửa không chặn luôn người dùng đúng quyền.
+
+Test kế thừa `Test` của `forge-std` và dùng cheatcode (`vm.prank`, `vm.deal`, `makeAddr`...) như `L1-001`. Đặt tên test nói rõ đang chứng minh gì, ví dụ `test_AttackWorksOnTask`, `test_AttackWorksOnOriginal`, `test_AttackFailsOnFixed`. File chỉ có test cho bản sửa (thiếu test 1 hoặc 2) thì chưa đạt, kể cả khi `forge test` pass.
+
+Đề mức 4 viết các test này trong `reference/test/Exploit.t.sol` (mục 7). Test 1 không bắt buộc ở mức 4, vì `task/` nằm ngoài Foundry project của `reference/`.
 
 ## 6. Chạy test Foundry
 
@@ -211,6 +224,6 @@ Quy trình đưa một đề lên:
 1. Tạo branch từ `dev`, đặt tên theo `AGENTS.md`, ví dụ `feat/SCRUM-25-clubfund-task`.
 2. Chỉ commit phần thuộc đề: thư mục đề và dòng đăng ký trong `benchmark/README.md`. Sửa tài liệu thì làm branch riêng từ `documentation`.
 3. Mở PR vào `dev`, mỗi ticket Jira một PR.
-4. Merge khi `forge test` của đề pass và người review đồng ý.
+4. Merge khi `forge test` của đề pass, người review đã kiểm tra file test có đủ các test ở mục 5.1, và người review đồng ý.
 
 `answer_key.json` cần schema để kiểm tra, nên `dev` có bản copy ở `benchmark/schema/answer_key.schema.json`. Bản gốc vẫn ở `docs/benchmark-conventions/schema/` trên `documentation`. Sửa schema thì sửa cả hai bản.
