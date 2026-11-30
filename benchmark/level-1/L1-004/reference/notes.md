@@ -10,12 +10,11 @@ Chuyển từ bài cuối giai đoạn học Solidity (tuần 1-2) của My. Tr�
 
 ## Mức nghiêm trọng
 
-- `impact` **High**: mất toàn bộ quỹ (schema-doc 2.1, "mất hoặc bị đánh cắp tài sản").
-- `likelihood` **Medium**, nên `severity` **High**. Đây là đề xuất của Claude, My đã đồng ý dùng; cần nhóm xác nhận khi review chéo:
-  - Đọc đúng câu chữ schema-doc 2.1 thì "cần role tin cậy" → Low → severity Medium.
-  - Nhưng `DAILY_LIMIT` sinh ra chính là để giới hạn treasurer, nên với hạn mức này treasurer không phải role được tin hoàn toàn. Kịch bản thực tế: lộ key treasurer thì mất cả 10 ETH thay vì 1 ETH/ngày. Treasurer dùng bình thường (chi 0.9 rồi 0.9 ETH trong một ngày) cũng đã vượt hạn mức.
-  - Cần đúng role treasurer (hoặc key bị lộ) là điều kiện cụ thể nhưng có thể xảy ra → Medium.
-  - Nếu nhóm chọn Low: sửa `likelihood` → `Low`, `severity` và `task_severity` → `Medium`. Đề vẫn nằm trong mẫu số Recall chính.
+**Medium** (High × Low), theo `answer-schema-and-severity-matrix.md` mục 2:
+
+- `impact` **High**: treasurer rút được toàn bộ quỹ (mục 2.1, "mất hoặc bị đánh cắp tài sản").
+- `likelihood` **Low**: chỉ treasurer gọi được `spend`, và chỉ owner đổi được treasurer, tức là cần role tin cậy (mục 2.1).
+- Ma trận mục 2.2: Low × High = Medium; `task_severity` = Medium (mục 2.3). Đề vẫn nằm trong mẫu số Recall chính.
 
 ## Mức độ khó
 
