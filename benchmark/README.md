@@ -23,6 +23,7 @@ Khi soạn đề mới, thêm một dòng với số kế tiếp của mức nga
 | `L1-002` | My | lab | Ngân hàng gửi/rút ETH |
 | `L1-003` | Quang | lab | Kho nạp và rút token ERC-20 |
 | `L1-004` | My | final_lab | Ví chung CLB có hạn mức chi theo ngày |
+| `L1-006` | Thanh | final_lab | Quản lý vé tham dự sự kiện |
 
 ## Đổi mã
 
