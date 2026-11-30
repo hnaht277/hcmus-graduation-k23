@@ -1,0 +1,1 @@
+The contract manages a pool of ETH contributions and rewards. Participants can contribute ETH and claim credited rewards; the owner can distribute additional ETH in proportion to participants' contributions.
