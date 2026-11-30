@@ -22,7 +22,7 @@
       "impact": "High",
       "likelihood": "High",
       "severity": "High",
-      "description": "withdraw chuyển ETH cho msg.sender bằng call (dòng 14) trước khi đặt balances[msg.sender] = 0 (dòng 17). Contract tấn công gọi lại withdraw trong receive khi số dư vẫn chưa bị trừ, rút lặp đến khi cạn quỹ.",
+      "description": "withdraw transfers ETH to msg.sender using call (line 14) before setting balances[msg.sender] = 0 (line 17). An attacker contract can re-enter withdraw through its receive function while the balance has not yet been deducted, allowing repeated withdrawals until the contract's funds are drained.",
       "exploit_test": "reference/Bank.t.sol",
       "found_by": "author"
     }
