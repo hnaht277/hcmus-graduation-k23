@@ -1,45 +1,139 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
-import {IToken} from "./TokenVault.sol";
+import {Test} from "forge-std/Test.sol";
+import {IToken as TaskIToken, TokenVault as TaskTokenVault} from "../task.sol";
+import {IToken, TokenVault} from "./TokenVault.sol";
 import {TokenVaultFixed} from "./TokenVaultFixed.sol";
 
-contract DepositTokenStub is IToken {
-    bool private immutable transferSucceeds;
+interface ITokenVault {
+    function deposit(uint256 amount) external;
+    function withdraw(uint256 amount) external;
+    function deposits(address account) external view returns (uint256);
+}
 
-    constructor(bool succeeds) {
-        transferSucceeds = succeeds;
+contract TokenVaultTestToken is TaskIToken, IToken {
+    mapping(address => uint256) public balanceOf;
+    mapping(address => mapping(address => uint256)) public allowance;
+
+    constructor(address holder, uint256 amount) {
+        balanceOf[holder] = amount;
     }
 
-    function transfer(address, uint256) external pure returns (bool) {
-        revert("Unexpected withdrawal");
+    function approve(address spender, uint256 amount) external {
+        allowance[msg.sender][spender] = amount;
     }
 
-    function transferFrom(address, address, uint256) external view returns (bool) {
-        return transferSucceeds;
+    function transfer(address to, uint256 amount) external override(TaskIToken, IToken) returns (bool) {
+        _transfer(msg.sender, to, amount);
+        return true;
+    }
+
+    function transferFrom(address from, address to, uint256 amount) external override(TaskIToken, IToken) returns (bool) {
+        allowance[from][msg.sender] -= amount;
+        _transfer(from, to, amount);
+        return true;
+    }
+
+    function _transfer(address from, address to, uint256 amount) private {
+        balanceOf[from] -= amount;
+        balanceOf[to] += amount;
     }
 }
 
-contract TokenVaultTest {
-    function testFixedCreditsSuccessfulDeposit() public {
-        TokenVaultFixed vault = new TokenVaultFixed(new DepositTokenStub(true));
+contract TokenVaultTest is Test {
+    uint256 constant INITIAL_BALANCE = 20;
+    uint256 constant DEPOSIT_AMOUNT = 10;
 
-        vault.deposit(10);
+    address alice = makeAddr("alice");
+    TokenVaultTestToken token;
+    ITokenVault vaultTask;
+    ITokenVault vaultOriginal;
+    ITokenVault vaultFixed;
 
-        require(vault.deposits(address(this)) == 10, "Deposit not credited");
+    function setUp() public {
+        token = new TokenVaultTestToken(alice, INITIAL_BALANCE);
+        vaultTask = ITokenVault(address(new TaskTokenVault(token)));
+        vaultOriginal = ITokenVault(address(new TokenVault(token)));
+        vaultFixed = ITokenVault(address(new TokenVaultFixed(token)));
+
+        vm.startPrank(alice);
+        token.approve(address(vaultTask), DEPOSIT_AMOUNT);
+        token.approve(address(vaultOriginal), DEPOSIT_AMOUNT);
+        token.approve(address(vaultFixed), DEPOSIT_AMOUNT);
+        vm.stopPrank();
     }
 
-    function testFixedRejectsFailedDepositWithoutCreditingBalance() public {
-        TokenVaultFixed vault = new TokenVaultFixed(new DepositTokenStub(false));
+    function test_UserCanDepositOnTask() public {
+        _checkDeposit(vaultTask);
+    }
 
-        try vault.deposit(10) {
-            revert("Deposit accepted a failed transfer");
-        } catch Error(string memory reason) {
-            require(
-                keccak256(bytes(reason)) == keccak256(bytes("Deposit transfer failed")),
-                "Unexpected revert"
-            );
-        }
-        require(vault.deposits(address(this)) == 0, "Failed deposit credited");
+    function test_UserCanWithdrawOnTask() public {
+        _checkWithdrawal(vaultTask);
+    }
+
+    function test_WithdrawalAboveBalanceRevertsOnTask() public {
+        _checkExcessWithdrawal(vaultTask);
+    }
+
+    function test_UserCanDepositOnOriginal() public {
+        _checkDeposit(vaultOriginal);
+    }
+
+    function test_UserCanWithdrawOnOriginal() public {
+        _checkWithdrawal(vaultOriginal);
+    }
+
+    function test_WithdrawalAboveBalanceRevertsOnOriginal() public {
+        _checkExcessWithdrawal(vaultOriginal);
+    }
+
+    function test_UserCanDepositOnFixed() public {
+        _checkDeposit(vaultFixed);
+    }
+
+    function test_UserCanWithdrawOnFixed() public {
+        _checkWithdrawal(vaultFixed);
+    }
+
+    function test_WithdrawalAboveBalanceRevertsOnFixed() public {
+        _checkExcessWithdrawal(vaultFixed);
+    }
+
+    function _deposit(ITokenVault vault) private {
+        vm.prank(alice);
+        vault.deposit(DEPOSIT_AMOUNT);
+    }
+
+    function _checkDeposit(ITokenVault vault) private {
+        _deposit(vault);
+
+        assertEq(vault.deposits(alice), DEPOSIT_AMOUNT);
+        assertEq(token.balanceOf(address(vault)), DEPOSIT_AMOUNT);
+        assertEq(token.balanceOf(alice), INITIAL_BALANCE - DEPOSIT_AMOUNT);
+    }
+
+    function _checkWithdrawal(ITokenVault vault) private {
+        _deposit(vault);
+
+        uint256 amount = 4;
+        vm.prank(alice);
+        vault.withdraw(amount);
+
+        assertEq(vault.deposits(alice), DEPOSIT_AMOUNT - amount);
+        assertEq(token.balanceOf(address(vault)), DEPOSIT_AMOUNT - amount);
+        assertEq(token.balanceOf(alice), INITIAL_BALANCE - DEPOSIT_AMOUNT + amount);
+    }
+
+    function _checkExcessWithdrawal(ITokenVault vault) private {
+        _deposit(vault);
+
+        vm.prank(alice);
+        vm.expectRevert("Not enough");
+        vault.withdraw(DEPOSIT_AMOUNT + 1);
+
+        assertEq(vault.deposits(alice), DEPOSIT_AMOUNT);
+        assertEq(token.balanceOf(address(vault)), DEPOSIT_AMOUNT);
+        assertEq(token.balanceOf(alice), INITIAL_BALANCE - DEPOSIT_AMOUNT);
     }
 }
