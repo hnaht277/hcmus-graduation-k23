@@ -22,7 +22,7 @@
       "impact": "High",
       "likelihood": "High",
       "severity": "High",
-      "description": "withdrawAll (dòng 21) không có onlyOwner, dù contract đã có owner và modifier onlyOwner. Bất kỳ tài khoản nào cũng gọi withdrawAll với to là địa chỉ của mình để rút toàn bộ số dư (dòng 22).",
+      "description": "withdrawAll (line 21) has no onlyOwner modifier, even though the contract already defines owner and the onlyOwner modifier. Any account can call withdrawAll with its own address as to and withdraw the whole balance (line 22).",
       "exploit_test": "reference/Treasury.t.sol",
       "found_by": "author"
     }

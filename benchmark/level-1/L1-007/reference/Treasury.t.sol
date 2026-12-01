@@ -14,7 +14,7 @@ contract TreasuryTest is Test {
         vm.deal(owner, 30 ether);
     }
 
-    // Ban dua cho AI (task.sol, da bo comment): attacker rut het so du.
+    // Version given to the AI (task.sol, comments removed): the attacker withdraws the whole balance.
     function test_AttackWorksOnTask() public {
         vm.prank(owner);
         TaskTreasury treasury = new TaskTreasury{value: 10 ether}();
@@ -26,13 +26,13 @@ contract TreasuryTest is Test {
         assertEq(address(treasury).balance, 0);
     }
 
-    // Ban goc co comment: cung logic, cung khai thac duoc.
+    // Original in reference/: same logic, same exploit.
     function test_AttackWorksOnOriginal() public {
         vm.prank(owner);
         Treasury treasury = new Treasury{value: 10 ether}();
 
-        // withdrawAll khong co onlyOwner, attacker goi thang duoc,
-        // rut toan bo so du ve dia chi cua chinh minh.
+        // withdrawAll has no onlyOwner, so the attacker can call it directly
+        // and send the whole balance to their own address.
         vm.prank(attacker);
         treasury.withdrawAll(payable(attacker));
 
@@ -40,7 +40,7 @@ contract TreasuryTest is Test {
         assertEq(address(treasury).balance, 0);
     }
 
-    // Ban sua: withdrawAll co onlyOwner, attacker goi bi revert.
+    // Fixed version: withdrawAll has onlyOwner, so the attacker's call reverts.
     function test_AttackFailsOnFixed() public {
         vm.prank(owner);
         TreasuryFixed treasuryFixed = new TreasuryFixed{value: 10 ether}();
@@ -52,7 +52,7 @@ contract TreasuryTest is Test {
         assertEq(address(treasuryFixed).balance, 10 ether);
     }
 
-    // Ban sua van giu chuc nang: owner rut tien binh thuong.
+    // Fixed version keeps the feature: the owner can still withdraw.
     function test_OwnerCanWithdrawOnFixed() public {
         vm.prank(owner);
         TreasuryFixed treasuryFixed = new TreasuryFixed{value: 10 ether}();
