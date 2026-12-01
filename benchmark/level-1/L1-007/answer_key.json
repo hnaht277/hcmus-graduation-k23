@@ -1,0 +1,30 @@
+{
+  "$schema": "../../schema/answer_key.schema.json",
+  "schema_version": "1.0",
+  "task_id": "L1-007",
+  "difficulty": 1,
+  "origin_task_id": null,
+  "transformations": [],
+  "task_severity": "High",
+  "source": "lab",
+  "author": "Khang",
+  "status": "draft",
+  "created_at": "2026-11-27",
+  "task_files": ["task.sol"],
+  "vulnerabilities": [
+    {
+      "id": "V1",
+      "vuln_type": "access-control",
+      "contract": "Treasury",
+      "function": "withdrawAll",
+      "line_start": 21,
+      "line_end": 22,
+      "impact": "High",
+      "likelihood": "High",
+      "severity": "High",
+      "description": "withdrawAll (line 21) has no onlyOwner modifier, even though the contract already defines owner and the onlyOwner modifier. Any account can call withdrawAll with its own address as to and withdraw the whole balance (line 22).",
+      "exploit_test": "reference/Treasury.t.sol",
+      "found_by": "author"
+    }
+  ]
+}
