@@ -1,0 +1,1 @@
+The contract runs a simple ETH lending pool backed by collateral. Users can deposit ETH as collateral, borrow ETH from the pool's funds, and withdraw their collateral. Each user's collateral is meant to stay at least 150% of their outstanding debt.
