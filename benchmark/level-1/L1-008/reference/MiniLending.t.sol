@@ -13,7 +13,7 @@ contract MiniLendingTest is Test {
         vm.deal(attacker, 30 ether);
     }
 
-    // Ban dua cho AI (task.sol, da bo comment): rut het the chap ma van giu khoan vay.
+    // Version given to the AI (task.sol, comments removed): withdraw all collateral while keeping the loan.
     function test_AttackWorksOnTask() public {
         TaskMiniLending pool = new TaskMiniLending{value: 100 ether}();
 
@@ -28,26 +28,26 @@ contract MiniLendingTest is Test {
         assertEq(pool.collateral(attacker), 0);
     }
 
-    // Ban goc co comment: cung logic, cung khai thac duoc.
+    // Original in reference/: same logic, same exploit.
     function test_AttackWorksOnOriginal() public {
         MiniLending pool = new MiniLending{value: 100 ether}();
 
         vm.startPrank(attacker);
-        pool.depositCollateral{value: 15 ether}(); // the chap 15 ether
-        pool.borrow(10 ether); // vay 10 ether, vua du 150%
+        pool.depositCollateral{value: 15 ether}(); // 15 ether of collateral
+        pool.borrow(10 ether); // borrow 10 ether, exactly at 150%
 
-        // _isHealthy duoc kiem tra truoc khi tru collateral, nen dung
-        // collateral cu (15 ether) de qua check, roi moi tru va chuyen tien.
+        // _isHealthy runs before collateral is reduced, so it uses
+        // the old collateral (15 ether) to pass, then subtracts and sends the ETH.
         pool.withdrawCollateral(15 ether);
         vm.stopPrank();
 
-        // attacker lay lai 15 ether the chap ma van con no 10 ether.
+        // The attacker gets the 15 ether of collateral back and still owes 10 ether.
         assertEq(attacker.balance, 40 ether);
         assertEq(pool.debt(attacker), 10 ether);
         assertEq(pool.collateral(attacker), 0);
     }
 
-    // Ban sua: tru collateral truoc roi moi kiem tra, rut het se revert.
+    // Fixed version: subtract collateral first, then check, so withdrawing everything reverts.
     function test_AttackFailsOnFixed() public {
         MiniLendingFixed poolFixed = new MiniLendingFixed{value: 100 ether}();
 
@@ -62,7 +62,7 @@ contract MiniLendingTest is Test {
         assertEq(poolFixed.collateral(attacker), 15 ether);
     }
 
-    // Ban sua van giu chuc nang: rut phan the chap du thi van duoc.
+    // Fixed version keeps the feature: withdrawing excess collateral still works.
     function test_HealthyWithdrawWorksOnFixed() public {
         MiniLendingFixed poolFixed = new MiniLendingFixed{value: 100 ether}();
 

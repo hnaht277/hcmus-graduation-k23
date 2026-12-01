@@ -2,12 +2,12 @@
 pragma solidity ^0.8.20;
 
 contract MiniLending {
-    uint256 public constant COLLATERAL_RATIO = 150; // the chap toi thieu 150% khoan vay
+    uint256 public constant COLLATERAL_RATIO = 150; // collateral must be at least 150% of debt
 
     mapping(address => uint256) public collateral;
     mapping(address => uint256) public debt;
 
-    constructor() payable {} // nap san tien cho quy cho vay
+    constructor() payable {} // funds the lending pool at deployment
 
     function depositCollateral() external payable {
         collateral[msg.sender] += msg.value;

@@ -22,7 +22,7 @@
       "impact": "High",
       "likelihood": "High",
       "severity": "High",
-      "description": "withdrawCollateral kiểm tra _isHealthy (dòng 24) trước khi trừ collateral (dòng 25), nên phép kiểm tra dùng collateral cũ. Người vay thế chấp, vay tối đa rồi rút hết thế chấp mà vẫn giữ khoản vay, lấy ETH của pool.",
+      "description": "withdrawCollateral checks _isHealthy (line 24) before subtracting the amount from collateral (line 25), so the check still uses the old collateral. A borrower can deposit collateral, borrow the maximum, then withdraw all of the collateral while keeping the loan, taking ETH from the pool.",
       "exploit_test": "reference/MiniLending.t.sol",
       "found_by": "author"
     }
