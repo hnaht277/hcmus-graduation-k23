@@ -25,6 +25,7 @@ Khi soạn đề mới, thêm một dòng với số kế tiếp của mức nga
 | `L1-004` | My | final_lab | Ví chung CLB có hạn mức chi theo ngày |
 | `L1-005` | Thanh | lab | Quỹ góp ETH và phân phối phần thưởng |
 | `L1-006` | Thanh | final_lab | Quản lý vé tham dự sự kiện |
+| `L1-007` | Khang | lab | Kho ETH do một owner quản lý |
 | `L2-001` | Quang | final_lab | Quản lý tiền cọc và lượt thuê thiết bị |
 
 ## Đổi mã
