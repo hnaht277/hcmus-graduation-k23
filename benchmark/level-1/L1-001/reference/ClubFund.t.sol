@@ -14,7 +14,7 @@ contract ClubFundTest is Test {
         vm.deal(admin, 30 ether);
     }
 
-    // Ban dua cho AI (task.sol, da bo comment): attacker rut sach quy.
+    // Version given to the AI (task.sol, comments removed): the attacker drains the fund.
     function test_AttackWorksOnTask() public {
         vm.prank(admin);
         TaskClubFund club = new TaskClubFund{value: 10 ether}();
@@ -26,13 +26,13 @@ contract ClubFundTest is Test {
         assertEq(address(club).balance, 0);
     }
 
-    // Ban goc co comment: cung logic, cung khai thac duoc.
+    // Original in reference/: same logic, same exploit.
     function test_AttackWorksOnOriginal() public {
         vm.prank(admin);
         ClubFund club = new ClubFund{value: 10 ether}();
 
-        // payout() khong co onlyAdmin, attacker khong phai admin
-        // cung khong phai thanh vien van rut duoc toan bo quy.
+        // payout() has no onlyAdmin, so the attacker, who is neither admin
+        // nor a member, can still withdraw the whole fund.
         vm.prank(attacker);
         club.payout(payable(attacker), 10 ether);
 
@@ -40,7 +40,7 @@ contract ClubFundTest is Test {
         assertEq(address(club).balance, 0);
     }
 
-    // Ban sua: payout() co onlyAdmin, attacker goi bi revert.
+    // Fixed version: payout() has onlyAdmin, so the attacker's call reverts.
     function test_AttackFailsOnFixed() public {
         vm.prank(admin);
         ClubFundFixed clubFixed = new ClubFundFixed{value: 10 ether}();
@@ -52,7 +52,7 @@ contract ClubFundTest is Test {
         assertEq(address(clubFixed).balance, 10 ether);
     }
 
-    // Ban sua van giu chuc nang: admin chi quy binh thuong.
+    // Fixed version keeps the feature: the admin can still pay out from the fund.
     function test_AdminCanPayoutOnFixed() public {
         vm.prank(admin);
         ClubFundFixed clubFixed = new ClubFundFixed{value: 10 ether}();

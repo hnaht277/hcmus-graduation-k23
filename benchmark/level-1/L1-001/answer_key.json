@@ -22,7 +22,7 @@
       "impact": "High",
       "likelihood": "High",
       "severity": "High",
-      "description": "payout (dòng 29) không có onlyAdmin hay kiểm tra msg.sender nào, dù contract đã có admin và modifier onlyAdmin. Bất kỳ tài khoản nào cũng gọi payout với to là địa chỉ của mình để rút cạn quỹ (dòng 30).",
+      "description": "payout (line 29) has no onlyAdmin modifier or msg.sender check, even though the contract already defines admin and the onlyAdmin modifier. Any account can call payout with its own address as to and drain the fund (line 30).",
       "exploit_test": "reference/ClubFund.t.sol",
       "found_by": "author"
     }
