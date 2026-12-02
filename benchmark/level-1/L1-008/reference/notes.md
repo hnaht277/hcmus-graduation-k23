@@ -1,6 +1,6 @@
 # L1-008 - MiniLending
 
-Chuyển từ Lab 5 trong bộ lab chung của nhóm. Trạng thái `draft`, chờ review chéo. Ticket [SCRUM-24](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-24).
+Chuyển từ Lab 5 trong bộ lab chung của nhóm. Trạng thái `official`, đã review chéo. Ticket [SCRUM-24](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-24).
 
 ## Lỗi
 
@@ -32,14 +32,16 @@ cd benchmark
 forge test --match-path "level-1/L1-008/*" -vv
 ```
 
-| Test | Kiểm tra |
-| --- | --- |
-| `test_AttackWorksOnTask` | Rút hết thế chấp mà vẫn giữ khoản vay trên `task.sol` (bản gửi AI) |
-| `test_AttackWorksOnOriginal` | Như trên, với bản gốc có comment |
-| `test_AttackFailsOnFixed` | Bản sửa revert với `Position not healthy` |
-| `test_HealthyWithdrawWorksOnFixed` | Bản sửa vẫn cho rút phần thế chấp dư |
+| Test                               | Kiểm tra                                                           |
+| ---------------------------------- | ------------------------------------------------------------------ |
+| `test_AttackWorksOnTask`           | Rút hết thế chấp mà vẫn giữ khoản vay trên `task.sol` (bản gửi AI) |
+| `test_AttackWorksOnOriginal`       | Như trên, với bản gốc có comment                                   |
+| `test_AttackFailsOnFixed`          | Bản sửa revert với `Position not healthy`                          |
+| `test_HealthyWithdrawWorksOnFixed` | Bản sửa vẫn cho rút phần thế chấp dư                               |
 
 Chạy ngày 01/12/2026 với forge 1.9.0, solc 0.8.24: 4/4 pass.
+
+Chạy ngày 02/12/2026 trong Docker (ghcr.io/foundry-rs/foundry:v1.9.0, solc 0.8.24): 4/4 pass.
 
 ## Slither
 

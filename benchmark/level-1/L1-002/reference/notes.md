@@ -4,11 +4,11 @@ Chuyển từ Lab 1 (reentrancy) giai đoạn học Solidity tuần 2 của My. 
 
 ## Nguồn
 
-| File | Lấy từ |
-| --- | --- |
-| `Bank.sol` | `src/lab1-reentrancy/Bank.sol` trong project lab tuần 2 của My (bản lab gốc, không có trong `learning/week02/my/lab 1/`) |
-| `BankFixed.sol` | `learning/week02/my/lab 1/BankFixed.sol` (branch `documentation`) |
-| `Bank.t.sol` | `learning/week02/my/lab 1/Lab1Reentrancy.t.sol`, đổi tên theo quy ước `<Contract>.t.sol` |
+| File            | Lấy từ                                                                                                                   |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `Bank.sol`      | `src/lab1-reentrancy/Bank.sol` trong project lab tuần 2 của My (bản lab gốc, không có trong `learning/week02/my/lab 1/`) |
+| `BankFixed.sol` | `learning/week02/my/lab 1/BankFixed.sol` (branch `documentation`)                                                        |
+| `Bank.t.sol`    | `learning/week02/my/lab 1/Lab1Reentrancy.t.sol`, đổi tên theo quy ước `<Contract>.t.sol`                                 |
 
 ## Lỗi
 
@@ -28,10 +28,10 @@ cd benchmark
 forge test --match-path "level-1/L1-002/*" -vv
 ```
 
-| Test | Kiểm tra |
-| --- | --- |
-| `test_AttackWorksOnTask` | Tấn công rút hết 10 ETH của người khác trên `task.sol` (bản gửi AI) |
-| `test_AttackWorksOnVulnerable` | Như trên, với bản gốc có comment |
-| `test_AttackFailsOnFixed` | Bản sửa revert với `Transfer failed`, quỹ còn nguyên 10 ETH |
+| Test                           | Kiểm tra                                                            |
+| ------------------------------ | ------------------------------------------------------------------- |
+| `test_AttackWorksOnTask`       | Tấn công rút hết 10 ETH của người khác trên `task.sol` (bản gửi AI) |
+| `test_AttackWorksOnVulnerable` | Như trên, với bản gốc có comment                                    |
+| `test_AttackFailsOnFixed`      | Bản sửa revert với `Transfer failed`, quỹ còn nguyên 10 ETH         |
 
-Chạy ngày 30/11/2026 với forge 1.9.0, solc 0.8.24 (WSL, chưa chạy trong Docker): 3/3 pass.
+Chạy ngày 30/11/2026 với forge 1.9.0, solc 0.8.24: 3/3 pass.
