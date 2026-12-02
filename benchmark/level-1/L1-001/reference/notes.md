@@ -1,6 +1,6 @@
 # L1-001 - ClubFund
 
-Chuyển từ bài cuối giai đoạn học Solidity (tuần 1-2) của Khang. Trạng thái `draft`, chờ review chéo. Ticket [SCRUM-25](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-25).
+Chuyển từ bài cuối giai đoạn học Solidity (tuần 1-2) của Khang. Trạng thái `official`, đã review chéo. Ticket [SCRUM-25](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-25).
 
 ## Lỗi
 
@@ -20,14 +20,16 @@ cd benchmark
 forge test --match-path "level-1/L1-001/*" -vv
 ```
 
-| Test | Kiểm tra |
-| --- | --- |
-| `test_AttackWorksOnTask` | Rút được hết quỹ trên `task.sol` (bản gửi AI) |
-| `test_AttackWorksOnOriginal` | Rút được hết quỹ trên bản gốc có comment |
-| `test_AttackFailsOnFixed` | Bản sửa revert với `Not admin` |
-| `test_AdminCanPayoutOnFixed` | Bản sửa vẫn cho admin chi quỹ |
+| Test                         | Kiểm tra                                      |
+| ---------------------------- | --------------------------------------------- |
+| `test_AttackWorksOnTask`     | Rút được hết quỹ trên `task.sol` (bản gửi AI) |
+| `test_AttackWorksOnOriginal` | Rút được hết quỹ trên bản gốc có comment      |
+| `test_AttackFailsOnFixed`    | Bản sửa revert với `Not admin`                |
+| `test_AdminCanPayoutOnFixed` | Bản sửa vẫn cho admin chi quỹ                 |
 
 Chạy ngày 27/11/2026 với forge 1.9.0, solc 0.8.24: 4/4 pass.
+
+Chạy ngày 02/12/2026 trong Docker (ghcr.io/foundry-rs/foundry:v1.9.0, solc 0.8.24): 4/4 pass.
 
 ## Slither
 

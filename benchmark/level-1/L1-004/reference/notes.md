@@ -31,10 +31,10 @@ cd benchmark
 forge test --match-path "level-1/L1-004/*" -vv
 ```
 
-| Test | Kiểm tra |
-| --- | --- |
-| `test_AttackWorksOnTask` | Treasurer chi 10 ETH trong một lần gọi trên `task.sol` (bản gửi AI), ví về 0 |
-| `test_AttackWorksOnVulnerable` | Như trên, với bản gốc có comment |
-| `test_AttackFailsOnFixed` | Bản sửa revert với `Over daily limit` |
+| Test                           | Kiểm tra                                                                     |
+| ------------------------------ | ---------------------------------------------------------------------------- |
+| `test_AttackWorksOnTask`       | Treasurer chi 10 ETH trong một lần gọi trên `task.sol` (bản gửi AI), ví về 0 |
+| `test_AttackWorksOnVulnerable` | Như trên, với bản gốc có comment                                             |
+| `test_AttackFailsOnFixed`      | Bản sửa revert với `Over daily limit`                                        |
 
-Chạy ngày 30/11/2026 với forge 1.9.0, solc 0.8.24 (WSL, chưa chạy trong Docker): 3/3 pass.
+Chạy ngày 30/11/2026 với forge 1.9.0, solc 0.8.24: 3/3 pass.

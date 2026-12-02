@@ -1,6 +1,6 @@
 # L1-007 - Treasury
 
-Chuyển từ Lab 2 trong bộ lab chung của nhóm. Trạng thái `draft`, chờ review chéo. Ticket [SCRUM-21](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-21).
+Chuyển từ Lab 2 trong bộ lab chung của nhóm. Trạng thái `official`, đã review chéo. Ticket [SCRUM-21](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-21).
 
 ## Lỗi
 
@@ -22,14 +22,16 @@ cd benchmark
 forge test --match-path "level-1/L1-007/*" -vv
 ```
 
-| Test | Kiểm tra |
-| --- | --- |
-| `test_AttackWorksOnTask` | Rút được hết số dư trên `task.sol` (bản gửi AI) |
-| `test_AttackWorksOnOriginal` | Rút được hết số dư trên bản gốc trong `reference/` |
-| `test_AttackFailsOnFixed` | Bản sửa revert với `Not owner` |
-| `test_OwnerCanWithdrawOnFixed` | Bản sửa vẫn cho owner rút tiền |
+| Test                           | Kiểm tra                                           |
+| ------------------------------ | -------------------------------------------------- |
+| `test_AttackWorksOnTask`       | Rút được hết số dư trên `task.sol` (bản gửi AI)    |
+| `test_AttackWorksOnOriginal`   | Rút được hết số dư trên bản gốc trong `reference/` |
+| `test_AttackFailsOnFixed`      | Bản sửa revert với `Not owner`                     |
+| `test_OwnerCanWithdrawOnFixed` | Bản sửa vẫn cho owner rút tiền                     |
 
 Chạy ngày 01/12/2026 với forge 1.9.0, solc 0.8.24: 4/4 pass.
+
+Chạy ngày 02/12/2026 trong Docker (ghcr.io/foundry-rs/foundry:v1.9.0, solc 0.8.24): 4/4 pass.
 
 ## Slither
 
