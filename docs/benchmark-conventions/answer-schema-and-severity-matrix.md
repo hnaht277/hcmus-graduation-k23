@@ -213,13 +213,13 @@ Quy định cấu trúc cho mọi file `answer_key.json` trong repo, lưu tại 
 
 ### 3.6. Trạng thái đề (`status`)
 
-| Chuyển trạng thái                          | Người làm         | Điều kiện                                                                                                                              |
-| ------------------------------------------ | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| (mới tạo) → `draft`                        | Người soạn đề     | Có đủ `task.sol`, `description.md`, `answer_key.json`, `reference/`. Chưa ai review                                                    |
-| `draft` → `reviewed`                       | Người review chéo | Đạt **toàn bộ** checklist bên dưới; điền `reviewer`. Nếu `reviewer` đã có tên (đề sửa lại) thì chính người đó review                   |
-| `reviewed` → `official`                    | Người review chéo | `exploit_test` của **mọi** lỗi trong `vulnerabilities` chạy pass bằng Foundry trong Docker (đề tài: chỉ đề khai thác được mới vào kho) |
-| `draft` / `reviewed` → `changes_requested` | Người review chéo | Không đạt checklist hoặc có `exploit_test` fail. Điền `reviewer`, ghi lý do vào task Jira của đề để người soạn sửa                     |
-| `changes_requested` → `draft`              | Người soạn đề     | Đã sửa hết các mục trong task Jira. **Giữ nguyên `reviewer`**, báo lại cho `reviewer`                                                  |
+| Chuyển trạng thái                          | Người làm         | Điều kiện                                                                                                                                                                                                                                                  |
+| ------------------------------------------ | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| (mới tạo) → `draft`                        | Người soạn đề     | Có đủ `task.sol`, `description.md`, `answer_key.json`, `reference/`. Chưa ai review                                                                                                                                                                        |
+| `draft` → `reviewed`                       | Người review chéo | Đạt **toàn bộ** checklist bên dưới; điền `reviewer`. Nếu `reviewer` đã có tên (đề sửa lại) thì chính người đó review                                                                                                                                       |
+| `reviewed` → `official`                    | Người review chéo | `exploit_test` của **mọi** lỗi trong `vulnerabilities` chạy pass bằng Foundry trong Docker (đề tài: chỉ đề khai thác được mới vào kho), theo image và lệnh chuẩn ở mục "Chạy trong Docker" của `benchmark/README.md`; ghi kết quả vào `reference/notes.md` |
+| `draft` / `reviewed` → `changes_requested` | Người review chéo | Không đạt checklist hoặc có `exploit_test` fail. Điền `reviewer`, ghi lý do vào task Jira của đề để người soạn sửa                                                                                                                                         |
+| `changes_requested` → `draft`              | Người soạn đề     | Đã sửa hết các mục trong task Jira. **Giữ nguyên `reviewer`**, báo lại cho `reviewer`                                                                                                                                                                      |
 
 - `draft` + `reviewer` trống = đề mới, chưa ai review. `draft` + `reviewer` có tên = đề đã sửa, chờ đúng người đó review lại (tránh review trùng hoặc đổi người giữa chừng).
 - Review lại vẫn đi đủ 2 bước: đạt checklist → `reviewed`, mọi `exploit_test` pass → `official`.
@@ -379,4 +379,4 @@ Tóm lại: **ma trận** dùng để xếp hạng mức nghiêm trọng, ở b�
 ### 6.3. Khang (quy ước mã đề, file đề)
 
 - `task_id` theo quy ước mã đề của Khang (ví dụ `L1-001`).
-- Quy ước đặt tên file cho đề Mức 4 nhiều file (tên file dự án thật có thể gợi ý lỗi): Khang bổ sung sau.
+- Quy ước đặt tên file cho đề Mức 4 nhiều file (tên file dự án thật có thể gợi ý lỗi): Khang bổ sung sau.s
