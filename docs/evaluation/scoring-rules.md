@@ -2,6 +2,8 @@
 
 Định dạng đáp án và cách gán mức nghiêm trọng đã được đối chiếu ngày 26/11/2026. [Quy ước đáp án và ma trận nghiêm trọng](../benchmark-conventions/answer-schema-and-severity-matrix.md) · [JSON Schema v1.0](../benchmark-conventions/schema/answer_key.schema.json)
 
+Bộ hướng dẫn chạy Gemini của SCRUM-19 đang ở trạng thái dự thảo, đã chạy thử API và chờ nhóm duyệt: [prompt](evaluation-prompt.md) · [quy trình chạy](execution-protocol.md) · [checklist bàn giao](evaluation-readiness-checklist.md). Luật chấm bên dưới vẫn là tài liệu đối chiếu kết quả.
+
 ## 1. Chuẩn bị dữ liệu cho mỗi lượt chấm
 
 | Dữ liệu          | Cách sử dụng                                                                                                                                                   |

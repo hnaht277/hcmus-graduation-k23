@@ -1,0 +1,60 @@
+{
+  "metadata_version": "scrum-19-metadata-0.2.0",
+  "batch_id": null,
+  "purpose": null,
+  "task_id": null,
+  "runner": null,
+  "runner_is_sample_author_or_converter": null,
+  "run_number": null,
+  "started_at": null,
+  "finished_at": null,
+  "execution_surface": null,
+  "client_version": null,
+  "provider": "google",
+  "requested_model_id": null,
+  "returned_model_version": null,
+  "model_version_note": null,
+  "prompt_version": "scrum-19-prompt-0.1.0",
+  "protocol_version": "scrum-19-protocol-0.2.0",
+  "input_review_evidence": null,
+  "answer_key_revision": null,
+  "artifacts": {
+    "prompt": {
+      "path": "input/prompt.txt",
+      "sha256": null
+    },
+    "description": {
+      "path": "input/description.md",
+      "sha256": null
+    },
+    "source_files": [
+      {
+        "path": "input/task.sol",
+        "source_relative_path": "task.sol",
+        "sha256": null
+      }
+    ],
+    "dependencies": null,
+    "request_manifest": {
+      "path": "input/request-manifest.json",
+      "sha256": null
+    },
+    "raw_output": null,
+    "provider_response": null,
+    "run_log": null
+  },
+  "attempts": [],
+  "execution_result": null,
+  "format_check": {
+    "status": "not_checked",
+    "errors": []
+  },
+  "usage": null,
+  "notes": [],
+  "configuration": {
+    "endpoint": null,
+    "generationConfig": null,
+    "timeout_seconds": null,
+    "omitted_parameters": []
+  }
+}
