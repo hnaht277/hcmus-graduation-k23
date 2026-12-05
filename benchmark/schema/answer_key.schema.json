@@ -46,7 +46,7 @@
     "source": { "enum": ["lab", "final_lab", "new_task", "real_project"] },
     "author": { "type": "string", "minLength": 1 },
     "reviewer": { "type": "string" },
-    "status": { "enum": ["draft", "reviewed", "official"] },
+    "status": { "enum": ["draft", "changes_requested", "reviewed", "official"] },
     "created_at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
     "task_files": {
       "type": "array",
