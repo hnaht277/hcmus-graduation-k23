@@ -4,11 +4,11 @@ Chuyển từ Lab 1 (reentrancy) giai đoạn học Solidity tuần 2 của My. 
 
 ## Nguồn
 
-| File            | Lấy từ                                                                                                                   |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `Bank.sol`      | `src/lab1-reentrancy/Bank.sol` trong project lab tuần 2 của My (bản lab gốc, không có trong `learning/week02/my/lab 1/`) |
-| `BankFixed.sol` | `learning/week02/my/lab 1/BankFixed.sol` (branch `documentation`)                                                        |
-| `Bank.t.sol`    | `learning/week02/my/lab 1/Lab1Reentrancy.t.sol`, đổi tên theo quy ước `<Contract>.t.sol`                                 |
+| File            | Lấy từ                                                                                   |
+| --------------- | ---------------------------------------------------------------------------------------- |
+| `Bank.sol`      | `src/lab1-reentrancy/Bank.sol` trong project lab tuần 2 của My                           |
+| `BankFixed.sol` | `learning/week02/my/lab 1/BankFixed.sol` (branch `documentation`)                        |
+| `Bank.t.sol`    | `learning/week02/my/lab 1/Lab1Reentrancy.t.sol`, đổi tên theo quy ước `<Contract>.t.sol` |
 
 ## Lỗi
 
