@@ -1,6 +1,6 @@
 # L1-005 - RewardPool
 
-Converted from [Thanh's week 2 Lab 4](https://github.com/hnaht277/hcmus-graduation-k23/tree/2335106/learning/week02/thanh/lab4). Status: `draft`, pending peer review. Ticket: [SCRUM-23](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-23).
+Converted from [Thanh's week 2 Lab 4](https://github.com/hnaht277/hcmus-graduation-k23/tree/2335106/learning/week02/thanh/lab4). Changes requested in peer review by Quang, reasons in [SCRUM-23](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-23).
 
 ## Findings and fixes
 
