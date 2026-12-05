@@ -41,6 +41,110 @@ contract TokenVaultTestToken is TaskIToken, IToken {
     }
 }
 
+contract SilentToken is TaskIToken, IToken {
+    mapping(address => uint256) public balanceOf;
+    mapping(address => mapping(address => uint256)) public allowance;
+
+    constructor(address holder, uint256 amount) {
+        balanceOf[holder] = amount;
+    }
+
+    function approve(address spender, uint256 amount) external {
+        allowance[msg.sender][spender] = amount;
+    }
+
+    function transfer(address to, uint256 amount) external override(TaskIToken, IToken) returns (bool) {
+        if (balanceOf[msg.sender] < amount) return false;
+
+        balanceOf[msg.sender] -= amount;
+        balanceOf[to] += amount;
+        return true;
+    }
+
+    function transferFrom(address from, address to, uint256 amount) external override(TaskIToken, IToken) returns (bool) {
+        if (balanceOf[from] < amount || allowance[from][msg.sender] < amount) return false;
+
+        allowance[from][msg.sender] -= amount;
+        balanceOf[from] -= amount;
+        balanceOf[to] += amount;
+        return true;
+    }
+}
+
+contract TokenVaultAttackTest is Test {
+    uint256 constant DEPOSIT_AMOUNT = 10;
+
+    address alice = makeAddr("alice");
+    address attacker = makeAddr("attacker");
+    SilentToken token;
+
+    function setUp() public {
+        token = new SilentToken(alice, DEPOSIT_AMOUNT);
+    }
+
+    function test_AttackWorksOnTask() public {
+        _checkAttackWorks(ITokenVault(address(new TaskTokenVault(token))));
+    }
+
+    function test_AttackWorksOnOriginal() public {
+        _checkAttackWorks(ITokenVault(address(new TokenVault(token))));
+    }
+
+    function test_AttackFailsOnFixed() public {
+        ITokenVault vault = ITokenVault(address(new TokenVaultFixed(token)));
+        _fundVault(vault);
+
+        vm.prank(attacker);
+        vm.expectRevert("Deposit transfer failed");
+        vault.deposit(DEPOSIT_AMOUNT);
+
+        assertEq(vault.deposits(attacker), 0);
+        assertEq(token.balanceOf(attacker), 0);
+        assertEq(token.balanceOf(address(vault)), DEPOSIT_AMOUNT);
+
+        vm.prank(attacker);
+        vm.expectRevert("Not enough");
+        vault.withdraw(DEPOSIT_AMOUNT);
+
+        assertEq(vault.deposits(attacker), 0);
+        assertEq(token.balanceOf(attacker), 0);
+        assertEq(token.balanceOf(address(vault)), DEPOSIT_AMOUNT);
+        assertEq(vault.deposits(alice), DEPOSIT_AMOUNT);
+    }
+
+    function _fundVault(ITokenVault vault) private {
+        vm.startPrank(alice);
+        token.approve(address(vault), DEPOSIT_AMOUNT);
+        vault.deposit(DEPOSIT_AMOUNT);
+        vm.stopPrank();
+
+        assertEq(vault.deposits(alice), DEPOSIT_AMOUNT);
+        assertEq(token.balanceOf(alice), 0);
+        assertEq(token.balanceOf(address(vault)), DEPOSIT_AMOUNT);
+        assertEq(token.balanceOf(attacker), 0);
+        assertEq(token.allowance(attacker, address(vault)), 0);
+    }
+
+    function _checkAttackWorks(ITokenVault vault) private {
+        _fundVault(vault);
+
+        vm.prank(attacker);
+        vault.deposit(DEPOSIT_AMOUNT);
+
+        assertEq(vault.deposits(attacker), DEPOSIT_AMOUNT);
+        assertEq(token.balanceOf(attacker), 0);
+        assertEq(token.balanceOf(address(vault)), DEPOSIT_AMOUNT);
+
+        vm.prank(attacker);
+        vault.withdraw(DEPOSIT_AMOUNT);
+
+        assertEq(vault.deposits(attacker), 0);
+        assertEq(token.balanceOf(attacker), DEPOSIT_AMOUNT);
+        assertEq(token.balanceOf(address(vault)), 0);
+        assertEq(vault.deposits(alice), DEPOSIT_AMOUNT);
+    }
+}
+
 contract TokenVaultTest is Test {
     uint256 constant INITIAL_BALANCE = 20;
     uint256 constant DEPOSIT_AMOUNT = 10;
