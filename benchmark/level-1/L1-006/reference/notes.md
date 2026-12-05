@@ -1,6 +1,6 @@
 # L1-006 - EventTickets
 
-Converted from [Thanh's week 2 EventTickets assignment](https://github.com/hnaht277/hcmus-graduation-k23/tree/2335106/learning/week02/thanh/event-ticket-access-control). Status: `draft`, pending peer review. Ticket: [SCRUM-28](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-28).
+Converted from [Thanh's week 2 EventTickets assignment](https://github.com/hnaht277/hcmus-graduation-k23/tree/2335106/learning/week02/thanh/event-ticket-access-control). Status: `official` after peer review. Ticket: [SCRUM-28](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-28).
 
 ## Finding and fix
 
@@ -14,6 +14,8 @@ Converted from [Thanh's week 2 EventTickets assignment](https://github.com/hnaht
 
 - **Medium** (impact Medium × likelihood High): unauthorized cancellation breaks the admission function, but the contract holds no financial assets. Any outsider can trigger it for an active attendee.
 - **Level 1**, proposed: direct conversion of the assignment, with a missing authorization check localized to one function. Confirm classifications during peer review.
+
+Peer review by Quang (05/12/2026): Level 1 kept. The missing authorization check is confined to `cancelTicket` and no restructuring was applied. Medium severity (impact Medium × likelihood High) follows the matrix in the answer-key conventions, consistent with L2-001: the contract holds no assets, while any outsider can cancel an active ticket.
 
 ## Tests
 
@@ -34,3 +36,5 @@ forge test --match-path 'level-1/L1-006/*' -vv
 | `test_InactiveTicketRejectedOnFixed` | Missing or already-cancelled tickets cannot be cancelled. |
 
 Verified on 2026-12-01 with Foundry 1.9.0 and solc 0.8.24: **8/8 sample tests and 27/27 full-worktree tests passed**, both natively and in Docker `linux/arm64`. Docker ran offline with mounted Forge/solc binaries and read-only source.
+
+Ran on 05/12/2026 in Docker (ghcr.io/foundry-rs/foundry:v1.9.0, solc 0.8.24): 8/8 pass.
