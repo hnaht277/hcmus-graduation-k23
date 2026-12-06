@@ -1,6 +1,6 @@
 # L1-004 - TeamWallet
 
-Chuyển từ bài cuối giai đoạn học Solidity (tuần 1-2) của My. Trạng thái `draft`, chờ review chéo.
+Chuyển từ bài cuối giai đoạn học Solidity (tuần 1-2) của My. Trạng thái `official`, Thanh review chéo và kiểm chứng bằng Docker image chuẩn ngày 06/12/2026.
 
 ## Lỗi
 
@@ -18,7 +18,7 @@ Chuyển từ bài cuối giai đoạn học Solidity (tuần 1-2) của My. Tr�
 
 ## Mức độ khó
 
-**Mức 1** (dự kiến; bài cuối được xếp Mức 1 hoặc 2, chốt khi review chéo theo `phan_cong.md:96`): một contract, lỗi gọn trong một hàm, chưa biến đổi.
+**Mức 1** (Thanh xác nhận khi review chéo ngày 06/12/2026, theo ranh giới các mức tại mục 8.5 của `phan_cong.md`): một contract, lỗi gọn trong một hàm, chưa biến đổi.
 
 ## Lỗi phụ có thể có
 
@@ -38,3 +38,14 @@ forge test --match-path "level-1/L1-004/*" -vv
 | `test_AttackFailsOnFixed`      | Bản sửa revert với `Over daily limit`                                        |
 
 Chạy ngày 30/11/2026 với forge 1.9.0, solc 0.8.24: 3/3 pass.
+
+## Review chéo
+
+- **Reviewer:** Thanh. **Ngày:** 06/12/2026. **Ticket:** [SCRUM-26](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-26).
+- **Bản được review:** `dev` tại commit `94fbc0c24b39b1ca7a324f045917acd49801d0cf`.
+- `task.sol` giữ nguyên logic bản gốc sau khi bỏ comment; tên trung tính. Mô tả gồm 3 câu tiếng Anh, đúng nghiệp vụ; hạn mức 1 ETH/ngày là quy tắc nghiệp vụ, không tiết lộ lỗi.
+- Đáp án pass JSON Schema v1.0 và kiểm tra vị trí: `business-logic`, `TeamWallet.spend`, dòng 44–45. Mức 1 và severity Medium (High × Low, cần role treasurer) phù hợp quy định. Các cảnh báo phụ đã nêu ở trên không tạo yêu cầu sửa trong lần review này.
+- Chạy lại ngày 06/12/2026 bằng Forge 1.9.0, solc 0.8.24 trên máy: **3/3 pass**. Test chứng minh cùng kịch bản chi 10 ETH vượt hạn mức thành công trên task/bản gốc và bị chặn trên bản sửa, đủ mục 5.1 của quy ước kho đề.
+- **Kết luận:** đạt review nội dung và kiểm chứng Docker, không yêu cầu sửa; cập nhật `reviewer` thành `Thanh`, `status` thành `official`.
+- Chạy ngày 06/12/2026 trong Docker (`ghcr.io/foundry-rs/foundry:v1.9.0`, Forge 1.9.0, solc 0.8.24): **3/3 pass, 0 failed, 0 skipped**. Dùng `--force` để biên dịch lại trong container; bản sao chạy test khớp toàn bộ mã Solidity và `foundry.toml` của commit được review, với forge-std đúng commit submodule `f3dae6e6ee381f25eb6a246f7da9b85c91a68219`.
+- Image digest: `sha256:3a392c18f9b16e665e932de159fb6fa9ed972c4b4352f2f76a1a8c7ca9b57d39`.
