@@ -1,1 +1,1 @@
-The contract manages a pool of ETH contributions and rewards. Participants can contribute ETH and claim credited rewards; the owner can distribute additional ETH in proportion to participants' contributions.
+The contract manages a pool of ETH contributions and rewards. Participants can contribute ETH and claim credited rewards; the owner can distribute additional ETH in proportion to participants' contributions. Contributions are non-refundable and only determine each participant's share of distributed rewards.
