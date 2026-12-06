@@ -1,6 +1,6 @@
 # L1-005 - RewardPool
 
-Converted from [Thanh's week 2 Lab 4](https://github.com/hnaht277/hcmus-graduation-k23/tree/233510654f532ad271c058382052efe7e5f35e17/learning/week02/thanh/lab4). Revised on 2026-12-06 after [Quang's review in SCRUM-23](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-23). As reported by Thanh, Quang accepted the technical revision and the team selected option A for A3. Status remains `draft` pending review of the final AI-visible description. The source commit exists on the `documentation` branch; it need not be an ancestor of `dev`.
+Converted from [Thanh's week 2 Lab 4](https://github.com/hnaht277/hcmus-graduation-k23/tree/233510654f532ad271c058382052efe7e5f35e17/learning/week02/thanh/lab4). Revised on 2026-12-06 after [Quang's review in SCRUM-23](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-23). The team selected option A for A3. Status `official` after peer review. The source commit exists on the `documentation` branch; it need not be an ancestor of `dev`.
 
 ## Findings and fixes
 
@@ -86,4 +86,6 @@ Both vulnerable sources exhaust the 60M call budget; the successful diagnostic m
 
 Tests ran on a temporary copy whose Solidity sources and Foundry configuration match this working tree, using forge-std commit `f3dae6e6ee381f25eb6a246f7da9b85c91a68219` from the repository's submodule pin. Image digest: `sha256:3a392c18f9b16e665e932de159fb6fa9ed972c4b4352f2f76a1a8c7ca9b57d39`.
 
-Status stays `draft`, with `reviewer: Quang`, pending review of the final option A description before promotion under the normal review lifecycle. The technical acceptance reported above does not imply that this new input wording has already been reviewed. Solidity sources, tests and Foundry configuration are unchanged by the option A follow-up, so the Docker results above remain applicable; this follow-up checks the three-sentence description and consistency with the notes and answer key. Earlier results for the old capped implementation do not establish acceptance of this revision.
+Peer review by Quang (06/12/2026): A1–A4 resolved; A3 settled by team decision (option A). The three-sentence description passes the AI input checklist, and the option A follow-up changes only `description.md` and this file. Level 1 and severities (V1 High, V2 Medium) kept. Earlier results for the old capped implementation do not apply to this revision.
+
+Ran on 06/12/2026 in Docker (ghcr.io/foundry-rs/foundry:v1.9.0, solc 0.8.24): 15/15 pass.
