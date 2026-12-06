@@ -58,6 +58,7 @@ Khi soạn đề mới, thêm một dòng với số kế tiếp của mức nga
 | `L1-007`  | Khang      | lab       | Kho ETH do một owner quản lý           |
 | `L1-008`  | Khang      | lab       | Quỹ cho vay ETH có thế chấp            |
 | `L2-001`  | Quang      | final_lab | Quản lý tiền cọc và lượt thuê thiết bị |
+| `L2-002`  | My         | final_lab | Kho quỹ CLB có hạn mức chi theo ngày   |
 
 ## Đổi mã
 

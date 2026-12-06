@@ -1,0 +1,1 @@
+The contract manages a shared ETH vault for a club. Members can deposit ETH; the admin can assign an operator, who can send ETH from the vault to any address. The operator's payouts are intended to be capped at 1 ETH per day.
