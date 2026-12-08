@@ -1,0 +1,30 @@
+{
+  "$schema": "../../schema/answer_key.schema.json",
+  "schema_version": "1.0",
+  "task_id": "L2-003",
+  "difficulty": 2,
+  "origin_task_id": "L1-006",
+  "transformations": ["rename", "change_context", "extract_internal", "other"],
+  "task_severity": "Medium",
+  "source": "new_task",
+  "author": "Thanh",
+  "status": "draft",
+  "created_at": "2026-12-08",
+  "task_files": ["task.sol"],
+  "vulnerabilities": [
+    {
+      "id": "V1",
+      "vuln_type": "access-control",
+      "contract": "CredentialRegistry",
+      "function": "revoke",
+      "line_start": 38,
+      "line_end": 39,
+      "impact": "Medium",
+      "likelihood": "High",
+      "severity": "Medium",
+      "description": "revoke validates that the credential is active but does not authenticate the caller, allowing any outsider to revoke another recipient's credential. Transformation 'other': the address-keyed boolean ticket mapping becomes an ID-keyed Credential struct with explicit Unset, Active and Revoked states; credential codes cannot be reused after revocation.",
+      "exploit_test": "reference/CredentialRegistry.t.sol",
+      "found_by": "author"
+    }
+  ]
+}
