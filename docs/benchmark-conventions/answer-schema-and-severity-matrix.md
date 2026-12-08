@@ -57,7 +57,7 @@ Nhóm tự đặt **mã loại lỗi riêng** (chữ thường, nối bằng `-`
 
 - Phân loại theo **nguyên nhân gốc**, không theo cách tấn công. Ví dụ: flash loan (OWASP SC04) chỉ là phương tiện, lỗi gốc thường là `oracle-manipulation` hoặc `business-logic`.
 - Một lỗi chỉ gán **1 mã**. Nếu phân vân giữa 2 mã thì ghi mã chính vào `vuln_type`, mã còn lại vào `accepted_alt_types` (mục 3.3). Khi chấm, AI trả về mã nào trong số đó cũng tính đúng loại.
-- Dùng `other` thì **bắt buộc** ghi rõ trong `description`. Nếu từ 2 đề trở lên cùng dùng `other` cho một loại lỗi thì bổ sung mã mới vào bảng (tăng phiên bản bảng).
+- Dùng `other` thì **bắt buộc** ghi rõ trong `description`. Nếu từ 2 đề trở lên cùng dùng `other` cho một loại lỗi thì bổ sung mã mới vào bảng (tăng version bảng).
 
 ---
 
@@ -96,16 +96,6 @@ Nhóm tự đặt **mã loại lỗi riêng** (chữ thường, nối bằng `-`
 1. Mỗi lỗi ghi đủ `impact`, `likelihood`, `severity`. Giá trị `severity` phải khớp với ô tra được từ ma trận.
 2. Mức nghiêm trọng của đề (`task_severity`) = mức cao nhất trong các lỗi của đề.
 3. Lỗi dùng làm đáp án phải từ Low trở lên. Mức `Informational` chỉ dùng cho cảnh báo phụ.
-
-### 2.4. Áp dụng thử cho 5 bài lab + 1 bài cuối
-
-| Đề                    | Lỗi                                     | Ảnh hưởng | Mức lỗi | **Mức nghiêm trọng** | Lý do                                                                                                                    |
-| --------------------- | --------------------------------------- | --------- | ------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Lab 1 – `Bank`        | `reentrancy` ở `withdraw`               | High      | High    | **High**             | Ai cũng triển khai contract tấn công rút cạn quỹ được                                                                    |
-| Lab 2 – `Treasury`    | `access-control` ở `withdrawAll`        | High      | High    | **High**             | Hàm không có `onlyOwner`, ai cũng rút hết số dư được                                                                     |
-| Lab 3 – `TokenVault`  | `unchecked-call-return` ở `deposit`     | High      | Medium  | **High**             | Cần token trả `false` thay vì revert (đề đã có sẵn token này); được ghi nhận tiền gửi khống rồi rút token của người khác |
-| Lab 4 – `RewardPool`  | `arithmetic-precision` ở `distribute`   | High      | High    | **High**             | Có từ 2 staker trở lên thì phần thưởng luôn bị làm tròn về 0 và kẹt vĩnh viễn, không có hàm cứu (xem mục 6.2)            |
-| Lab 5 – `MiniLending` | `business-logic` ở `withdrawCollateral` | High      | High    | **High**             | Kiểm tra sức khỏe khoản vay **trước** khi trừ collateral, nên rút hết collateral mà vẫn giữ khoản vay được               |
 
 ---
 
@@ -171,7 +161,7 @@ Các attribute không ghi "Tùy chọn" là bắt buộc.
 | `severity`           | `"High"` / `"Medium"` / `"Low"` | Tra từ ma trận mục 2.2                                                                                                                                               |
 | `description`        | string                          | 1–3 câu mô tả lỗi và cách khai thác (dành cho người chấm)                                                                                                            |
 | `exploit_test`       | string                          | Đường dẫn file test Foundry chứng minh lỗi khai thác được, ví dụ `"reference/Exploit.t.sol"`                                                                         |
-| `found_by`           | string                          | Tùy chọn, mặc định `"author"`. Lỗi do AI phát hiện thêm rồi được bổ sung sau review thì ghi `"ai:<model>"`, ví dụ `"ai:gemini-3.8-medium"`                           |
+| `found_by`           | string                          | Tùy chọn, mặc định `"author"`. Lỗi do AI phát hiện thêm rồi được bổ sung sau review thì ghi `"ai:<model>"`, ví dụ `"ai:gemini-4-neon-medium"`                        |
 
 **Giải thích một số quyết định:**
 
@@ -349,34 +339,3 @@ Phần lỗi:
 | **5. Báo cáo**                       | Thống kê tỷ lệ tìm đúng theo mức nghiêm trọng                                                              | Nhóm kết quả theo `difficulty`, `origin_task_id` (cùng một lỗi qua các mức), `vuln_type`, `source`                                                                        |
 
 Tóm lại: **ma trận** dùng để xếp hạng mức nghiêm trọng, ở bước soạn đề và bước lọc khi chấm. **Schema** là đáp án chuẩn, đi xuyên suốt từ soạn đề đến báo cáo, chỉ không bao giờ đến tay AI.
-
----
-
-## 6. Phối hợp với các thành viên khác
-
-### 6.1. Quang (luật chấm, định dạng kết quả AI)
-
-- Tên attribute trong đáp án đã đổi sang tiếng Anh (`loai_loi` → `vuln_type`, `ham` → `function`, `muc_nghiem_trong` → `severity`…). Cần cập nhật luật chấm mục 7.1 cho khớp.
-- Bảng mã loại lỗi 1.2 dùng chung với luật chấm (mục 7.1 phân công). Quang có thể bổ sung cột "Tên gọi khác" trong lúc chấm.
-- Luật ±2 áp lên cặp `line_start`/`line_end` như giải thích 1 mục 3.3.
-- Cần Quang đồng ý đưa `accepted_alt_types` vào luật chấm.
-- Đề xuất mỗi phát hiện trong output AI dùng cùng tên attribute với đáp án để script so khớp dễ:
-
-| Attribute trong output AI             | So với attribute trong đáp án                                                                |
-| ------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `vuln_type` (AI viết tự do)           | Quy đổi về mã bảng 1.2 qua cột "Tên gọi khác", rồi so với `vuln_type` + `accepted_alt_types` |
-| `contract`, `function`                | So khớp chính xác                                                                            |
-| `line` (1 số)                         | Hợp lệ khi nằm trong [`line_start − 2`, `line_end + 2`]                                      |
-| `severity` (thêm mức `Informational`) | Dùng để lọc: High/Medium vào điểm chính, Low/Informational vào danh sách review thủ công     |
-| `description`                         | Người chấm đọc khi cần xác minh                                                              |
-
-### 6.2. Thanh (prompt, chuyển Lab 4, đặc tả "không lộ đề")
-
-- Prompt chuẩn hóa **không được** liệt kê bảng mã loại lỗi cho AI (như vậy là gợi ý loại lỗi). AI viết tên lỗi tự do, người chấm quy đổi sau.
-- **Lỗi DoS phụ ở Lab 4** (checklist 8.4 "không có lỗi phụ"): `RewardPool.distribute` lặp qua toàn bộ `stakers`, mảng này ai cũng thêm phần tử được qua `stake()` → `denial-of-service` tiềm ẩn. Hàm chỉ owner gọi và cần rất nhiều staker mới hết gas, nên nếu giữ thì ghi vào đáp án mức Low/Medium; nếu không, AI báo lỗi này sẽ bị tính FP oan.
-- **Chế độ agent:** agent có thể tự mở mọi file trong thư mục. Chỉ copy `task.sol` (và `description.md`) vào thư mục làm việc riêng, **không** cho agent truy cập thư mục đề có `answer_key.json` và `reference/`. Cần ghi vào đặc tả "không lộ đề".
-
-### 6.3. Khang (quy ước mã đề, file đề)
-
-- `task_id` theo quy ước mã đề của Khang (ví dụ `L1-001`).
-- Quy ước đặt tên file cho đề Mức 4 nhiều file (tên file dự án thật có thể gợi ý lỗi): Khang bổ sung sau.s
