@@ -1,0 +1,1 @@
+The contract manages an ETH reward pool and quest completion records for a game quest board. The operator can fund the board, post quests with ETH rewards, and record quest completions for players; players can claim rewards for one or more completed quests. Each completed quest is intended to be rewarded once per player.
