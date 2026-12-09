@@ -1,6 +1,6 @@
 # L2-005 - QuestBoard
 
-Đề Mức 2 soạn mới hoàn toàn (`source: "new_task"`, `origin_task_id: null`, `transformations: []`). Tác giả: Quang. Trạng thái `draft`, chờ review chéo. Ticket [SCRUM-31](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-31).
+Đề Mức 2 soạn mới hoàn toàn (`source: "new_task"`, `origin_task_id: null`, `transformations: []`). Tác giả: Quang. Người review chéo: Thanh. Trạng thái `official` sau review và xác nhận kiểm thử Docker của Thanh. Ticket [SCRUM-31](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-31).
 
 ## Thiết kế theo ranh giới Mức 2
 
@@ -51,4 +51,13 @@ forge test --match-path "level-2/L2-005/*" -vvv
 | `test_LegitFlowWorksOnFixed` | Trên `QuestBoardFixed.sol`: nhận thưởng đơn `[0]` và nhận thưởng lô không sắp xếp `[2, 1]` hoạt động bình thường; gọi nhận lại `[0]` lần hai bị revert `QuestNotClaimable` |
 
 Người soạn tự chạy ngày 09/12/2026 trên Ubuntu (WSL), forge + solc 0.8.24: `level-2/L2-005` 4/4 pass; toàn kho Mức 1–3 80/80 pass.
-Người soạn tự chạy ngày 09/12/2026 trong Docker trên Ubuntu (WSL) (ghcr.io/foundry-rs/foundry:v1.9.0, solc 0.8.24, `--force`): 4/4 pass. Người review chéo chạy lại và ghi dòng xác nhận chính thức khi chuyển official.
+Người soạn tự chạy ngày 09/12/2026 trong Docker trên Ubuntu (WSL) (ghcr.io/foundry-rs/foundry:v1.9.0, solc 0.8.24, `--force`): 4/4 pass.
+
+## Review chéo và nghiệm thu
+
+- Người review: Thanh. Phiên bản được review: `df33e78d435f330e79ab9c51741ad72198c8c878` (PR #22).
+- Checklist review chéo đạt: cấu trúc package, JSON Schema và các ràng buộc metadata, bản gốc tương đương `task.sol` sau khi bỏ comment, mô tả chức năng trung tính, vị trí đáp án, ranh giới Mức 2 và ma trận severity. Qua rà soát tĩnh chưa phát hiện lỗi phụ bắt buộc sửa.
+- Chạy ngày 09/12/2026 trong Docker (`ghcr.io/foundry-rs/foundry:v1.9.0`, solc 0.8.24): **4/4 pass**, theo xác nhận của Thanh trong phiên review. Log đầy đủ của lượt Thanh chạy chưa được đính kèm vào repo; đây là kết quả do người review xác nhận, không phải lượt chạy đủ 4 test do Codex trực tiếp thực hiện.
+- Codex trực tiếp chạy lại trong Docker chuẩn với `--force`: compile thành công; `test_AttackFailsOnFixed` và `test_LegitFlowWorksOnFixed` **2/2 pass**, 0 failed. Không trực tiếp xác nhận hai test trên bản có lỗi hoặc kết quả toàn kho 80/80; kết quả 80/80 phía trên là báo cáo của tác giả.
+- Căn cứ checklist review và xác nhận Docker của Thanh, hoàn tất hai bước `draft` → `reviewed` → `official` trong hồ sơ benchmark. Việc này không đồng nghĩa với GitHub Approve, merge PR hoặc đóng Jira.
+- Góp ý tùy chọn, không chặn nghiệm thu: làm rõ giả định operator nạp đủ quỹ trong `description.md`; bổ sung test biên batch rỗng, vượt giới hạn và ID trùng không liền nhau.
