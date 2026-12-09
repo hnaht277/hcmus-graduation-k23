@@ -136,7 +136,7 @@ Các attribute không ghi "Tùy chọn" là bắt buộc.
 | `origin_task_id`  | string hoặc `null`                                              | Mã đề gốc mà đề này được biến đổi ra; đề gốc ghi `null` (giải thích 3)                                                                                       |
 | `transformations` | array các mã biến đổi                                           | Các phép biến đổi so với đề gốc; đề gốc ghi `[]` (bảng 3.4)                                                                                                  |
 | `task_severity`   | `"High"` / `"Medium"` / `"Low"`                                 | Mức cao nhất trong `vulnerabilities` (mục 2.3)                                                                                                               |
-| `source`          | `"lab"` / `"final_lab"` / `"new_task"` / `"real_project"`       | Nguồn của đề, để thống kê kho đề và so kết quả đề lấy từ lab với đề mới. `real_project` dành cho Mức 4                                                       |
+| `source`          | `"lab"` / `"final_lab"` / `"new_task"` / `"real_project"`       | Nguồn của đề, để thống kê kho đề và so kết quả đề lấy từ lab với đề mới. `real_project` dành cho Mức 4. Biến thể giữ `source` của đề gốc (giải thích 4)      |
 | `author`          | string                                                          | Người soạn / chuyển đề                                                                                                                                       |
 | `reviewer`        | string                                                          | Tùy chọn. Người review chéo                                                                                                                                  |
 | `status`          | `"draft"` / `"changes_requested"` / `"reviewed"` / `"official"` | Chỉ đề `official` mới được đưa vào chạy AI. Điều kiện chuyển trạng thái ở mục 3.6                                                                            |
@@ -168,6 +168,7 @@ Các attribute không ghi "Tùy chọn" là bắt buộc.
 1. **Khoảng dòng:** chỉ bao các câu lệnh trực tiếp tạo nên lỗi, tối đa 5 dòng. Khi chấm, dòng `d` AI báo là hợp lệ khi `line_start − 2 ≤ d ≤ line_end + 2`.
 2. **`accepted_alt_types`:** chỉ người soạn đề điền, và điền **trước khi chấm**. Vị trí không có phương án thay thế: AI phải chỉ đúng hàm chứa lỗi (biên bản 22/11).
 3. **`origin_task_id`:** luôn trỏ về đề gốc ban đầu, không trỏ về đề trung gian (L3-002 ← L2-005 ← L1-001 thì cả hai ghi `"L1-001"`), để lọc 1 lần là ra cả họ biến thể.
+4. **`source` của biến thể:** `source` ghi nguồn của **lỗi gốc**, không phải nguồn của code. Đề có `origin_task_id` khác `null` (cùng lỗi với đề gốc, chỉ biến đổi theo mức) thì giữ nguyên `source` của đề gốc, ví dụ L2-002 ← L1-004 ghi `"final_lab"`. Nhóm tự nghĩ ra lỗi mới thì là đề gốc: `origin_task_id: null`, `transformations: []`, `source: "new_task"`.
 
 ### 3.4. Mã biến đổi (giá trị hợp lệ cho `transformations`)
 
@@ -198,6 +199,7 @@ Quy định cấu trúc cho mọi file `answer_key.json` trong repo, lưu tại 
 - Các `id` trong `vulnerabilities` không trùng nhau
 - `severity` = ô tra từ ma trận với (`likelihood`, `impact`); `task_severity` = mức cao nhất trong các lỗi
 - `origin_task_id` là `null` thì `transformations` là `[]`; ngược lại `transformations` có ≥ 1 phần tử và `origin_task_id` phải là mã của một đề gốc có thật
+- `origin_task_id` khác `null` thì `source` bằng `source` của đề gốc (giải thích 4)
 - Mức 1–3 thì `task_files` = `["task.sol"]`; `task_files` có ≥ 2 file thì mỗi lỗi phải có `file` nằm trong `task_files`
 - `contract`, `function`, số dòng khớp thật với `task.sol` **sau khi bỏ comment**
 
@@ -221,7 +223,7 @@ Quy định cấu trúc cho mọi file `answer_key.json` trong repo, lưu tại 
 - [ ] Tên file, `contract`, `function`, biến không gợi ý loại lỗi (mục 1, "Không lộ đề")
 - [ ] `description.md` có 2–3 câu đúng template, không nhắc tới lỗi
 - [ ] `answer_key.json` pass JSON Schema và các ràng buộc kiểm tay ở mục 3.5; `vuln_type`, `contract`, `function`, `line_start`/`line_end` khớp `task.sol` đã bỏ comment
-- [ ] Có `exploit_test` cho từng lỗi, nằm trong `reference/`
+- [ ] Có `exploit_test` cho từng lỗi, nằm trong `reference/`, và chạy pass bằng `forge test` trên máy người review (ví dụ WSL). Đây là bước kiểm tra nhanh, chưa thay cho bước chạy trong Docker để lên `official`
 - [ ] `difficulty` đúng ranh giới các mức (mục 8.5 `phan_cong.md`); `impact`, `likelihood`, `severity`, `task_severity` đúng ma trận mục 2
 - [ ] Không có lỗi phụ ngoài ý muốn (nếu có thì thêm vào `vulnerabilities` hoặc sửa code)
 
