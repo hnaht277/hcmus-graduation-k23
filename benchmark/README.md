@@ -58,7 +58,7 @@ Khi soạn đề mới, thêm một dòng với số kế tiếp của mức nga
 | `L1-007`  | Khang      | lab       | Kho ETH do một owner quản lý           |
 | `L1-008`  | Khang      | lab       | Quỹ cho vay ETH có thế chấp            |
 | `L2-001`  | Quang      | final_lab | Quản lý tiền cọc và lượt thuê thiết bị |
-| `L2-002`  | My         | final_lab | Kho quỹ CLB có hạn mức chi theo ngày   |
+| `L2-002`  | My         | final_lab | Quỹ bảo trì chung cư có hạn mức chi    |
 | `L2-003`  | Thanh      | final_lab | Quản lý chứng nhận đào tạo             |
 | `L2-004`  | Khang      | lab       | Tiệm cầm đồ ETH                        |
 | `L2-005`  | Quang      | new_task  | Bảng nhiệm vụ và thưởng ETH trong game |

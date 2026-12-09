@@ -1,1 +1,1 @@
-The contract manages a shared ETH vault for a club. Members can deposit ETH; the admin can assign an operator, who can send ETH from the vault to any address. The operator's payouts are intended to be capped at 1 ETH per day.
+The contract manages a shared ETH maintenance fund for an apartment building. Residents can pay dues in ETH; the manager can appoint a caretaker, who can send ETH from the fund to any address. The caretaker's payments are intended to be capped at 1 ETH per day.
