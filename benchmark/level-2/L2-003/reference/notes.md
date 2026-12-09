@@ -1,10 +1,10 @@
 # L2-003 — CredentialRegistry
 
-Status: **draft**, awaiting peer review. Ticket: [SCRUM-30](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-30). Author: Thanh. Expected peer reviewer under the allocation: My, through [SCRUM-34](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-34); no review or acceptance is recorded here.
+Status: **draft**, awaiting peer re-review. Ticket: [SCRUM-30](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-30). Author: Thanh. Expected peer reviewer under the allocation: My, through [SCRUM-34](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-34); My requested metadata and integration corrections in the [PR review](https://github.com/hnaht277/hcmus-graduation-k23/pull/20#issuecomment-7545503361); final acceptance is pending.
 
 ## Provenance and authorship
 
-This new training-credential scenario adapts the access-control finding in [L1-006 / EventTickets](https://github.com/hnaht277/hcmus-graduation-k23/tree/030d1bc3dfbe95d6bf87b23b93f53675f69193c1/benchmark/level-1/L1-006), converted in [SCRUM-28](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-28). That commit is the `dev` base used for this package. `source` is `new_task` because this is a newly developed benchmark scenario, while `origin_task_id: "L1-006"` preserves its relationship to the original vulnerability.
+This new training-credential scenario adapts the access-control finding in [L1-006 / EventTickets](https://github.com/hnaht277/hcmus-graduation-k23/tree/030d1bc3dfbe95d6bf87b23b93f53675f69193c1/benchmark/level-1/L1-006), converted in [SCRUM-28](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-28). That commit is the initial `dev` base used to develop this package; the branch was subsequently rebased onto `e0468c2` after L2-004 was added. `source: "final_lab"` is inherited from L1-006 because this is a Level 2 variant of that final-lab sample. The new business context does not make it an original `new_task`; `origin_task_id: "L1-006"` preserves the relationship to the original vulnerability.
 
 Thanh selected the EventTickets basis and training-credential context, and approved the implementation plan. Codex assisted with the Solidity implementation, tests, packaging and verification. The intended finding is inherited from the author-provided EventTickets sample, rather than newly discovered by an evaluation model; `found_by` remains `author`. This assistance record does not establish team approval or replace the ticket's authorship review.
 
@@ -23,9 +23,11 @@ Thanh selected the EventTickets basis and training-credential context, and appro
 | --- | --- | --- | --- |
 | Context | Event admission tickets | Training credentials issued by an institution | `change_context` |
 | Names | `EventTickets`, `organizer`, `issueTicket`, `cancelTicket`, `attendee`, `hasActiveTicket` and ticket errors | `CredentialRegistry`, `issuer`, `award`, `revoke`, `recipient`, `credentials` and credential errors | `rename` |
-| Structure | Existence check directly in cancellation | Active-record lookup and validation extracted into `_requireActive`, returning a storage reference | `extract_internal` |
+| Structure | Existence check directly in cancellation | Active-record lookup and validation extracted into `_requireActive`, returning a storage reference | `other` |
 | Data model | Address-keyed boolean | Code-keyed `Credential` struct with explicit `Unset`, `Active`, `Revoked` enum states | `other` |
 | Lifecycle | Tickets can be cancelled and reissued for an address | Credential codes are single-use and revoked records remain readable | `other` |
+
+`extract_internal` is not used: section 3.4 reserves it for extracting the vulnerable code into an internal/private function. Here `_requireActive` correctly validates state; this structural refactoring is recorded as `other`, while the missing authorization remains in `revoke`.
 
 The vulnerability remains localized to `CredentialRegistry.revoke` in one contract. Issuance provides a legitimate starting state; the exploit itself needs only one unauthorized revocation call. It does not rely on a chain of vulnerable public functions or multiple contracts. Proposed difficulty is **Level 2**, subject to peer review.
 
@@ -85,7 +87,7 @@ docker run --rm -v "${PWD}:/work" -v foundry-svm:/home/foundry/.svm -w /work ghc
 
 ## Verification and review
 
-Author-side verification completed on 08/12/2026 with Forge 1.9.0 and solc 0.8.24:
+Initial author-side verification completed on 08/12/2026 with Forge 1.9.0 and solc 0.8.24, before the rebase onto `e0468c2` (the full-benchmark totals below describe that earlier base):
 
 | Environment | Sample | Full benchmark |
 | --- | --- | --- |
@@ -95,6 +97,10 @@ Author-side verification completed on 08/12/2026 with Forge 1.9.0 and solc 0.8.2
 The sample includes 256 fuzz runs for non-issuer revocation rejection. Docker tests used an isolated copy of the benchmark; all 46 Solidity sources and `foundry.toml` were compared with the working tree and matched. Local execution logs are retained at `/private/tmp/datn-scrum30-82d21q5l/evidence/` (`native-full.log`, `docker-sample.log`, `docker-full.log`); this temporary path is author-side evidence, not a repository dependency.
 
 JSON Schema validation, metadata/provenance, severity, answer lines 38–39, test paths, task/original equivalence, the minimal reference fix, neutral AI input and registry entry passed verification. Solidity formatting and `git diff --check` also passed. Author-side test evidence does not change the sample's `draft` status or replace peer review.
+
+### Review follow-up — 09/12/2026
+
+Rebased onto `e0468c2` and resolved the registry conflict by preserving L2-003 between L2-002 and L2-004. Corrected `source` to `final_lab` and classified active-state helper extraction as `other`. Solidity sources, tests, the AI-visible description, severity and answer locations are unchanged. JSON Schema, metadata consistency, registry ordering/upstream preservation and `git diff --check` passed. Native integration on the rebased tree (`SVM_HOME=/private/tmp/datn-scrum30-svm forge test -vv`, Forge 1.9.0, solc 0.8.24) passed 91/91 tests across 13 suites, including 15/15 L2-003 tests and 256 fuzz runs. Log: `/private/tmp/scrum30-post-review-native.log`. Docker was not rerun for this metadata-only revision; the earlier Docker results above remain historical evidence. The sample remains `draft`; reviewer assignment and final acceptance are left to My.
 
 ### AI input and secondary observations
 

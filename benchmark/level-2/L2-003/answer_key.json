@@ -4,9 +4,9 @@
   "task_id": "L2-003",
   "difficulty": 2,
   "origin_task_id": "L1-006",
-  "transformations": ["rename", "change_context", "extract_internal", "other"],
+  "transformations": ["rename", "change_context", "other"],
   "task_severity": "Medium",
-  "source": "new_task",
+  "source": "final_lab",
   "author": "Thanh",
   "status": "draft",
   "created_at": "2026-12-08",
@@ -22,7 +22,7 @@
       "impact": "Medium",
       "likelihood": "High",
       "severity": "Medium",
-      "description": "revoke validates that the credential is active but does not authenticate the caller, allowing any outsider to revoke another recipient's credential. Transformation 'other': the address-keyed boolean ticket mapping becomes an ID-keyed Credential struct with explicit Unset, Active and Revoked states; credential codes cannot be reused after revocation.",
+      "description": "revoke validates that the credential is active but does not authenticate the caller, allowing any outsider to revoke another recipient's credential. Transformation 'other': the address-keyed boolean ticket mapping becomes an ID-keyed Credential struct with explicit Unset, Active and Revoked states; credential codes cannot be reused after revocation, and active-record lookup/state validation is extracted into the correct internal helper _requireActive while the missing authorization remains in revoke.",
       "exploit_test": "reference/CredentialRegistry.t.sol",
       "found_by": "author"
     }
