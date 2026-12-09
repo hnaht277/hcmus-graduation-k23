@@ -19,15 +19,15 @@ Trong `_quoteBatchReward` (dòng 63–67 của `task.sol`), vòng lặp kiểm t
 Vì `_quoteBatchReward` là hàm `view` chạy hoàn tất trước khi `claimRewards` ghi `claimed[questIds[i]][msg.sender] = true`, một người chơi chỉ hoàn thành 1 nhiệm vụ (ví dụ Quest `0` thưởng `1 ETH`) có thể gọi `claimRewards([0, 0, 0, 0, 0])` (tối đa `MAX_CLAIM_BATCH = 10` phần tử) để nhận gấp nhiều lần phần thưởng của cùng một nhiệm vụ, rút cạn ETH trong quỹ thưởng của các nhiệm vụ/người chơi khác.
 
 - Đáp án ghi `function` = `"_quoteBatchReward"` (hàm trực tiếp thiếu kiểm tra tham số đầu vào `questIds`); nếu AI chỉ ra `claimRewards` thì không khớp hàm chứa lỗi.
-- `vuln_type` gán `"input-validation"` theo nguyên nhân gốc (thiếu kiểm tra trùng phần tử trên tham số mảng `questIds`). Ghi chú cho người review chéo: có thể xác nhận trước khi chấm xem có cần thêm `"accepted_alt_types": ["business-logic"]` hay giữ nguyên chỉ `"input-validation"`.
+- `vuln_type` gán `"input-validation"` theo nguyên nhân gốc (thiếu kiểm tra trùng phần tử trên tham số mảng `questIds`), kèm `"accepted_alt_types": ["business-logic"]` đã được bổ sung cho trường hợp model phân loại việc nhận trùng thưởng trong một lô là lỗi logic nghiệp vụ.
 - `QuestBoardFixed.sol` sửa đúng nguyên nhân gốc trong `_quoteBatchReward`: kiểm tra `questIds[j] == questId` với `0 <= j < i` và revert `DuplicateQuest()`, vẫn cho phép nhận thưởng nhiều nhiệm vụ khác nhau theo thứ tự bất kỳ (ví dụ `[2, 1]`).
 
 ## Mức nghiêm trọng
 
-**High** (`impact: High` × `likelihood: Medium` → `severity: High`):
+**High** (`impact: High × likelihood: High → High`):
 
 - `impact` **High**: đánh cắp trực tiếp ETH từ quỹ thưởng chung của contract (rút tới `MAX_CLAIM_BATCH` lần phần thưởng của 1 nhiệm vụ), khiến người chơi hợp lệ khác không rút được thưởng (`TransferFailed`).
-- `likelihood` **Medium**: bất kỳ người chơi thường nào cũng khai thác được ngay khi có ít nhất 1 nhiệm vụ được `operator` ghi nhận hoàn thành và quỹ đang giữ thêm ETH cho các nhiệm vụ khác (trạng thái vận hành bình thường của bảng nhiệm vụ).
+- `likelihood` **High**: bất kỳ người chơi nào có một nhiệm vụ đã hoàn thành đều khai thác được ngay chỉ bằng một lệnh gọi `claimRewards`.
 
 ## Rà soát lỗi phụ
 
@@ -50,4 +50,4 @@ forge test --match-path "level-2/L2-005/*" -vvv
 | `test_AttackFailsOnFixed` | Trên `QuestBoardFixed.sol`: cùng lô `[0, 0, 0, 0, 0]` bị revert `DuplicateQuest`, số dư quỹ vẫn giữ nguyên `5 ETH` và `claimed(0, attacker)` vẫn là `false` |
 | `test_LegitFlowWorksOnFixed` | Trên `QuestBoardFixed.sol`: nhận thưởng đơn `[0]` và nhận thưởng lô không sắp xếp `[2, 1]` hoạt động bình thường; gọi nhận lại `[0]` lần hai bị revert `QuestNotClaimable` |
 
-Kết quả chạy kiểm chứng cục bộ / WSL (người soạn điền sau khi chạy Foundry/Slither): _chưa chạy trên máy tạo file_.
+Chạy ngày 09/12/2026 trên Ubuntu (WSL), forge + solc 0.8.24: `level-2/L2-005` 4/4 pass; toàn kho Mức 1–3 80/80 pass. Chưa chạy Docker (người review chéo ghi dòng Docker khi chuyển official).
