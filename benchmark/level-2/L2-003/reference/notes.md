@@ -102,6 +102,12 @@ JSON Schema validation, metadata/provenance, severity, answer lines 38–39, tes
 
 Rebased onto `e0468c2` and resolved the registry conflict by preserving L2-003 between L2-002 and L2-004. Corrected `source` to `final_lab` and classified active-state helper extraction as `other`. Solidity sources, tests, the AI-visible description, severity and answer locations are unchanged. JSON Schema, metadata consistency, registry ordering/upstream preservation and `git diff --check` passed. Native integration on the rebased tree (`SVM_HOME=/private/tmp/datn-scrum30-svm forge test -vv`, Forge 1.9.0, solc 0.8.24) passed 91/91 tests across 13 suites, including 15/15 L2-003 tests and 256 fuzz runs. Log: `/private/tmp/scrum30-post-review-native.log`. Docker was not rerun for this metadata-only revision; the earlier Docker results above remain historical evidence. The sample remains `draft`; reviewer assignment and final acceptance are left to My.
 
+### Peer review — 09/12/2026
+
+Run on 09/12/2026 with Forge 1.9.0, solc 0.8.24: 15/15 pass.
+
+Run on 09/12/2026 in Docker (`ghcr.io/foundry-rs/foundry:v1.9.0`, solc 0.8.24): 15/15 pass.
+
 ### AI input and secondary observations
 
 - The AI-visible input consists only of `task.sol` and the three English functional sentences in `description.md`. It contains no comments, source links, finding metadata, test output or reference material.
