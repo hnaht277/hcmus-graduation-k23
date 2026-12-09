@@ -9,6 +9,7 @@ Ticket: [SCRUM-19](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-19).
 
 Tài liệu liên quan:
 
+- [Luồng chấm điểm](scoring-workflow.md) (tổng quan 5 bước, sơ đồ hoạt động và sơ đồ tuần tự).
 - [Prompt chuẩn](evaluation-prompt.md), [mẫu metadata](run-metadata-template.json).
 - [Checklist đầu vào không lộ đề](../benchmark-description/input-disclosure-checklist.md).
 - [Luật chấm](scoring-rules.md), [mã kết quả](scoring-codes.md), [checklist nghiệm thu SCRUM-19](evaluation-readiness-checklist.md).
@@ -49,12 +50,13 @@ Ngày 05/12/2026, Thanh đã chạy thử prompt audit qua API và nhận `{"fin
 
 ## 3. Đóng gói đầu vào
 
-1. Chọn bản đề có `status: official`, không do người chạy soạn/chuyển. Theo [quy ước trạng thái đề, mục 3.6](../benchmark-conventions/answer-schema-and-severity-matrix.md), người review chéo chỉ chuyển `reviewed` → `official` khi test khai thác của mọi lỗi chạy pass bằng Foundry trong Docker, dùng image và lệnh chuẩn trong mục "Chạy trong Docker" của `benchmark/README.md` trên branch `dev`, và ghi kết quả vào `reference/notes.md` của đề. Kiểm tra trạng thái và ghi nhận này trước khi chạy; người chạy không tự nâng trạng thái thay reviewer. Kiểm tra thêm [checklist không lộ đề](../benchmark-description/input-disclosure-checklist.md) trên đúng input gửi AI và lưu bản ghi review nội bộ.
-2. Sao chép đúng bytes của `task.sol` và `description.md` cuối cùng, giữ encoding UTF-8, dòng trống và xuống dòng. Không thêm số dòng, không format lại code. Với nhiều file, giữ đường dẫn tương đối trong `task_files`; thêm `dependencies.md` nếu áp dụng theo quy ước mức 4.
-3. Trích riêng phần prompt trong khối `text` của [prompt chuẩn](evaluation-prompt.md) thành `input/prompt.txt`; không lấy cả tài liệu Markdown.
-4. Tạo thông điệp user duy nhất theo thứ tự: prompt → `Functional description:` → nguyên văn mô tả → `Source file: <đường dẫn tương đối>` và nội dung mỗi file theo thứ tự đã chốt → `Dependencies:` và nội dung nếu có. Dùng code fence có độ dài đủ để không xung đột với nội dung file. Dòng của source chỉ tính bên trong nội dung file, không tính heading/fence. Với một file, tên gửi AI luôn là `task.sol`; không gửi mã đề hoặc đường dẫn `benchmark/level-*/...`.
-5. Lưu manifest mô tả role, thứ tự các thành phần, heading/fence và cách chuyển file. Lưu request body JSON thực tế sau khi loại bỏ thông tin xác thực. Các tham chiếu trong manifest trỏ đến snapshot có hash, không chỉ trỏ về file repo có thể thay đổi. Không gửi manifest hoặc metadata nội bộ cho AI.
-6. Chỉ dữ liệu đề và prompt được đưa vào request. Không có `answer_key.json`, reference, test, bản sửa, comment, bảng mã lỗi, thông tin difficulty/severity, báo cáo Slither hoặc phản hồi lượt trước. Người chấm dùng bản đáp án nội bộ có revision riêng; không đính kèm đáp án vào package AI.
+1. Chọn bản đề có `status: official`, không do người chạy soạn/chuyển. Theo [quy ước trạng thái đề, mục 3.6](../benchmark-conventions/answer-schema-and-severity-matrix.md), người review chéo chỉ chuyển `reviewed` → `official` khi test khai thác của mọi lỗi chạy pass bằng Foundry trong Docker, dùng image và lệnh chuẩn trong mục "Chạy trong Docker" của `benchmark/README.md` trên branch `dev`, và ghi kết quả vào `reference/notes.md` của đề. Kiểm tra trạng thái và ghi nhận này trước khi chạy; người chạy không tự nâng trạng thái thay reviewer.
+2. `[ĐX]` **Làm sạch và kiểm tra lại đề trước khi gửi AI:** xác nhận mã nguồn đã loại bỏ toàn bộ comment (`//`, `/* ... */`, NatSpec và dòng SPDX) mà không làm thay đổi hành vi hay số dòng đã chốt trong đáp án; với đề một file, tên file đưa cho AI luôn được đặt/đổi thành `task.sol` (trung tính, không chứa mã đề hay tên gợi ý lỗi). Chạy lại [checklist không lộ đề](../benchmark-description/input-disclosure-checklist.md) trên đúng đầu vào sẽ gửi AI và lưu bản ghi review nội bộ. Nếu kiểm tra không đạt bất kỳ mục áp dụng nào, **chặn đề** (không gửi cho AI) và thông báo cho người soạn đề sửa (nếu mã nguồn thay đổi, phải cập nhật số dòng đáp án và kiểm chứng lại trước khi chạy).
+3. Sao chép đúng bytes của `task.sol` và `description.md` cuối cùng, giữ encoding UTF-8, dòng trống và xuống dòng. Không thêm số dòng, không format lại code. Với nhiều file, giữ đường dẫn tương đối trong `task_files`; thêm `dependencies.md` nếu áp dụng theo quy ước mức 4.
+4. Trích riêng phần prompt trong khối `text` của [prompt chuẩn](evaluation-prompt.md) thành `input/prompt.txt`; không lấy cả tài liệu Markdown.
+5. Tạo thông điệp user duy nhất theo thứ tự: prompt → `Functional description:` → nguyên văn mô tả → `Source file: <đường dẫn tương đối>` và nội dung mỗi file theo thứ tự đã chốt → `Dependencies:` và nội dung nếu có. Dùng code fence có độ dài đủ để không xung đột với nội dung file. Dòng của source chỉ tính bên trong nội dung file, không tính heading/fence. Với một file, tên gửi AI luôn là `task.sol`; không gửi mã đề hoặc đường dẫn `benchmark/level-*/...`.
+6. Lưu manifest mô tả role, thứ tự các thành phần, heading/fence và cách chuyển file. Lưu request body JSON thực tế sau khi loại bỏ thông tin xác thực. Các tham chiếu trong manifest trỏ đến snapshot có hash, không chỉ trỏ về file repo có thể thay đổi. Không gửi manifest hoặc metadata nội bộ cho AI.
+7. Chỉ dữ liệu đề và prompt được đưa vào request. Không có `answer_key.json`, reference, test, bản sửa, comment, bảng mã lỗi, thông tin difficulty/severity, báo cáo Slither hoặc phản hồi lượt trước. Người chấm dùng bản đáp án nội bộ có revision riêng; không đính kèm đáp án vào package AI.
 
 SHA-256 tính trên bytes của file lưu, không chuẩn hóa whitespace trước khi hash. Có thể dùng `shasum -a 256 <file>` trên macOS. Ngoài hash, luôn lưu snapshot thực tế; hash đơn lẻ không đủ phục dựng input.
 
@@ -69,6 +71,25 @@ Chỉ chạy chính thức khi checklist sẵn sàng đã đạt và cấu hình
 
 Không hỏi tiếp để “sửa JSON”, không đưa gợi ý lỗi, không chọn lại câu trả lời tốt hơn. JSON sai, từ chối dạng văn bản hoặc output bị cắt nhưng có nội dung vẫn là phản hồi của lượt đó. Chấm định dạng theo luật hiện có; không chạy bù để thay thế lượt sai định dạng. Ba lượt độc lập không đồng nghĩa phải cho ra ba đáp án khác nhau.
 
+### Chạy Slither
+
+`[ĐX]` Chạy công cụ phân tích tĩnh Slither song song với các lượt AI để đối sánh trên cùng một đầu vào:
+
+- Chạy Slither trong Docker trên đúng bản snapshot `input/task.sol` đã làm sạch gửi cho AI (đối chiếu SHA-256 trùng khớp; với đề nhiều file dùng đúng tập file trong `input/`).
+- Vì Slither mang tính tất định (cho kết quả giống nhau trên cùng cấu hình và mã nguồn), mỗi đề chạy **1 lượt** (`run-1`).
+- Lưu kết quả dưới `results/<batch-id>/slither/<task_id>/run-1/`, gồm bản snapshot `input/`, kết quả gốc của Slither, log nếu có lỗi và `metadata.json`.
+- Ghi đầy đủ **phiên bản Slither** (kèm thông tin image Docker/solc nếu áp dụng) và **câu lệnh chạy thực tế** vào `metadata.json`.
+- Theo [luật chấm, mục 4](scoring-rules.md#4-tính-và-tổng-hợp-điểm), chỉ giữ các cảnh báo mức **High** và **Medium** khi tính điểm chính để so sánh trực tiếp với AI; cảnh báo Low/Informational được lọc riêng để rà soát thủ công.
+
+### Đọc phản hồi thành danh sách cảnh báo
+
+`[ĐX]` Sau khi nhận nội dung từ AI (`content_received`), bước đọc phản hồi (parser) chuyển phản hồi gốc thành danh sách cảnh báo (`findings`) trước khi chấm:
+
+- **Định dạng hợp lệ:** phản hồi là đúng một đối tượng JSON có mảng `findings` theo [định dạng phản hồi AI](scoring-rules.md#định-dạng-phản-hồi-ai); cho phép bọc trong tối đa **đúng một** khối code fence ` ```json ... ``` ` (tùy chọn, chỉ có khoảng trắng thừa ngoài khối fence nếu có).
+- **Sai định dạng (`invalid_format`):** mọi văn bản giải thích kèm theo trước hoặc sau JSON, nhiều khối fence, cấu trúc JSON lỗi, thiếu trường `findings` hoặc `findings` không phải mảng, hay văn bản từ chối đều bị đánh dấu `invalid_format` cho cả lượt và chấm như lượt không có cảnh báo nào.
+- **Phát hiện thiếu trường bắt buộc:** nếu một phần tử trong `findings` thiếu trường bắt buộc (`vuln_type`, `contract`, `function`, `line`, `severity`, `description`, và `file` khi đề có nhiều file), chỉ phần tử đó không dùng được (ghi nhận lỗi vào `format_check.errors`), các phát hiện hợp lệ còn lại trong cùng lượt vẫn được giữ nguyên để chấm. Riêng `line: null` vẫn hợp lệ về định dạng (ghi `missing_line` khi đối chiếu theo [bảng mã chấm điểm](scoring-codes.md)).
+- **Giữ nguyên phản hồi gốc:** tuyệt đối không chỉnh sửa, cắt fence hay định dạng lại file `run_<n>.json`. Danh sách cảnh báo sau khi đọc phải lưu thành file riêng (tách biệt với `run_<n>.json`) để chuyển sang bước chấm.
+
 ## 5. Không phản hồi và thử lại
 
 Áp dụng nguyên trạng quy tắc của [luật chấm, mục 1](scoring-rules.md):
@@ -76,8 +97,18 @@ Không hỏi tiếp để “sửa JSON”, không đưa gợi ý lỗi, không 
 - Không nhận được nội dung (lỗi API/kết nối, timeout hoặc rỗng/chỉ whitespace): thử lại ngay tối đa **3 lần**, nghĩa là tối đa 4 lần gửi gồm lần đầu. Mỗi lần gửi dùng phiên/request mới và đúng input/cấu hình; vẫn thuộc cùng `run_number`.
 - Ghi từng attempt, thời điểm, lỗi/kết quả trong metadata và `run-<n>-log.md`. Không thử lại khi đã có nội dung chỉ vì nội dung sai định dạng.
 - Nếu có phản hồi sau khi thử lại, giữ mọi bằng chứng attempt và chấm phản hồi nhận được cho lượt ban đầu.
-- Nếu cả bốn lần gửi đều không có nội dung, kết luận `no_response`, dừng model, ghi đúng một dòng `no_response` trong bảng chấm, không sinh FN và không tính lượt này vào mẫu số. Model bị loại khỏi bảng tổng hợp theo luật chấm. Không tạo lượt giả cho phần chưa chạy.
+- Nếu cả bốn lần gửi đều không có nội dung, kết luận `no_response`, dừng model, ghi đúng một dòng `no_response` trong bảng chấm, không sinh FN và không tính lượt này vào mẫu số. Model bị loại khỏi bảng tổng hợp theo luật chấm. Không tạo lượt giả cho phần chưa chạy. _(Lưu ý: theo góp ý của giảng viên tại [Q&A, mục 5](../Q&A.md), quy tắc này sẽ được sửa lại để tính lượt hỏng là bỏ sót và ghi riêng số lượt hỏng — đang chờ cập nhật trong [luật chấm](scoring-rules.md).)_
 - Muốn chạy lại sau khi khắc phục, dùng đợt mới cho toàn kho theo luật chấm. Thiếu dữ liệu hoặc metadata/output mâu thuẫn cần xác minh trước khi chấm.
+
+### Hết ngân sách hoặc quota
+
+`[ĐX]` Khi chạm giới hạn ngân sách hoặc hết quota API giữa đợt (bao gồm hết hạn mức Free Tier ở đợt pilot):
+
+- **Dừng gửi ngay:** ngừng gửi mọi request tiếp theo của đợt. Không chuyển sang model khác, tài khoản/API key khác hoặc bật trả phí (billing) giữa đợt.
+- **Ghi nhật ký đợt:** liệt kê đầy đủ danh sách các đề và lượt chưa chạy (`task_id`, `run_number`) cùng thời điểm và nguyên nhân dừng vào nhật ký cấp đợt (ví dụ `results/<batch-id>/batch-log.md`).
+- **Đánh dấu trạng thái đợt:** ghi nhận đợt ở trạng thái `incomplete` (chưa hoàn tất).
+- **Không chấm lượt chưa chạy:** các lượt chưa thực hiện không đưa vào bảng chấm, không sinh dòng `FN` hay `no_response` và không tính là lượt hỏng.
+- **Chạy tiếp (resume):** chỉ được chạy bổ sung các lượt chưa chạy trong **cùng đợt (`batch_id`)** khi giữ nguyên tuyệt đối cấu hình (model ID, thiết lập sinh nội dung, phiên bản prompt, phiên bản quy trình và bản snapshot kho đề). Nếu có bất kỳ thay đổi nào về cấu hình hoặc đề, phải mở đợt mới cho toàn bộ kho.
 
 ## 6. Lưu và bàn giao kết quả
 

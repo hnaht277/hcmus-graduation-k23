@@ -2,7 +2,7 @@
 
 Định dạng đáp án và cách gán mức nghiêm trọng đã được đối chiếu ngày 26/11/2026. [Quy ước đáp án và ma trận nghiêm trọng](../benchmark-conventions/answer-schema-and-severity-matrix.md) · [JSON Schema v1.0](../benchmark-conventions/schema/answer_key.schema.json)
 
-Bộ hướng dẫn chạy Gemini của SCRUM-19 đang ở trạng thái dự thảo, đã chạy thử API và chờ nhóm duyệt: [prompt](evaluation-prompt.md) · [quy trình chạy](execution-protocol.md) · [checklist bàn giao](evaluation-readiness-checklist.md). Luật chấm bên dưới vẫn là tài liệu đối chiếu kết quả.
+Bộ hướng dẫn chạy Gemini của SCRUM-19 đang ở trạng thái dự thảo, đã chạy thử API và chờ nhóm duyệt: [prompt](evaluation-prompt.md) · [quy trình chạy](execution-protocol.md) · [checklist bàn giao](evaluation-readiness-checklist.md). Tổng quan 5 bước và sơ đồ xem tại [luồng chấm điểm](scoring-workflow.md) (dự thảo). Luật chấm bên dưới vẫn là tài liệu đối chiếu kết quả.
 
 ## 1. Chuẩn bị dữ liệu cho mỗi lượt chấm
 
@@ -69,7 +69,7 @@ Agent chấm đọc thư mục kết quả cùng bản đề và `answer_key.jso
 }
 ```
 
-Các giá trị trong dấu `< >` là chỗ điền nội dung thực tế.
+Các giá trị trong dấu `< >` là chỗ điền nội dung thực tế. `[ĐX]` Quy tắc đọc phản hồi gốc thành danh sách cảnh báo (bao gồm trường hợp bọc tối đa một khối code fence JSON, đánh dấu `invalid_format` và xử lý phát hiện thiếu trường) xem tại [quy trình chạy, phần "Đọc phản hồi thành danh sách cảnh báo"](execution-protocol.md#đọc-phản-hồi-thành-danh-sách-cảnh-báo).
 
 ### Khi AI không phản hồi
 

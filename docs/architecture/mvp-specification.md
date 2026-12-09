@@ -167,6 +167,8 @@ flowchart LR
 
 **Tiền điều kiện:** Đề `official` và đã kiểm chứng; prompt chuẩn hóa đã chốt và có số phiên bản (SCRUM-19); model và cấu hình đã khai báo sẵn (mục 5.2).
 
+Luồng tổng thể 5 bước cùng sơ đồ hoạt động và sơ đồ tuần tự chuẩn xem tại [luồng chấm điểm](../evaluation/scoring-workflow.md).
+
 **Luồng chính:**
 
 1. Nghiên cứu viên chọn một đề hoặc một nhóm đề và số lượt chạy: `[BB]` 3-5 lượt mỗi đề. Đợt pilot dùng 3 lượt theo quy trình chạy của SCRUM-19.
@@ -180,7 +182,7 @@ flowchart LR
 
 - **AI trả lời sai định dạng** (có nội dung nhưng không đọc được, kể cả văn bản từ chối): ghi `invalid_format` cho cả lượt và chấm như lượt không có cảnh báo nào.
 - **Không nhận được nội dung** (lỗi API hoặc kết nối, timeout, phản hồi rỗng): thử lại ngay tối đa 3 lần với đúng đầu vào và cấu hình, vẫn tính là cùng lượt, theo mục 5 [quy trình chạy](../evaluation/execution-protocol.md).
-- **Hết ngân sách hoặc quota:** dừng gửi request, không chuyển sang model hay tài khoản khác giữa đợt. Hệ thống ghi lại các đề và lượt chưa chạy vào log của đợt và đánh dấu đợt là chưa hoàn tất. Đợt pilot chỉ dùng Free Tier nên hết quota là dừng và báo nhóm.
+- **Hết ngân sách hoặc quota** `[ĐX]`: dừng gửi request ngay, không chuyển sang model, tài khoản hay gói trả phí (billing) khác giữa đợt. Hệ thống liệt kê các đề và lượt chưa chạy vào nhật ký của đợt và đánh dấu đợt là `incomplete` (chưa hoàn tất); các lượt chưa chạy không được chấm và không tính là lượt hỏng. Chỉ chạy tiếp trong cùng đợt khi giữ nguyên toàn bộ cấu hình (chi tiết xem [quy trình chạy, phần "Hết ngân sách hoặc quota"](../evaluation/execution-protocol.md#hết-ngân-sách-hoặc-quota)). Đợt pilot chỉ dùng Free Tier nên hết quota là dừng và báo nhóm.
 
 Cách tính lượt hỏng (sai định dạng hoặc không phản hồi) theo [luật chấm](../evaluation/scoring-rules.md). Thầy góp ý tính lượt hỏng là bỏ sót và ghi riêng số lượt hỏng, không bỏ lượt ra ngoài; luật chấm đang chờ cập nhật theo góp ý này.
 
