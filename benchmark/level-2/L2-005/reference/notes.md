@@ -50,4 +50,5 @@ forge test --match-path "level-2/L2-005/*" -vvv
 | `test_AttackFailsOnFixed` | Trên `QuestBoardFixed.sol`: cùng lô `[0, 0, 0, 0, 0]` bị revert `DuplicateQuest`, số dư quỹ vẫn giữ nguyên `5 ETH` và `claimed(0, attacker)` vẫn là `false` |
 | `test_LegitFlowWorksOnFixed` | Trên `QuestBoardFixed.sol`: nhận thưởng đơn `[0]` và nhận thưởng lô không sắp xếp `[2, 1]` hoạt động bình thường; gọi nhận lại `[0]` lần hai bị revert `QuestNotClaimable` |
 
-Chạy ngày 09/12/2026 trên Ubuntu (WSL), forge + solc 0.8.24: `level-2/L2-005` 4/4 pass; toàn kho Mức 1–3 80/80 pass. Chưa chạy Docker (người review chéo ghi dòng Docker khi chuyển official).
+Người soạn tự chạy ngày 09/12/2026 trên Ubuntu (WSL), forge + solc 0.8.24: `level-2/L2-005` 4/4 pass; toàn kho Mức 1–3 80/80 pass.
+Người soạn tự chạy ngày 09/12/2026 trong Docker trên Ubuntu (WSL) (ghcr.io/foundry-rs/foundry:v1.9.0, solc 0.8.24, `--force`): 4/4 pass. Người review chéo chạy lại và ghi dòng xác nhận chính thức khi chuyển official.
