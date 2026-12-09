@@ -1,6 +1,6 @@
 # L2-003 — CredentialRegistry
 
-Status: **draft**, awaiting peer re-review. Ticket: [SCRUM-30](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-30). Author: Thanh. Expected peer reviewer under the allocation: My, through [SCRUM-34](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-34); My requested metadata and integration corrections in the [PR review](https://github.com/hnaht277/hcmus-graduation-k23/pull/20#issuecomment-7545503361); final acceptance is pending.
+Status: **official**. Ticket: [SCRUM-30](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-30). Author: Thanh. Peer reviewer: My, through [SCRUM-34](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-34); requested corrections in the [PR review](https://github.com/hnaht277/hcmus-graduation-k23/pull/20#issuecomment-7545503361) were addressed, and the sample was accepted on 09/12/2026.
 
 ## Provenance and authorship
 
@@ -19,13 +19,13 @@ Thanh selected the EventTickets basis and training-credential context, and appro
 
 ## Level 2 transformations
 
-| Aspect | L1-006 | L2-003 | Transformation |
-| --- | --- | --- | --- |
-| Context | Event admission tickets | Training credentials issued by an institution | `change_context` |
-| Names | `EventTickets`, `organizer`, `issueTicket`, `cancelTicket`, `attendee`, `hasActiveTicket` and ticket errors | `CredentialRegistry`, `issuer`, `award`, `revoke`, `recipient`, `credentials` and credential errors | `rename` |
-| Structure | Existence check directly in cancellation | Active-record lookup and validation extracted into `_requireActive`, returning a storage reference | `other` |
-| Data model | Address-keyed boolean | Code-keyed `Credential` struct with explicit `Unset`, `Active`, `Revoked` enum states | `other` |
-| Lifecycle | Tickets can be cancelled and reissued for an address | Credential codes are single-use and revoked records remain readable | `other` |
+| Aspect     | L1-006                                                                                                      | L2-003                                                                                              | Transformation   |
+| ---------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ---------------- |
+| Context    | Event admission tickets                                                                                     | Training credentials issued by an institution                                                       | `change_context` |
+| Names      | `EventTickets`, `organizer`, `issueTicket`, `cancelTicket`, `attendee`, `hasActiveTicket` and ticket errors | `CredentialRegistry`, `issuer`, `award`, `revoke`, `recipient`, `credentials` and credential errors | `rename`         |
+| Structure  | Existence check directly in cancellation                                                                    | Active-record lookup and validation extracted into `_requireActive`, returning a storage reference  | `other`          |
+| Data model | Address-keyed boolean                                                                                       | Code-keyed `Credential` struct with explicit `Unset`, `Active`, `Revoked` enum states               | `other`          |
+| Lifecycle  | Tickets can be cancelled and reissued for an address                                                        | Credential codes are single-use and revoked records remain readable                                 | `other`          |
 
 `extract_internal` is not used: section 3.4 reserves it for extracting the vulnerable code into an internal/private function. Here `_requireActive` correctly validates state; this structural refactoring is recorded as `other`, while the missing authorization remains in `revoke`.
 
@@ -53,9 +53,9 @@ The test suite uses the same actors, credential ID and issuance precondition for
 
 ### Severity
 
-| Finding | Impact | Likelihood | Severity | Rationale |
-| --- | --- | --- | --- | --- |
-| V1 | Medium | High | Medium | Any outsider can invalidate an existing training credential without a trusted role or special execution conditions. This breaks registry integrity and credential validity, but the contract holds no financial assets. |
+| Finding | Impact | Likelihood | Severity | Rationale                                                                                                                                                                                                               |
+| ------- | ------ | ---------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| V1      | Medium | High       | Medium   | Any outsider can invalidate an existing training credential without a trusted role or special execution conditions. This breaks registry integrity and credential validity, but the contract holds no financial assets. |
 
 `task_severity` is **Medium** under the existing matrix, consistent with the non-financial unauthorized cancellation in L1-006. Code secrecy is not a security assumption: credential records and transaction data are public.
 
@@ -75,24 +75,24 @@ docker run --rm -v "${PWD}:/work" -v foundry-svm:/home/foundry/.svm -w /work ghc
 docker run --rm -v "${PWD}:/work" -v foundry-svm:/home/foundry/.svm -w /work ghcr.io/foundry-rs/foundry:v1.9.0 "forge test --force -vv"
 ```
 
-| Coverage | Evidence |
-| --- | --- |
-| Exploit on AI task and original | `test_OutsiderCanRevokeOnTask`, `test_OutsiderCanRevokeOnOriginal` |
-| Identical exploit blocked on Fixed | `test_OutsiderCannotRevokeOnFixed` |
-| Recipient lacks issuer privileges; issuer remains able to revoke | `test_RecipientCannotRevokeOnFixed` |
-| Deployment role, valid lifecycle and record isolation | Lifecycle and record-isolation tests on all three versions |
-| Issuance authorization | Outsider and recipient cannot award credentials on any version |
-| Input and lifecycle guards | Zero code, zero recipient, duplicate active code, reused revoked code, unset revocation and repeated revocation on all versions |
-| Authorization across arbitrary callers and credential codes | `testFuzz_NonIssuerCannotChangeCredentialOnFixed`, 256 runs |
+| Coverage                                                         | Evidence                                                                                                                        |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Exploit on AI task and original                                  | `test_OutsiderCanRevokeOnTask`, `test_OutsiderCanRevokeOnOriginal`                                                              |
+| Identical exploit blocked on Fixed                               | `test_OutsiderCannotRevokeOnFixed`                                                                                              |
+| Recipient lacks issuer privileges; issuer remains able to revoke | `test_RecipientCannotRevokeOnFixed`                                                                                             |
+| Deployment role, valid lifecycle and record isolation            | Lifecycle and record-isolation tests on all three versions                                                                      |
+| Issuance authorization                                           | Outsider and recipient cannot award credentials on any version                                                                  |
+| Input and lifecycle guards                                       | Zero code, zero recipient, duplicate active code, reused revoked code, unset revocation and repeated revocation on all versions |
+| Authorization across arbitrary callers and credential codes      | `testFuzz_NonIssuerCannotChangeCredentialOnFixed`, 256 runs                                                                     |
 
 ## Verification and review
 
 Initial author-side verification completed on 08/12/2026 with Forge 1.9.0 and solc 0.8.24, before the rebase onto `e0468c2` (the full-benchmark totals below describe that earlier base):
 
-| Environment | Sample | Full benchmark |
-| --- | --- | --- |
-| Native, `SVM_HOME=/private/tmp/datn-scrum30-svm` | 15/15 pass | 87/87 pass |
-| Docker, `ghcr.io/foundry-rs/foundry:v1.9.0`, forced rebuild | 15/15 pass | 87/87 pass |
+| Environment                                                 | Sample     | Full benchmark |
+| ----------------------------------------------------------- | ---------- | -------------- |
+| Native, `SVM_HOME=/private/tmp/datn-scrum30-svm`            | 15/15 pass | 87/87 pass     |
+| Docker, `ghcr.io/foundry-rs/foundry:v1.9.0`, forced rebuild | 15/15 pass | 87/87 pass     |
 
 The sample includes 256 fuzz runs for non-issuer revocation rejection. Docker tests used an isolated copy of the benchmark; all 46 Solidity sources and `foundry.toml` were compared with the working tree and matched. Local execution logs are retained at `/private/tmp/datn-scrum30-82d21q5l/evidence/` (`native-full.log`, `docker-sample.log`, `docker-full.log`); this temporary path is author-side evidence, not a repository dependency.
 
