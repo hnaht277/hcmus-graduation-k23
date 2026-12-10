@@ -121,6 +121,90 @@ contract QuestBoardTest is Test {
         boardFixed.claimRewards(attackerBatch);
     }
 
+    // Empty claim batch reverts with InvalidBatchSize on task.sol.
+    function test_EmptyBatchRevertsOnTask() public {
+        vm.expectRevert(TaskQuestBoard.InvalidBatchSize.selector);
+        vm.prank(attacker);
+        taskBoard.claimRewards(new uint256[](0));
+    }
+
+    // Empty claim batch reverts with InvalidBatchSize on QuestBoardFixed.sol.
+    function test_EmptyBatchRevertsOnFixed() public {
+        vm.expectRevert(QuestBoardFixed.InvalidBatchSize.selector);
+        vm.prank(attacker);
+        boardFixed.claimRewards(new uint256[](0));
+    }
+
+    // Batch above MAX_CLAIM_BATCH (11 IDs) reverts with InvalidBatchSize on task.sol.
+    function test_BatchAboveLimitRevertsOnTask() public {
+        uint256[] memory oversizedBatch = _duplicateZeroBatch(11);
+
+        vm.expectRevert(TaskQuestBoard.InvalidBatchSize.selector);
+        vm.prank(attacker);
+        taskBoard.claimRewards(oversizedBatch);
+    }
+
+    // Batch above MAX_CLAIM_BATCH (11 IDs) reverts with InvalidBatchSize before duplicate checks on QuestBoardFixed.sol.
+    function test_BatchAboveLimitRevertsOnFixed() public {
+        uint256[] memory oversizedBatch = _duplicateZeroBatch(11);
+
+        vm.expectRevert(QuestBoardFixed.InvalidBatchSize.selector);
+        vm.prank(attacker);
+        boardFixed.claimRewards(oversizedBatch);
+    }
+
+    // Non-adjacent duplicate IDs [0, 1, 0] allow over-claiming 4 ETH instead of 3 ETH on task.sol.
+    function test_NonAdjacentDuplicateAttackWorksOnTask() public {
+        vm.prank(operator);
+        taskBoard.recordCompletion(1, attacker);
+
+        uint256[] memory batch = new uint256[](3);
+        batch[0] = 0;
+        batch[1] = 1;
+        batch[2] = 0;
+
+        vm.prank(attacker);
+        taskBoard.claimRewards(batch);
+
+        assertEq(attacker.balance, 4 ether);
+        assertEq(address(taskBoard).balance, 1 ether);
+    }
+
+    // Reference buggy version (QuestBoard.sol): non-adjacent duplicate IDs [0, 1, 0] also pay 4 ETH instead of 3 ETH.
+    function test_NonAdjacentDuplicateAttackWorksOnOriginal() public {
+        vm.prank(operator);
+        board.recordCompletion(1, attacker);
+
+        uint256[] memory batch = new uint256[](3);
+        batch[0] = 0;
+        batch[1] = 1;
+        batch[2] = 0;
+
+        vm.prank(attacker);
+        board.claimRewards(batch);
+
+        assertEq(attacker.balance, 4 ether);
+        assertEq(address(board).balance, 1 ether);
+    }
+
+    // Fixed version (QuestBoardFixed.sol): non-adjacent duplicate IDs [0, 1, 0] revert with DuplicateQuest.
+    function test_NonAdjacentDuplicateAttackFailsOnFixed() public {
+        vm.prank(operator);
+        boardFixed.recordCompletion(1, attacker);
+
+        uint256[] memory batch = new uint256[](3);
+        batch[0] = 0;
+        batch[1] = 1;
+        batch[2] = 0;
+
+        vm.expectRevert(QuestBoardFixed.DuplicateQuest.selector);
+        vm.prank(attacker);
+        boardFixed.claimRewards(batch);
+
+        assertEq(attacker.balance, 0);
+        assertEq(address(boardFixed).balance, 5 ether);
+    }
+
     function _duplicateZeroBatch(uint256 count) internal pure returns (uint256[] memory ids) {
         ids = new uint256[](count);
     }

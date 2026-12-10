@@ -49,6 +49,13 @@ forge test --match-path "level-2/L2-005/*" -vvv
 | `test_AttackWorksOnOriginal` | Tương tự trên bản tham chiếu `reference/QuestBoard.sol` |
 | `test_AttackFailsOnFixed` | Trên `QuestBoardFixed.sol`: cùng lô `[0, 0, 0, 0, 0]` bị revert `DuplicateQuest`, số dư quỹ vẫn giữ nguyên `5 ETH` và `claimed(0, attacker)` vẫn là `false` |
 | `test_LegitFlowWorksOnFixed` | Trên `QuestBoardFixed.sol`: nhận thưởng đơn `[0]` và nhận thưởng lô không sắp xếp `[2, 1]` hoạt động bình thường; gọi nhận lại `[0]` lần hai bị revert `QuestNotClaimable` |
+| `test_EmptyBatchRevertsOnTask` | Trên `task.sol`: lô rỗng `[]` bị revert `InvalidBatchSize` |
+| `test_EmptyBatchRevertsOnFixed` | Trên `QuestBoardFixed.sol`: lô rỗng `[]` bị revert `InvalidBatchSize` |
+| `test_BatchAboveLimitRevertsOnTask` | Trên `task.sol`: lô 11 phần tử (`MAX_CLAIM_BATCH + 1`) bị revert `InvalidBatchSize` |
+| `test_BatchAboveLimitRevertsOnFixed` | Trên `QuestBoardFixed.sol`: lô 11 phần tử (`MAX_CLAIM_BATCH + 1`) bị revert `InvalidBatchSize` trước bước kiểm tra trùng hoặc điều kiện nhận thưởng |
+| `test_NonAdjacentDuplicateAttackWorksOnTask` | Trên `task.sol`: `attacker` hoàn thành Quest 0 (`1 ETH`) và Quest 1 (`2 ETH`), gửi lô trùng không liền nhau `[0, 1, 0]` rút được `4 ETH` (hơn `1 ETH` so với mức hợp lệ `3 ETH`), quỹ còn `1 ETH` |
+| `test_NonAdjacentDuplicateAttackWorksOnOriginal` | Tương tự kịch bản trùng không liền nhau `[0, 1, 0]` trên bản tham chiếu `reference/QuestBoard.sol` |
+| `test_NonAdjacentDuplicateAttackFailsOnFixed` | Trên `QuestBoardFixed.sol`: lô trùng không liền nhau `[0, 1, 0]` bị revert `DuplicateQuest`, số dư quỹ giữ nguyên `5 ETH` và số dư `attacker` vẫn là `0` |
 
 Người soạn tự chạy ngày 09/12/2026 trên Ubuntu (WSL), forge + solc 0.8.24: `level-2/L2-005` 4/4 pass; toàn kho Mức 1–3 80/80 pass.
 Người soạn tự chạy ngày 09/12/2026 trong Docker trên Ubuntu (WSL) (ghcr.io/foundry-rs/foundry:v1.9.0, solc 0.8.24, `--force`): 4/4 pass.
@@ -61,3 +68,4 @@ Người soạn tự chạy ngày 09/12/2026 trong Docker trên Ubuntu (WSL) (gh
 - Codex trực tiếp chạy lại trong Docker chuẩn với `--force`: compile thành công; `test_AttackFailsOnFixed` và `test_LegitFlowWorksOnFixed` **2/2 pass**, 0 failed. Không trực tiếp xác nhận hai test trên bản có lỗi hoặc kết quả toàn kho 80/80; kết quả 80/80 phía trên là báo cáo của tác giả.
 - Căn cứ checklist review và xác nhận Docker của Thanh, hoàn tất hai bước `draft` → `reviewed` → `official` trong hồ sơ benchmark. Việc này không đồng nghĩa với GitHub Approve, merge PR hoặc đóng Jira.
 - Góp ý tùy chọn, không chặn nghiệm thu: làm rõ giả định operator nạp đủ quỹ trong `description.md`; bổ sung test biên batch rỗng, vượt giới hạn và ID trùng không liền nhau.
+- 10/12/2026: áp dụng góp ý tùy chọn của reviewer: làm rõ giả định operator nạp đủ quỹ trong `description.md` (vẫn 3 câu); thêm test biên batch rỗng, vượt `MAX_CLAIM_BATCH`, ID trùng không liền nhau. `task.sol` và `answer_key.json` không đổi. Do `description.md` (đầu vào AI) đã thay đổi sau khi `official`, cần reviewer xác nhận lại.
