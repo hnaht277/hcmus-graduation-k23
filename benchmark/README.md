@@ -61,6 +61,7 @@ Khi soạn đề mới, thêm một dòng với số kế tiếp của mức nga
 | `L2-002`  | My         | final_lab | Kho quỹ CLB có hạn mức chi theo ngày   |
 | `L2-003`  | Thanh      | final_lab | Quản lý chứng nhận đào tạo             |
 | `L2-004`  | Khang      | lab       | Tiệm cầm đồ ETH                        |
+| `L2-005`  | Quang      | new_task  | Bảng nhiệm vụ và thưởng ETH trong game |
 
 ## Đổi mã
 
