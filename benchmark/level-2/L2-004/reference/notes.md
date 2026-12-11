@@ -1,6 +1,6 @@
 # L2-004 - PawnDesk
 
-Biến thể Mức 2 của `L1-008` (MiniLending, chuyển từ Lab 5). Trạng thái `reviewed`, Quang đã review chéo. Ticket [SCRUM-29](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-29).
+Biến thể Mức 2 của `L1-008` (MiniLending, chuyển từ Lab 5). Trạng thái `official`, Quang đã review chéo. Ticket [SCRUM-29](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-29).
 
 ## Biến đổi so với L1-008
 

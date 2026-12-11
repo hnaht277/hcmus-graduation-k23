@@ -9,7 +9,7 @@
   "source": "lab",
   "author": "Khang",
   "reviewer": "Quang",
-  "status": "reviewed",
+  "status": "official",
   "created_at": "2026-12-09",
   "task_files": ["task.sol"],
   "vulnerabilities": [
