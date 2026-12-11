@@ -1,6 +1,6 @@
 # L2-004 - PawnDesk
 
-Biến thể Mức 2 của `L1-008` (MiniLending, chuyển từ Lab 5). Trạng thái `draft`, chờ review chéo. Ticket [SCRUM-29](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-29).
+Biến thể Mức 2 của `L1-008` (MiniLending, chuyển từ Lab 5). Trạng thái `reviewed`, Quang đã review chéo. Ticket [SCRUM-29](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-29).
 
 ## Biến đổi so với L1-008
 
@@ -33,14 +33,14 @@ L2-001 (EquipmentRental) cũng có lỗi kiểm tra trước khi trừ ở `with
 
 ## Mức độ khó
 
-**Mức 2** (dự kiến, chốt khi review chéo): cùng lỗi với L1-008, đã đổi bối cảnh, đổi tên và tách hàm (`change_context`, `rename`, `extract_internal`), vẫn một contract, lỗi gọn trong một hàm. Hai lệnh gọi trước `redeem` chỉ để tạo trạng thái, lý do giống phần mức độ khó trong notes của L1-008.
+**Mức 2** (đã chốt khi review chéo): cùng lỗi với L1-008, đã đổi bối cảnh, đổi tên và tách hàm (`change_context`, `rename`, `extract_internal`), vẫn một contract, lỗi gọn trong một hàm. Hai lệnh gọi trước `redeem` chỉ để tạo trạng thái, lý do giống phần mức độ khó trong notes của L1-008.
 
 ## Lỗi phụ có thể có
 
 - Không có hàm để chủ tiệm rút quỹ hay nạp thêm sau khi deploy; quỹ chỉ nạp qua `constructor`. Đây là thiết kế đơn giản hóa, không phải lỗi cấy vào.
 - Không có event.
 
-Các điểm này tối đa Low/Informational, không đưa vào đáp án; AI báo thì tính là cảnh báo phụ.
+Đây là giả định thiết kế, không đưa vào đáp án. Nếu AI báo các điểm này, người chấm xét nội dung và tác động của từng cảnh báo theo `docs/evaluation/scoring-rules.md` trước khi gán kết quả.
 
 Slither (chạy trên `task.sol` ngày 09/12/2026) không báo High/Medium nào; chỉ có `solc-version` và `low-level-calls` (Informational), không bắt được lỗi trong `_release`.
 
@@ -59,3 +59,5 @@ forge test --match-path "level-2/L2-004/*" -vv
 | `test_RedeemWorksOnFixed`    | Bản sửa vẫn cho chuộc phần vượt 150%, trả hết tiền ứng thì chuộc được phần còn lại           |
 
 Chạy ngày 09/12/2026 trong Docker (ghcr.io/foundry-rs/foundry:v1.9.0, solc 0.8.24): 4/4 pass.
+
+Review chéo (Quang) chạy ngày 11/12/2026 trong Docker (ghcr.io/foundry-rs/foundry:v1.9.0, forge 1.9.0 commit 6056c584, solc 0.8.24, `forge test --force --match-path 'level-2/L2-004/*' -vvv`, commit đề 33524eb): 4/4 pass. Forge local cũng 4/4 pass.
