@@ -1,6 +1,6 @@
 # L2-002 - MaintenanceFund
 
-Biến thể Mức 2 của `L1-004` (TeamWallet, bài cuối giai đoạn học Solidity của My). Trạng thái `draft`, chờ review chéo.
+Biến thể Mức 2 của `L1-004` (TeamWallet, bài cuối giai đoạn học Solidity của My). Trạng thái `official`, Khang đã review chéo. Ticket [SCRUM-32](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-32), review ở [SCRUM-50](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-50).
 
 ## Biến đổi so với L1-004
 
@@ -52,7 +52,7 @@ Sửa ngày 09/12/2026: bản trước dùng mapping `usagePerPeriod` theo chu k
 
 ## Mức độ khó
 
-**Mức 2** (dự kiến, chốt khi review chéo): cùng lỗi và cùng logic nghiệp vụ với L1-004, chỉ đổi bối cảnh, tên và cách viết (`rename`, `change_context`, `extract_internal`, `other`), vẫn một contract, lỗi gọn trong một hàm.
+**Mức 2** (đã chốt khi review chéo): cùng lỗi và cùng logic nghiệp vụ với L1-004, chỉ đổi bối cảnh, tên và cách viết (`rename`, `change_context`, `extract_internal`, `other`), vẫn một contract, lỗi gọn trong một hàm.
 
 ## Lỗi phụ có thể có
 
@@ -70,3 +70,7 @@ forge test --match-path "level-2/L2-002/*" -vv
 | `test_AttackWorksOnTask`       | Caretaker chi 10 ETH trong một lần gọi trên `task.sol` (bản gửi AI), quỹ về 0  |
 | `test_AttackWorksOnVulnerable` | Như trên, với bản gốc có comment                                               |
 | `test_AttackFailsOnFixed`      | Bản sửa revert với `AllowanceExceeded`, quỹ vẫn còn 10 ETH                     |
+
+Review chéo (Khang) ngày 11/12/2026: đạt checklist mục 3.6 và đủ 3 test bắt buộc ở mục 5.1. Chưa có test luồng hợp lệ trên bản sửa (mục 5.1 ý 4, nên có), không bắt buộc. Slither chỉ báo Low/Informational (zero-check, timestamp, low-level call, solc version, immutable).
+
+Chạy ngày 11/12/2026 trong Docker (ghcr.io/foundry-rs/foundry:v1.9.0, solc 0.8.24, `forge test --force --match-path 'level-2/L2-002/*'`, commit đề 0b51aae): 3/3 pass.
