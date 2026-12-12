@@ -16,12 +16,16 @@ Tài liệu chi tiết liên quan:
 ```mermaid
 flowchart TD
     START(["Bắt đầu"]) --> STEP1["1. Kiểm chứng đề (Foundry trong Docker)"]
-    STEP1 --> D_FORGE{"Forge test xanh?"}
+    STEP1 --> SAVE_VERIFY["Lưu result.json và forge.log theo task_commit trong results/verification/"]
+    SAVE_VERIFY --> D_FORGE{"Forge test xanh?"}
     D_FORGE -->|"Không"| REJECT_BANK["Chưa vào kho, trả về người soạn sửa"]
     REJECT_BANK --> END_BLOCK(["Dừng đề"])
-    D_FORGE -->|"Có"| IN_BANK["Đề vào kho (status: official)"]
+    D_FORGE -->|"Có"| IN_BANK["Đề đạt kiểm chứng; người review quyết định status trên Git"]
+    IN_BANK --> D_ELIGIBLE{"status official và lần kiểm chứng gần nhất đúng task_commit là pass?"}
+    D_ELIGIBLE -->|"Không"| BLOCK_ELIGIBLE["Chặn đánh giá, yêu cầu review hoặc kiểm chứng lại"]
+    BLOCK_ELIGIBLE --> END_BLOCK
 
-    IN_BANK --> STEP2["2. Kiểm tra lại đề sạch (không comment/SPDX/NatSpec, tên task.sol, checklist không lộ đề — không sửa file)"]
+    D_ELIGIBLE -->|"Có"| STEP2["2. Kiểm tra lại đề sạch (không comment/SPDX/NatSpec, tên task.sol, checklist không lộ đề — không sửa file)"]
     STEP2 --> D_CLEAN{"Đạt kiểm tra đề sạch?"}
     D_CLEAN -->|"Không"| BLOCK_CLEAN["Chặn đề, trả người soạn sửa, cập nhật số dòng đáp án và kiểm chứng lại"]
     BLOCK_CLEAN --> END_BLOCK
@@ -73,9 +77,13 @@ sequenceDiagram
     participant SCO as Bộ chấm
     participant CSV as CSV kết quả
 
-    Note over NCV,RUN: Tiền điều kiện (Bước 1) - Đề đã pass forge test trong Docker và có status official
+    Note over NCV,RUN: Bước 1 - Kết quả Foundry lưu riêng trong results/verification/ theo task_commit; người review đổi status trên Git
 
-    NCV->>RUN: Khởi chạy đợt đánh giá cho đề official
+    NCV->>RUN: Khởi chạy đợt đánh giá
+    RUN->>RUN: Kiểm tra status official và bản ghi kiểm chứng gần nhất ở task_commit hiện tại là pass
+    break Thiếu điều kiện review hoặc kiểm chứng đúng phiên bản
+        RUN-->>NCV: Chặn cả AI và Slither, yêu cầu review hoặc kiểm chứng lại
+    end
     RUN->>RUN: Bước 2 - Kiểm tra lại đề sạch (không còn comment/SPDX/NatSpec, tên task.sol, chạy lại checklist, không sửa file)
 
     alt Kiểm tra đề sạch không đạt
@@ -129,7 +137,7 @@ sequenceDiagram
 
 - **Tác nhân:** Người soạn đề, người review chéo (người quản lý kho đề), Foundry (Docker).
 - **Đầu vào:** Thư mục đề ở trạng thái `reviewed` gồm `task.sol`, `description.md`, `answer_key.json` và `reference/` (có `exploit_test` cho mọi lỗi).
-- **Đầu ra:** Bản ghi chạy `forge test` xanh trong `reference/notes.md` và trạng thái `status: official` cho phép đề vào kho; nếu test fail thì đề không vào kho và chuyển `changes_requested` để người soạn sửa.
+- **Đầu ra:** Mỗi lần kiểm chứng, kể cả fail, lưu `result.json` và `forge.log` riêng tại `results/verification/<task_id>/<task-commit>/<thời-gian-chạy>/`, theo [đặc tả MVP, mục 7.5](../architecture/mvp-specification.md#75-kết-quả-kiểm-chứng). Bản ghi chứa kết quả từng `exploit_test`, commit đầy đủ của thư mục đề, môi trường và thời gian chạy; không ghi đè lần trước. Hệ thống không tự đổi `status`. Người review dựa trên bằng chứng để đổi `reviewed` → `official`, hoặc yêu cầu sửa khi test fail. `reference/notes.md` có thể ghi nhận xét và tham chiếu bản ghi, không thay thế kết quả kiểm chứng do máy tạo.
 - **Tài liệu chi tiết:** [Quy ước trạng thái đề, mục 3.6](../benchmark-conventions/answer-schema-and-severity-matrix.md#36-trạng-thái-đề-status), [Đặc tả MVP — UC-02](../architecture/mvp-specification.md#43-uc-02-kiểm-chứng-đề).
 
 ### Bước 2. Kiểm tra lại đề sạch trước khi gửi cho AI
@@ -137,7 +145,7 @@ sequenceDiagram
 `[ĐX]` Bước xác minh bắt buộc trước khi gửi đề sang AI và Slither để đảm bảo không lộ đề trên đúng bản đầu vào thực tế, **không chỉnh sửa mã nguồn lúc chạy** (vì `task.sol` đã được bỏ comment ngay từ khâu soạn đề và số dòng trong `answer_key.json` được tính trên chính file đó).
 
 - **Tác nhân:** Nghiên cứu viên (người chạy), Runner.
-- **Đầu vào:** Đề có `status: official` (không do người chạy soạn/chuyển) và [prompt chuẩn](evaluation-prompt.md).
+- **Đầu vào:** Đề có `status: official` (không do người chạy soạn/chuyển), lần kiểm chứng gần nhất ở `task_commit` hiện tại là `pass`, và [prompt chuẩn](evaluation-prompt.md). `task_commit` là commit gần nhất có sửa thư mục đề, không phải commit mới nhất của `dev`. Thiếu bản ghi đúng commit hoặc lần gần nhất fail thì chặn cả AI và Slither, yêu cầu kiểm chứng lại dù đề vẫn là `official`.
 - **Đầu ra:** Xác nhận đầu vào sạch (không còn comment `//`, `/* ... */`, NatSpec hay dòng SPDX; file tên `task.sol`; đạt lại [checklist không lộ đề](../benchmark-description/input-disclosure-checklist.md)) và gói snapshot nguyên bản (`input/task.sol`, `input/description.md`, `input/prompt.txt`, `request-manifest.json`, `request.json`, mã SHA-256) kèm bản ghi kiểm tra nội bộ. Nếu không đạt, **chặn đề** và trả về người soạn đề sửa, cập nhật lại số dòng đáp án rồi kiểm chứng lại trước khi chạy.
 - **Tài liệu chi tiết:** [Quy trình chạy — mục 3 (Đóng gói đầu vào)](execution-protocol.md#3-đóng-gói-đầu-vào), [Checklist đầu vào không lộ đề](../benchmark-description/input-disclosure-checklist.md).
 
