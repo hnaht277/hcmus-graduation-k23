@@ -1,45 +1,51 @@
 pragma solidity ^0.8.20;
 
-contract ClubVault {
-    uint256 public constant PERIOD = 1 days;
-    uint256 public constant PERIOD_CAP = 1 ether;
+contract MaintenanceFund {
+    uint256 public constant DAILY_ALLOWANCE = 1 ether;
 
-    address public admin;
-    address public operator;
-    mapping(address => uint256) public deposits;
-    mapping(uint256 => uint256) public usagePerPeriod;
+    address public manager;
+    address public caretaker;
+    mapping(address => uint256) public dues;
 
-    error NotAdmin();
-    error NotOperator();
+    uint256 public paidToday;
+    uint256 public lastPaidDay;
+
+    error NotManager();
+    error NotCaretaker();
     error ZeroAmount();
-    error QuotaExceeded();
-    error PayoutFailed();
+    error AllowanceExceeded();
+    error PaymentFailed();
 
-    constructor(address initialOperator) {
-        admin = msg.sender;
-        operator = initialOperator;
+    constructor(address initialCaretaker) {
+        manager = msg.sender;
+        caretaker = initialCaretaker;
     }
 
-    function deposit() external payable {
+    function payDues() external payable {
         if (msg.value == 0) revert ZeroAmount();
-        deposits[msg.sender] += msg.value;
+        dues[msg.sender] += msg.value;
     }
 
-    function assignOperator(address newOperator) external {
-        if (msg.sender != admin) revert NotAdmin();
-        operator = newOperator;
+    function appointCaretaker(address newCaretaker) external {
+        if (msg.sender != manager) revert NotManager();
+        caretaker = newCaretaker;
     }
 
-    function disburse(address payable recipient, uint256 amount) external {
-        if (msg.sender != operator) revert NotOperator();
-        _consumeQuota(amount);
-        (bool sent, ) = recipient.call{value: amount}("");
-        if (!sent) revert PayoutFailed();
+    function payExpense(address payable payee, uint256 amount) external {
+        if (msg.sender != caretaker) revert NotCaretaker();
+        _recordExpense(amount);
+        (bool sent, ) = payee.call{value: amount}("");
+        if (!sent) revert PaymentFailed();
     }
 
-    function _consumeQuota(uint256 amount) internal {
-        uint256 period = block.timestamp / PERIOD;
-        if (usagePerPeriod[period] > PERIOD_CAP) revert QuotaExceeded();
-        usagePerPeriod[period] += amount;
+    function _recordExpense(uint256 amount) internal {
+        uint256 today = block.timestamp / 1 days;
+        if (today > lastPaidDay) {
+            paidToday = 0;
+            lastPaidDay = today;
+        }
+
+        if (paidToday > DAILY_ALLOWANCE) revert AllowanceExceeded();
+        paidToday += amount;
     }
 }
