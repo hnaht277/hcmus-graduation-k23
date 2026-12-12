@@ -2,6 +2,8 @@
 
 Phiên bản: v0.1 dự thảo, chờ nhóm review. Ticket [SCRUM-36](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-36).
 
+Tổng quan các thành phần trong toàn bộ hệ thống xem tại [kiến trúc hệ thống sơ khởi](initial-system-architecture.md).
+
 ## 1. Mục tiêu và phạm vi
 
 Tài liệu mô tả các thành phần phần mềm của MVP, trách nhiệm, dữ liệu trao đổi và các ràng buộc khi phối hợp để thực hiện quy trình benchmark: nhập đề → kiểm chứng → chạy AI/Slither → chấm và review → xem kết quả.
