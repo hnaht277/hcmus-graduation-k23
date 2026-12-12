@@ -62,4 +62,22 @@ contract MaintenanceFundTest is Test {
         assertEq(caretaker.balance, 0);
         assertEq(address(fundFixed).balance, 10 ether);
     }
+
+    // Bản sửa vẫn giữ chức năng: chi đủ 1 ether/ngày được, vượt 1 wei thì revert, sang ngày mới hạn mức reset
+    function test_ExpenseWorksOnFixed() public {
+        vm.startPrank(caretaker);
+        fundFixed.payExpense(payable(caretaker), 1 ether);
+        assertEq(fundFixed.paidToday(), 1 ether);
+
+        vm.expectRevert(MaintenanceFundFixed.AllowanceExceeded.selector);
+        fundFixed.payExpense(payable(caretaker), 1 wei);
+
+        vm.warp(block.timestamp + 1 days);
+        fundFixed.payExpense(payable(caretaker), 1 ether);
+        vm.stopPrank();
+
+        assertEq(fundFixed.paidToday(), 1 ether);
+        assertEq(caretaker.balance, 2 ether);
+        assertEq(address(fundFixed).balance, 8 ether);
+    }
 }
