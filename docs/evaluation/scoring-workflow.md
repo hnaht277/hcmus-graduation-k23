@@ -77,7 +77,7 @@ sequenceDiagram
     participant SCO as Bộ chấm
     participant CSV as CSV kết quả
 
-    Note over NCV,RUN: Bước 1 - Kết quả Foundry lưu riêng trong results/verification/ theo task_commit; người review đổi status trên Git
+    Note over NCV,RUN: Bước 1 - Kết quả Foundry lưu riêng trong results/verification/ theo task_commit, người review đổi status trên Git
 
     NCV->>RUN: Khởi chạy đợt đánh giá
     RUN->>RUN: Kiểm tra status official và bản ghi kiểm chứng gần nhất ở task_commit hiện tại là pass
