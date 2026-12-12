@@ -1,6 +1,6 @@
 # Ví dụ chấm Lab 3 qua 4 lượt giả lập
 
-Ví dụ áp dụng các đề xuất trong [luật chấm v1](../scoring-rules.md). `LAB3-SAMPLE` là mã minh họa, `mock_gemini` là nhãn của dữ liệu dựng để kiểm tra cách tính. Dữ liệu dùng bốn lượt để minh họa cách tính trung bình và độ ổn định.
+Bản dự thảo áp dụng các đề xuất trong [luật chấm v1](../scoring-rules.md). `LAB3-SAMPLE` là mã minh họa, `mock_gemini` là nhãn của dữ liệu dựng để kiểm tra cách tính. Dữ liệu dùng bốn lượt để minh họa cách cộng dồn số đếm và độ ổn định.
 
 ## 1. Đáp án dùng để đối chiếu
 
@@ -110,12 +110,12 @@ JSON bên dưới ghi bốn phản hồi theo thứ tự lượt. Dấu ngoặc 
 ]
 ```
 
-| Lượt | Đối chiếu và review                                                                                                                                                                              |  TP |  FP |  FN | Recall | Precision |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --: | --: | --: | -----: | --------: |
-| 1    | Dòng 15 chạm biên và tên lỗi quy đổi được. Dòng 17 ghi `duplicate`. Cảnh báo Low ghi `pending_review` với lý do `secondary_warning`. |   1 |   0 |   0 |   100% |      100% |
-| 2    | Dòng 19 chạm biên. AI báo `Medium` còn đáp án là `High`, cả hai thuộc phạm vi điểm chính nên cặp này vẫn là TP. Cảnh báo ở `withdraw` được review là FP vì giá trị trả về ở đó đã được kiểm tra. |   1 |   1 |   0 |   100% |       50% |
-| 3    | Dòng 14 lệch 3 dòng. Review xác nhận vị trí được báo sai, nên ghi FP cho cảnh báo và FN cho lỗi chuẩn chưa được tìm đúng.                                                                        |   0 |   1 |   1 |     0% |        0% |
-| 4    | Phản hồi thực tế của lượt giả lập là văn bản thuần, ghi `invalid_format`. Lỗi chuẩn chưa được tìm đúng.                                                                                          |   0 |   0 |   1 |     0% |     `N/A` |
+| Lượt | Đối chiếu và review | TP | FP | FN | Recall |
+| --- | --- | --: | --: | --: | --- |
+| 1 | Dòng 15 chạm biên và tên lỗi quy đổi được. Dòng 17 ghi `duplicate`. Cảnh báo Low ghi `pending_review` với lý do `secondary_warning`. | 1 | 0 | 0 | 1/1 lỗi (100%) |
+| 2 | Dòng 19 chạm biên. AI báo `Medium`, đáp án là `High`, cả hai thuộc điểm chính nên vẫn là TP. Cảnh báo ở `withdraw` được review là FP vì giá trị trả về đã được kiểm tra. | 1 | 1 | 0 | 1/1 lỗi (100%) |
+| 3 | Dòng 14 lệch 3 dòng. Review xác nhận vị trí sai, ghi FP cho cảnh báo và FN cho lỗi chuẩn chưa được tìm đúng. | 0 | 1 | 1 | 0/1 lỗi (0%) |
+| 4 | Văn bản thuần, ghi `invalid_format` và một FN. Lượt này vẫn tính vào tổng số lượt và số lượt hỏng. | 0 | 0 | 1 | 0/1 lỗi (0%) |
 
 ## 3. Tổng hợp và đối chiếu CSV
 
@@ -123,10 +123,29 @@ Các chỉ số dưới đây minh họa phép tính. Điểm chính thức đư
 
 | Chỉ số                               | Kết quả                                                                        |
 | ------------------------------------ | ------------------------------------------------------------------------------ |
-| Recall trung bình                    | `(100% + 100% + 0% + 0%) / 4 = 50%`                                            |
-| Recall trên toàn bộ đáp án (đề xuất) | `50%` vì `vulnerabilities` chỉ có `V1` và lỗi này nằm trong phạm vi điểm chính |
-| Precision trung bình                 | `(100% + 50% + 0%) / 3 = 50%`, có giá trị ở 3/4 lượt                           |
-| Độ ổn định của lỗi đáp án            | Tìm đúng ở lượt 1 và 2, tương ứng `2/4 = 50%`                                  |
-| Cảnh báo ngoài điểm chính            | 1 cảnh báo Low cần review                                                      |
+| Tổng số đếm | `Σ TP = 2`, `Σ FP = 2`, `Σ FN = 2` qua 4/4 lượt (100%) |
+| Recall cộng dồn | `2 / (2 + 2)`: 2/4 lỗi qua các lượt (50%) |
+| Recall trên toàn bộ đáp án (đề xuất) | 2/4 lỗi qua các lượt (50%) vì đáp án chỉ có `V1` thuộc điểm chính |
+| Precision cộng dồn | `2 / (2 + 2)`: 2/4 cảnh báo (50%); không lấy trung bình Precision từng lượt |
+| Báo nhầm trung bình mỗi đề | `Σ FP / số đề = 2 / 1 = 2` cảnh báo/đề qua cả bốn lượt |
+| Độ ổn định của lỗi đáp án | Tìm đúng ở lượt 1 và 2: 2/4 lượt (50%) |
+| Độ ổn định theo đề `[ĐX]` | Mọi lỗi High/Medium được tìm đúng ở 2/4 lượt. Nhóm 4/4: 0/1 đề (0%); nhóm 1–3/4: 1/1 đề (100%); nhóm 0/4: 0/1 đề (0%) |
+| Đề tìm đúng ít nhất một lượt `[ĐX]` | 1/1 đề (100%) |
+| Lượt hỏng | 1/4 lượt (25%): 1 `invalid_format`, 0 `no_response` |
+| Phân nhóm | `difficulty = 1`, `vuln_type = unchecked-call-return`: Recall 2/4 lỗi (50%). Theo mức đáp án High: Recall 2/4 lỗi (50%); theo mức AI báo Medium: Precision 2/4 cảnh báo (50%) |
+| Chi phí trên mỗi đề tìm đúng `[ĐX]` | Không có metadata chi phí/token cho dữ liệu giả lập nên chưa tính. Nếu pilot Free Tier có tổng token `T`, số đề tìm đúng là 1 thì chi phí tiền là `0 / 1 = 0`, token/đề là `T / 1` |
+| Cảnh báo ngoài điểm chính | 1 cảnh báo Low cần review |
 
 [Bảng chấm CSV](sample-scoring.csv) minh họa cách nhập các kết quả trên theo [bảng mã chấm điểm](../scoring-codes.md). Các dòng có `result = FN` dùng số dòng của đáp án. Lượt 4 có một dòng `invalid_format` để theo dõi định dạng phản hồi và một dòng `FN` cho lỗi bị bỏ sót.
+
+### Minh họa riêng một lượt không phản hồi
+
+`[ĐX]` Nếu lượt 4 không nhận được nội dung sau lần gửi đầu và cả 3 lần thử lại, thay dòng `invalid_format` bằng `no_response`, giữ dòng `FN` của `V1` như dưới đây. Đây là phương án thay thế cho lượt 4, không phải lượt thứ 5; các tổng số và tỷ lệ ở trên giữ nguyên, lượt hỏng gồm 0 `invalid_format` và 1 `no_response`. Tiếp tục lượt sau nếu còn trong kế hoạch và còn ngân sách/quota.
+
+```csv
+task_id,model,run_number,vuln_type,function,line,result,reason,reviewer
+LAB3-SAMPLE,mock_gemini,4,,,,no_response,,Sample reviewer
+LAB3-SAMPLE,mock_gemini,4,unchecked-call-return,deposit,17,FN,,Sample reviewer
+```
+
+Nếu lượt 4 chưa được gửi vì hết quota, không tạo hai dòng trên. Đợt ghi `incomplete`, chỉ tổng hợp ba lượt đã chạy: Recall 2/3 lỗi (66.7%), Precision 2/4 cảnh báo (50%), lượt hỏng 0/3 lượt (0%). Đề chưa đủ 4 lượt được báo riêng, không xếp vào nhóm độ ổn định đủ 4 lượt.

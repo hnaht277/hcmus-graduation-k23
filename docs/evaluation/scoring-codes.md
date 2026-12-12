@@ -12,8 +12,8 @@ Mỗi dòng có một mã `result`.
 | `FP` | Cảnh báo High/Medium không ghép được và đã được rà soát, xác nhận báo sai. | Đếm 1 FP. |
 | `FN` | Một lỗi High/Medium trong đáp án chưa có TP ở lượt này. Ghi một dòng theo vị trí trong đáp án. | Đếm 1 FN. |
 | `duplicate` | Cảnh báo lặp lại một phát hiện đã được ghi nhận. | Bỏ bản lặp khỏi phép tính. |
-| `invalid_format` | AI trả về nội dung nhưng sai định dạng, kể cả văn bản từ chối. Ghi một dòng cho cả lượt. | Chấm như lượt không có phát hiện. Ghi một dòng FN riêng cho mỗi lỗi High/Medium trong đáp án. |
-| `no_response` | AI vẫn không phản hồi sau 3 lần thử lại ngay. Ghi một dòng cho cả lượt. | Không chấm và không tính vào tổng số lượt. Model bị đánh dấu không dùng được và bị loại khỏi bảng tổng hợp. |
+| `invalid_format` | AI trả về nội dung nhưng sai định dạng, kể cả văn bản từ chối. Ghi một dòng cho cả lượt. | Tính vào tổng số lượt và số lượt hỏng. Chấm như lượt không có phát hiện, ghi một dòng FN riêng cho mỗi lỗi High/Medium trong đáp án. |
+| `no_response` | AI vẫn không phản hồi sau 3 lần thử lại ngay (tối đa 4 lần gửi gồm lần đầu). Ghi một dòng cho cả lượt. | Tính vào tổng số lượt và số lượt hỏng. Ghi một dòng FN riêng cho mỗi lỗi High/Medium trong đáp án; tiếp tục lượt sau nếu còn ngân sách/quota. Model vẫn có trong bảng tổng hợp. |
 | `pending_review` | Cảnh báo đang chờ rà soát. Ghi lý do cụ thể nếu đã xác định được. | Chờ xử lý trước khi chốt điểm chính thức. |
 | `excluded` | Cảnh báo đã rà soát và thuộc diện ngoài điểm chính. Ghi `secondary_warning` hoặc `severity_overrated` tùy trường hợp. | Xét theo quy tắc Recall trên toàn bộ đáp án ở mục 4 của luật chấm. |
 

@@ -181,10 +181,10 @@ Luồng tổng thể 5 bước cùng sơ đồ hoạt động và sơ đồ tu�
 **Ngoại lệ:**
 
 - **AI trả lời sai định dạng** (có nội dung nhưng không đọc được, kể cả văn bản từ chối): ghi `invalid_format` cho cả lượt và chấm như lượt không có cảnh báo nào.
-- **Không nhận được nội dung** (lỗi API hoặc kết nối, timeout, phản hồi rỗng): thử lại ngay tối đa 3 lần với đúng đầu vào và cấu hình, vẫn tính là cùng lượt, theo mục 5 [quy trình chạy](../evaluation/execution-protocol.md).
+- **Không nhận được nội dung** (lỗi API hoặc kết nối, timeout, phản hồi rỗng): thử lại ngay tối đa 3 lần với đúng đầu vào và cấu hình, vẫn tính là cùng lượt, theo mục 5 [quy trình chạy](../evaluation/execution-protocol.md). Hết số lần thử thì ghi đúng một dòng `no_response`, sinh một `FN` cho mỗi lỗi High/Medium trong đáp án và tiếp tục lượt sau nếu còn ngân sách/quota.
 - **Hết ngân sách hoặc quota** `[ĐX]`: dừng gửi request ngay, không chuyển sang model, tài khoản hay gói trả phí (billing) khác giữa đợt. Hệ thống liệt kê các đề và lượt chưa chạy vào nhật ký của đợt và đánh dấu đợt là `incomplete` (chưa hoàn tất); các lượt chưa chạy không được chấm và không tính là lượt hỏng. Chỉ chạy tiếp trong cùng đợt khi giữ nguyên toàn bộ cấu hình (chi tiết xem [quy trình chạy, phần "Hết ngân sách hoặc quota"](../evaluation/execution-protocol.md#hết-ngân-sách-hoặc-quota)). Đợt pilot chỉ dùng Free Tier nên hết quota là dừng và báo nhóm.
 
-Cách tính lượt hỏng (sai định dạng hoặc không phản hồi) theo [luật chấm](../evaluation/scoring-rules.md). Thầy góp ý tính lượt hỏng là bỏ sót và ghi riêng số lượt hỏng, không bỏ lượt ra ngoài; luật chấm đang chờ cập nhật theo góp ý này.
+`[ĐX]` Lượt hỏng (`invalid_format`, `no_response`) tính là bỏ sót: sinh một `FN` cho mỗi lỗi High/Medium trong đáp án, vẫn tính vào tổng số lượt và ghi riêng số lượt hỏng theo model. Model vẫn có trong bảng tổng hợp theo [luật chấm](../evaluation/scoring-rules.md). Lượt chưa gửi do hết ngân sách/quota không tính là lượt hỏng.
 
 **Kết quả:** Mỗi đề có đủ số lượt đã chạy, mỗi lượt có thư mục kết quả riêng.
 
@@ -224,8 +224,8 @@ Cách tính lượt hỏng (sai định dạng hoặc không phản hồi) theo 
 **Luồng chính:**
 
 1. Xem theo lượt: từng phát hiện của AI đặt cạnh lỗi trong đáp án, kèm `result` và `reason`.
-2. Xem theo đề: Recall, Precision trung bình, độ ổn định của từng lỗi (ví dụ `4/5`).
-3. Xem tổng hợp theo mức độ khó và mức nghiêm trọng, đặt AI cạnh Slither, theo [mục 4 luật chấm](../evaluation/scoring-rules.md#4-tính-và-tổng-hợp-điểm).
+2. Xem theo đề: Recall, Precision cộng dồn, độ ổn định của từng lỗi (ví dụ `4/5 lượt (80%)`) và số lượt tìm được mọi lỗi High/Medium của đề.
+3. Xem tổng hợp theo mức độ khó, loại lỗi (Recall theo đáp án) và mức nghiêm trọng, đặt AI cạnh Slither, theo [mục 4 luật chấm](../evaluation/scoring-rules.md#4-tính-và-tổng-hợp-điểm).
 4. Xuất CSV đúng các cột của [bảng chấm chung](../evaluation/examples/sample-scoring.csv).
 
 **Ghi chú:** Ở MVP, các bước 1-3 là bảng tóm tắt in ra terminal và file CSV. Dashboard web có biểu đồ và tô sáng dòng code làm ở T4.
@@ -331,6 +331,8 @@ Thầy yêu cầu mỗi lần chạy lưu đủ model và phiên bản model, pr
 
 Mỗi phát hiện, mỗi lỗi `FN`, mỗi lượt `invalid_format` và mỗi lượt `no_response` là một dòng theo cột của [bảng chấm chung](../evaluation/examples/sample-scoring.csv): `task_id`, `model`, `run_number`, `vuln_type`, `function`, `line`, `result`, `reason`, `reviewer`. Mã `result` và `reason` theo [bảng mã chấm điểm](../evaluation/scoring-codes.md).
 
+`[ĐX]` Một lượt hỏng có đúng một dòng trạng thái (`invalid_format` hoặc `no_response`) và một dòng `FN` cho mỗi lỗi High/Medium trong đáp án. Dòng trạng thái không cộng thêm vào số cảnh báo; lượt vẫn tính vào tổng số lượt. Lượt chưa chạy do hết ngân sách/quota không có dòng chấm.
+
 ### 7.4. Báo cáo tổng hợp
 
 Theo góp ý của thầy, báo cáo không chỉ ra một con số chung mà chia nhỏ để thấy tỷ lệ tìm đúng thay đổi thế nào từ mức 1 sang mức 2, 3, 4:
@@ -339,14 +341,14 @@ Theo góp ý của thầy, báo cáo không chỉ ra một con số chung mà ch
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | Tỷ lệ tìm đúng       | Chia theo mức độ khó (`difficulty`), theo loại lỗi (`vuln_type`) và theo mức nghiêm trọng                               |
 | Số đếm               | Luôn ghi số đếm kèm phần trăm, ví dụ "8/20 đề (40%)", vì kho còn nhỏ                                                  |
-| Độ ổn định           | Số đề AI tìm đúng cả 3/3 lượt, chỉ 1-2/3 lượt, và 0/3 lượt                                                            |
-| Báo nhầm             | Số cảnh báo báo nhầm trung bình mỗi đề, bên cạnh tỷ lệ cảnh báo đúng                                                  |
-| Lượt hỏng            | Số lượt sai định dạng hoặc không phản hồi, ghi riêng                                                                  |
-| Chi phí              | Chi phí trên mỗi đề tìm đúng, để so các model với nhau                                                                |
+| Độ ổn định           | `[ĐX]` Một lượt tìm được đề khi mọi lỗi High/Medium đều là TP. Báo số đề tìm được ở 3/3, 1–2/3, 0/3 lượt (tổng quát theo N lượt), kèm số đếm và %; báo riêng đề chưa đủ lượt hoặc không có lỗi High/Medium |
+| Báo nhầm             | Tổng FP qua mọi lượt / số đề đã chạy ít nhất một lượt, bên cạnh Precision cộng dồn |
+| Lượt hỏng            | Số lượt `invalid_format` + `no_response` / tổng lượt đã thực hiện theo model, ví dụ 2/30 lượt (6.7%); ghi thêm số lượt từng loại |
+| Chi phí              | `[ĐX]` Tổng chi phí model trong đợt / số đề tìm đúng ít nhất một lượt; báo thêm token / cùng số đề. Không tìm được đề thì N/A; pilot Free Tier có chi phí tiền bằng 0 |
 | So sánh              | AI và Slither đặt cạnh nhau trên cùng các chỉ số                                                                      |
 | Cảnh báo phụ         | Số cảnh báo Low/Informational và kết quả rà soát                                                                       |
 
-Công thức Recall, Precision và cách xử lý lượt hỏng theo [mục 4 luật chấm](../evaluation/scoring-rules.md#4-tính-và-tổng-hợp-điểm). Thầy góp ý tính tỷ lệ cảnh báo đúng bằng cách cộng dồn rồi mới chia (tổng cảnh báo đúng / tổng cảnh báo High/Medium) thay vì lấy trung bình theo từng lượt; luật chấm đang chờ cập nhật theo góp ý này.
+`[ĐX]` Recall = `Σ TP / Σ (TP + FN)`, Precision = `Σ TP / Σ (TP + FP)` trong phạm vi báo cáo; cộng dồn rồi chia, không lấy trung bình từng lượt. Lượt hỏng đóng góp `FN`; Precision chỉ là `N/A` khi cả phạm vi không có cảnh báo được tính điểm. Recall theo `vuln_type` và severity trong đáp án; Precision theo severity AI báo. Quy tắc số đếm kèm phần trăm, độ ổn định, chi phí và dữ liệu thiếu theo [mục 4 luật chấm](../evaluation/scoring-rules.md#4-tính-và-tổng-hợp-điểm).
 
 ### 7.5. Kết quả kiểm chứng
 
@@ -410,7 +412,4 @@ Các ràng buộc dưới đây bổ sung cho [checklist đầu vào AI](../benc
 
 ## 10. Cần cập nhật sau
 
-| #   | Việc                                                                                                                         | Chờ ai            | Chỗ cần sửa trong tài liệu này    |
-| --- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------- | --------------------------------- |
-| 1   | Lượt hỏng (sai định dạng, không phản hồi) tính là bỏ sót và ghi riêng số lượt hỏng, thay cho quy tắc `no_response` hiện tại | Quang (luật chấm) | UC-04 phần ngoại lệ, mục 7.3, 7.4 |
-| 2   | Tỷ lệ cảnh báo đúng tính bằng cách cộng dồn rồi chia, thay cho trung bình theo lượt                                          | Quang (luật chấm) | Mục 7.4                           |
+Hai mục về lượt hỏng và Precision cộng dồn đã được cập nhật theo bản dự thảo luật chấm; chờ nhóm review và duyệt cùng các đề xuất liên quan.

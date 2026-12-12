@@ -9,7 +9,7 @@ Tài liệu chi tiết liên quan:
 
 `[ĐX]` Tài liệu này mô tả luồng tổng thể 5 bước từ kiểm chứng đề đến xuất bảng chấm CSV (kèm nhánh xử lý khi AI sai định dạng và khi hết ngân sách/quota). Các quy tắc chi tiết của từng bước nằm ở tài liệu chuyên biệt tương ứng để tránh lặp nội dung.
 
-> **Lưu ý về chỉ số ở mục 5 Q&A:** Góp ý của giảng viên tại [Q&A, mục 5](../Q&A.md) về tính Precision cộng dồn và tính lượt hỏng (`no_response`) là bỏ sót thay vì loại khỏi mẫu số sẽ được cập nhật riêng trong [quy tắc chấm điểm](scoring-rules.md). Luồng bên dưới phản ánh nguyên trạng luật chấm hiện hành và ghi chú tại điểm giao nhau.
+> **Dự thảo theo góp ý tại [Q&A, mục 5](../Q&A.md):** Recall và Precision cộng dồn số đếm rồi chia. Lượt hỏng (`invalid_format`, `no_response`) sinh `FN`, tính vào tổng số lượt và ghi riêng số lượt hỏng. Lượt chưa chạy do hết ngân sách/quota không được chấm. Chi tiết tại [quy tắc chấm điểm](scoring-rules.md#4-tính-và-tổng-hợp-điểm).
 
 ## 1. Sơ đồ hoạt động (Activity Diagram)
 
@@ -40,8 +40,8 @@ flowchart TD
     D_CONTENT -->|"Không"| D_RETRY{"Đã thử lại đủ 3 lần?"}
     D_RETRY -->|"Chưa (tối đa 3 lần)"| RETRY["Gửi lại request mới (cùng run_number)"]
     RETRY --> D_CONTENT
-    D_RETRY -->|"Đủ 3 lần"| NO_RESP["Ghi no_response và dừng model (chờ sửa theo mục 5 Q&A)"]
-    NO_RESP --> CSV
+    D_RETRY -->|"Đủ 3 lần"| NO_RESP["Ghi no_response, sinh FN cho mỗi lỗi High/Medium, tính lượt hỏng"]
+    NO_RESP --> STEP5
 
     D_CONTENT -->|"Có"| SAVE_RAW["Lưu nguyên văn phản hồi (run_n.json)"]
     SAVE_RAW --> STEP4["4. Đọc phản hồi thành danh sách cảnh báo (Parser)"]
@@ -92,9 +92,11 @@ sequenceDiagram
                     RUN->>API: Gửi request độc lập (prompt + description + task.sol)
                     alt Không nhận được nội dung
                         RUN->>API: Thử lại tối đa 3 lần bằng request mới (cùng run_number)
-                        Note over RUN,API: Hết 3 lần thử lại vẫn rỗng/lỗi → ghi no_response và dừng model (chờ sửa theo mục 5 Q&A)
-                        RUN->>SCO: Chuyển nhật ký lượt no_response
-                    else Nhận được nội dung
+                    end
+                    alt Vẫn không có nội dung sau khi hết số lần thử
+                        Note over RUN,API: Hết 3 lần thử lại vẫn rỗng/lỗi → ghi no_response, tiếp tục lượt sau nếu còn ngân sách/quota
+                        RUN->>SCO: Chuyển nhật ký no_response, ghi một FN cho mỗi lỗi High/Medium, tính lượt hỏng
+                    else Có nội dung từ lần đầu hoặc sau khi thử lại
                         API-->>RUN: Trả phản hồi thô
                         RUN->>RUN: Lưu nguyên văn run_n.json và metadata.json
                         RUN->>PRS: Bước 4 - Chuyển phản hồi thô để đọc
@@ -146,7 +148,7 @@ sequenceDiagram
 - **Tác nhân:** Nghiên cứu viên, Runner, Gemini API, Slither (Docker).
 - **Đầu vào:** Snapshot đầu vào đã làm sạch từ bước 2 và cấu hình đợt chạy (model, số lượt `[BB]` 3–5 lượt/đề — pilot dùng 3 lượt, giới hạn ngân sách/quota).
 - **Đầu ra:**
-  - **Nhánh AI:** thư mục từng lượt `results/<batch-id>/<model-slug>/<task_id>/run-<n>/` chứa phản hồi thô `run_<n>.json` (khi có nội dung), `metadata.json` và `run-<n>-log.md` (khi có lỗi/thử lại). Nếu hết ngân sách hoặc quota thì dừng gửi, ghi danh sách đề/lượt chưa chạy vào nhật ký đợt và đánh dấu đợt `incomplete`; nếu thử lại đủ 3 lần vẫn không có nội dung thì ghi `no_response` và dừng model *(lưu ý: cách xử lý `no_response` chờ sửa theo [Q&A, mục 5](../Q&A.md))*.
+  - **Nhánh AI:** thư mục từng lượt `results/<batch-id>/<model-slug>/<task_id>/run-<n>/` chứa phản hồi thô `run_<n>.json` (khi có nội dung), `metadata.json` và `run-<n>-log.md` (khi có lỗi/thử lại). Nếu hết ngân sách hoặc quota thì dừng gửi, ghi danh sách đề/lượt chưa chạy vào nhật ký đợt và đánh dấu đợt `incomplete`; không chấm phần chưa chạy. Nếu thử lại đủ 3 lần vẫn không có nội dung thì ghi `no_response`, sinh một `FN` cho mỗi lỗi High/Medium trong đáp án, tính lượt này vào tổng số lượt và số lượt hỏng, tiếp tục lượt sau nếu còn ngân sách/quota.
   - **Nhánh Slither:** 1 lượt tất định tại `results/<batch-id>/slither/<task_id>/run-1/`, lưu kết quả gốc cùng phiên bản Slither và câu lệnh chạy trong `metadata.json`.
 - **Tài liệu chi tiết:** [Quy trình chạy — mục 4 (Thực hiện ba lượt độc lập)](execution-protocol.md#4-thực-hiện-ba-lượt-độc-lập), [Chạy Slither](execution-protocol.md#chạy-slither), [mục 5 (Không phản hồi và thử lại)](execution-protocol.md#5-không-phản-hồi-và-thử-lại), [Hết ngân sách hoặc quota](execution-protocol.md#hết-ngân-sách-hoặc-quota), [mục 6 (Lưu và bàn giao kết quả)](execution-protocol.md#6-lưu-và-bàn-giao-kết-quả).
 
@@ -165,4 +167,4 @@ sequenceDiagram
 - **Đầu vào:** Danh sách cảnh báo từ bước 4 (AI và Slither), `answer_key.json`, bảng mã loại lỗi và nhật ký lượt chạy (`run-<n>-log.md`).
 - **Đầu ra:** Bảng chấm CSV với đầy đủ dòng `TP`, `FP`, `FN`, `duplicate`, `invalid_format`, `no_response`, `excluded` (sau khi xử lý hết `pending_review`) và kết quả tổng hợp so sánh AI với Slither.
 - **Tài liệu chi tiết:** [Quy tắc chấm điểm — mục 2 đến mục 5](scoring-rules.md#2-đối-chiếu-phát-hiện-với-đáp-án), [Bảng mã chấm điểm](scoring-codes.md), [Bảng chấm mẫu CSV](examples/sample-scoring.csv).
-- **Ghi chú xung đột đang chờ cập nhật:** Các thay đổi chỉ số ở [Q&A, mục 5](../Q&A.md) (Precision cộng dồn thay cho trung bình từng lượt, tính lượt hỏng gồm `no_response` thành bỏ sót và ghi riêng số lượt hỏng) chưa thay đổi trong [quy tắc chấm điểm](scoring-rules.md) và sẽ được xử lý ở tác vụ riêng.
+- **Tổng hợp:** Recall và Precision cộng dồn theo phạm vi; lượt hỏng đóng góp `FN`. Báo số đếm kèm phần trăm, FP trung bình mỗi đề, độ ổn định, số lượt hỏng theo model, chi phí và token trên mỗi đề tìm đúng theo [mục 4 luật chấm](scoring-rules.md#4-tính-và-tổng-hợp-điểm).

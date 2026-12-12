@@ -94,13 +94,13 @@ Không hỏi tiếp để “sửa JSON”, không đưa gợi ý lỗi, không 
 
 ## 5. Không phản hồi và thử lại
 
-Áp dụng nguyên trạng quy tắc của [luật chấm, mục 1](scoring-rules.md):
+Áp dụng quy tắc dự thảo cập nhật theo góp ý giảng viên của [luật chấm, mục 1](scoring-rules.md):
 
 - Không nhận được nội dung (lỗi API/kết nối, timeout hoặc rỗng/chỉ whitespace): thử lại ngay tối đa **3 lần**, nghĩa là tối đa 4 lần gửi gồm lần đầu. Mỗi lần gửi dùng phiên/request mới và đúng input/cấu hình; vẫn thuộc cùng `run_number`.
 - Ghi từng attempt, thời điểm, lỗi/kết quả trong metadata và `run-<n>-log.md`. Không thử lại khi đã có nội dung chỉ vì nội dung sai định dạng.
 - Nếu có phản hồi sau khi thử lại, giữ mọi bằng chứng attempt và chấm phản hồi nhận được cho lượt ban đầu.
-- Nếu cả bốn lần gửi đều không có nội dung, kết luận `no_response`, dừng model, ghi đúng một dòng `no_response` trong bảng chấm, không sinh FN và không tính lượt này vào mẫu số. Model bị loại khỏi bảng tổng hợp theo luật chấm. Không tạo lượt giả cho phần chưa chạy. _(Lưu ý: theo góp ý của giảng viên tại [Q&A, mục 5](../Q&A.md), quy tắc này sẽ được sửa lại để tính lượt hỏng là bỏ sót và ghi riêng số lượt hỏng — đang chờ cập nhật trong [luật chấm](scoring-rules.md).)_
-- Muốn chạy lại sau khi khắc phục, dùng đợt mới cho toàn kho theo luật chấm. Thiếu dữ liệu hoặc metadata/output mâu thuẫn cần xác minh trước khi chấm.
+- Nếu cả bốn lần gửi đều không có nội dung, kết luận `no_response`, ghi đúng một dòng `no_response` và một dòng `FN` cho mỗi lỗi High/Medium trong đáp án. Tính lượt này vào tổng số lượt và số lượt hỏng; tiếp tục lượt sau nếu còn ngân sách/quota. Model vẫn có trong bảng tổng hợp. `invalid_format` cũng tính là lượt hỏng và sinh `FN` theo cùng quy tắc.
+- Nếu cả đợt bị chặn bởi ngân sách hoặc quota, áp dụng phần bên dưới: lượt đã thực hiện vẫn được chấm, lượt chưa chạy không sinh kết quả giả. Thiếu dữ liệu hoặc metadata/output mâu thuẫn cần xác minh trước khi chấm.
 
 ### Hết ngân sách hoặc quota
 
