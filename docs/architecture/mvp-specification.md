@@ -40,7 +40,7 @@ So với 5 module trong [tổng quan đề tài](../project-overview.md):
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | 1. Kho mẫu lỗi   | Nhập đề theo quy ước, kiểm tra cấu trúc và schema; liệt kê, lọc đề theo mức độ khó, loại lỗi, mức nghiêm trọng bằng CLI          | Giao diện web duyệt và xem code, đáp án, test (T4)                                                                           |
 | 2. Bộ cấy lỗi    | Không có                                                                                                                         | Toàn bộ (T3)                                                                                                                 |
-| 3. Bộ kiểm chứng | Chạy `exploit_test` bằng Foundry trong Docker, lưu log; chỉ đề đạt mới vào kho và được chạy đánh giá                             | Kiểm chứng đề mức 4 có Foundry project riêng                                                                                 |
+| 3. Bộ kiểm chứng | Chạy `exploit_test` bằng Foundry trong Docker, lưu kết quả và log vào `results/verification/`; chỉ đề đạt mới vào kho và được chạy đánh giá | Kiểm chứng đề mức 4 có Foundry project riêng                                                                                 |
 | 4. Bộ đánh giá   | Chế độ hỏi một lần; một model cấu hình sẵn; 3-5 lượt mỗi đề; chạy Slither; ghi token và chi phí mỗi lượt; tự ghép cặp theo luật chấm; hàng chờ rà soát thủ công | Chọn model, nhập API key, đặt ngân sách trên giao diện; nhiều model; chế độ AI tự đọc (Harness, agent) |
 | 5. Dashboard     | Tính điểm theo lượt, theo đề, theo mức độ khó và mức nghiêm trọng; so với Slither; xuất CSV và bảng tóm tắt trên terminal        | Dashboard web (T4): biểu đồ, xem phát hiện của AI cạnh đáp án có tô sáng dòng code; xuất PDF; chế độ luyện tập cho người học |
 
@@ -144,11 +144,11 @@ flowchart LR
 
 1. Hệ thống chạy `forge test --match-path "level-N/<task_id>/*"` trong container Docker có Foundry và `solc 0.8.24`, theo `foundry.toml` chung của kho.
 2. Test phải cho thấy tấn công thành công trên bản gốc và thất bại trên bản sửa.
-3. Hệ thống lưu kết quả, log, phiên bản Foundry và solc, kèm commit Git của đề.
+3. Hệ thống lưu kết quả từng `exploit_test`, log, phiên bản Foundry và solc, kèm commit Git của thư mục đề, vào `results/verification/` (mục 7.5). Mỗi lần chạy là một bản ghi mới, không ghi đè lần trước.
 
 **Ngoại lệ:** Build lỗi hoặc test fail: đề không vào kho, giữ trạng thái chờ kiểm chứng kèm log lỗi để người ra đề sửa.
 
-**Kết quả:** Forge test xanh thì đề vào kho. Hệ thống không tự sửa `status` trong `answer_key.json`; người review đổi sang `official` qua PR như quy ước. Chỉ đề đã vào kho và có `status: official` mới được chạy ở UC-04, UC-05.
+**Kết quả:** Forge test xanh thì đề vào kho. Hệ thống không tự sửa `status` trong `answer_key.json`; người review dựa vào bản ghi kiểm chứng này để đổi sang `official` qua PR, theo [mục 3.6 schema đáp án](../benchmark-conventions/answer-schema-and-severity-matrix.md). `status` là quyết định của người review, còn bản ghi kiểm chứng là bằng chứng do máy tạo; hai thứ lưu riêng. Đề chỉ được chạy ở UC-04, UC-05 khi có `status: official` **và** lần kiểm chứng gần nhất ở commit hiện tại của thư mục đề là pass. Nhờ vậy đề đã `official` nhưng sau đó bị sửa, hoặc chạy trên bản Foundry khác mà test fail lại, sẽ bị chặn trước khi gửi AI.
 
 ### 4.4. UC-03. Duyệt và xem đề
 
@@ -165,7 +165,7 @@ flowchart LR
 
 **Actor:** Nghiên cứu viên.
 
-**Tiền điều kiện:** Đề `official` và đã kiểm chứng; prompt chuẩn hóa đã chốt và có số phiên bản (SCRUM-19); model và cấu hình đã khai báo sẵn (mục 5.2).
+**Tiền điều kiện:** Đề `official` và lần kiểm chứng gần nhất ở commit hiện tại của thư mục đề là pass (mục 7.5); prompt chuẩn hóa đã chốt và có số phiên bản (SCRUM-19); model và cấu hình đã khai báo sẵn (mục 5.2).
 
 Luồng tổng thể 5 bước cùng sơ đồ hoạt động và sơ đồ tuần tự chuẩn xem tại [luồng chấm điểm](../evaluation/scoring-workflow.md).
 
@@ -348,6 +348,28 @@ Theo góp ý của thầy, báo cáo không chỉ ra một con số chung mà ch
 
 Công thức Recall, Precision và cách xử lý lượt hỏng theo [mục 4 luật chấm](../evaluation/scoring-rules.md#4-tính-và-tổng-hợp-điểm). Thầy góp ý tính tỷ lệ cảnh báo đúng bằng cách cộng dồn rồi mới chia (tổng cảnh báo đúng / tổng cảnh báo High/Medium) thay vì lấy trung bình theo từng lượt; luật chấm đang chờ cập nhật theo góp ý này.
 
+### 7.5. Kết quả kiểm chứng
+
+`[ĐX]` Mỗi lần chạy UC-02 lưu một thư mục riêng trong `results/`, cùng branch với kết quả chạy AI nhưng tách khỏi thư mục các đợt:
+
+```text
+results/verification/<task_id>/<task-commit>/<thời-gian-chạy>/
+├── result.json   # kết quả kiểm chứng
+└── forge.log     # log nguyên văn của forge test
+```
+
+`<task-commit>` là mã commit Git ngắn gần nhất có sửa thư mục đề, không phải commit mới nhất của `dev`, để commit không liên quan tới đề không làm mất hiệu lực kiểm chứng. `<thời-gian-chạy>` dạng `YYYYMMDDTHHMMSSZ`, nên chạy lại cùng commit vẫn giữ các lần trước.
+
+| Trường trong `result.json`        | Ý nghĩa                                                                 |
+| --------------------------------- | ----------------------------------------------------------------------- |
+| `task_id`, `task_commit`          | Đề và commit đầy đủ của thư mục đề lúc chạy                              |
+| `result`                          | `pass` khi mọi `exploit_test` pass, ngược lại `fail`                      |
+| `tests`                           | Từng `exploit_test` với `id` của lỗi trong `vulnerabilities`, tên test và `pass`/`fail`              |
+| `foundry_version`, `solc_version`, `docker_image` | Môi trường chạy, để chạy lại được                        |
+| `started_at`, `finished_at`       | Thời gian chạy                                                          |
+
+Kết quả kiểm chứng gắn với đề và commit, không gắn với đợt hay model: một lần kiểm chứng dùng được cho mọi đợt chạy trên cùng commit đó. Vì kiểm chứng phải có trước khi một đợt bắt đầu, nó không nằm trong `results/<batch-id>/`.
+
 ## 8. Ranh giới dữ liệu và nơi lưu đáp án
 
 ### 8.1. Ai thấy dữ liệu nào
@@ -360,6 +382,7 @@ Công thức Recall, Precision và cách xử lý lượt hỏng theo [mục 4 l
 | `answer_key.json`                      | **Không** | Không   | Có      | Có         | Thư mục đề trên `dev`                     |
 | `reference/` (bản gốc, bản sửa, test)  | **Không** | Không   | Không   | Có         | Thư mục đề trên `dev`                     |
 | Bảng mã loại lỗi, ma trận nghiêm trọng | **Không** | Không   | Có      | Có         | `docs/benchmark-conventions/`             |
+| Kết quả kiểm chứng (`result.json`, `forge.log`) | **Không** | Không | Không | Có | `results/verification/` trên branch từ `dev` |
 | Phản hồi và bản ghi các lượt trước     | **Không** | Không   | Có      | Có         | `results/<batch-id>/` trên branch từ `dev` |
 | Bảng chấm CSV, báo cáo                 | **Không** | Không   | Có      | Có         | Cùng đợt kết quả, lưu riêng với bản gốc   |
 
