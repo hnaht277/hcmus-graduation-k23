@@ -1,6 +1,6 @@
 # Quy trình chạy Gemini pilot
 
-Phiên bản: `scrum-19-protocol-0.2.0` — dự thảo, đã chạy thử, chờ nhóm duyệt.
+Phiên bản: `scrum-19-protocol-0.3.0` — dự thảo, chờ nhóm duyệt. Bổ sung cách ghi phiên bản kho đề; bằng chứng chạy thử trước đó thuộc phiên bản `0.2.0`.
 Ticket: [SCRUM-19](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-19).
 
 ## 1. Phạm vi và tài liệu sử dụng
@@ -57,6 +57,8 @@ Ngày 05/12/2026, Thanh đã chạy thử prompt audit qua API và nhận `{"fin
 5. Tạo thông điệp user duy nhất theo thứ tự: prompt → `Functional description:` → nguyên văn mô tả → `Source file: <đường dẫn tương đối>` và nội dung mỗi file theo thứ tự đã chốt → `Dependencies:` và nội dung nếu có. Dùng code fence có độ dài đủ để không xung đột với nội dung file. Dòng của source chỉ tính bên trong nội dung file, không tính heading/fence. Với một file, tên gửi AI luôn là `task.sol`; không gửi mã đề hoặc đường dẫn `benchmark/level-*/...`.
 6. Lưu manifest mô tả role, thứ tự các thành phần, heading/fence và cách chuyển file. Lưu request body JSON thực tế sau khi loại bỏ thông tin xác thực. Các tham chiếu trong manifest trỏ đến snapshot có hash, không chỉ trỏ về file repo có thể thay đổi. Không gửi manifest hoặc metadata nội bộ cho AI.
 7. Chỉ dữ liệu đề và prompt được đưa vào request. Không có `answer_key.json`, reference, test, bản sửa, comment, bảng mã lỗi, thông tin difficulty/severity, báo cáo Slither hoặc phản hồi lượt trước. Người chấm dùng bản đáp án nội bộ có revision riêng; không đính kèm đáp án vào package AI.
+
+Trước khi tạo snapshot, ghi `benchmark_revision` bằng mã commit Git đầy đủ chứa bản đề được lấy từ `dev` (không ghi tên branch vì branch có thể thay đổi). Đối chiếu `task.sol`, `description.md` và các file đầu vào khác nếu có với nội dung tại commit đó. Nếu file đề đã sửa nhưng chưa commit hoặc snapshot không khớp commit, chưa chạy benchmark chính thức; trả người soạn chốt bản đề qua quy trình repo rồi kiểm tra lại. Không tự commit để hoàn tất bước này.
 
 SHA-256 tính trên bytes của file lưu, không chuẩn hóa whitespace trước khi hash. Có thể dùng `shasum -a 256 <file>` trên macOS. Ngoài hash, luôn lưu snapshot thực tế; hash đơn lẻ không đủ phục dựng input.
 
@@ -137,7 +139,9 @@ Sao chép [mẫu metadata](run-metadata-template.json) thành `metadata.json` v�
 - `purpose`: `smoke_test` hoặc `benchmark`; `batch_id` riêng cho kiểm tra thử và chạy chính thức.
 - `run_number`: 1–3; `runner_is_sample_author_or_converter` phải là `false` cho benchmark; thời điểm ISO 8601 có timezone, ví dụ `2026-12-05T09:00:00+07:00`.
 - `requested_model_id`, `returned_model_version` nếu có; nếu provider không trả version, giữ `null` và giải thích ở `model_version_note`.
-- Phiên bản prompt/protocol, revision đáp án nội bộ, review input; đường dẫn artifact tương đối từ thư mục lượt và hash từng file. Trường `configuration` trong metadata ghi model, endpoint, generationConfig, timeout và các tham số không gửi của lượt thực tế; không chỉ trỏ về bảng cấu hình có thể thay đổi.
+- `benchmark_revision`: mã commit Git đầy đủ đã đối chiếu với snapshot đề ở mục 3; áp dụng cho cả AI và Slither. Giữ nguyên khi chấm lại phản hồi cũ.
+- `answer_key_revision`: mã commit Git đầy đủ chứa `answer_key.json` dùng để chấm. Có thể khác `benchmark_revision` khi đáp án được cập nhật sau review; ghi phiên bản đáp án thực sự dùng khi chấm lại, giữ lịch sử kết quả chấm trước đó. Hai revision là metadata nội bộ, không gửi AI; vẫn lưu snapshot và SHA-256 vì commit không thay thế bằng chứng đầu vào thực tế.
+- Phiên bản prompt/protocol, review input; đường dẫn artifact tương đối từ thư mục lượt và hash từng file. Trường `configuration` trong metadata ghi model, endpoint, generationConfig, timeout và các tham số không gửi của lượt thực tế; không chỉ trỏ về bảng cấu hình có thể thay đổi.
 - `request-manifest.json` ghi thứ tự nội dung, role, cách truyền file và đường dẫn tới `request.json` cùng SHA-256; lưu schema hoặc attachment/export bằng chứng nếu áp dụng.
 - Mỗi phần tử `attempts`: `attempt_number` (1–4), `started_at`, `finished_at`, `fresh_session` (true), `result` (`content_received` hoặc `no_content`), `error` (null hoặc thông tin lỗi đã bỏ bí mật), `response_artifact` (đường dẫn bằng chứng hoặc null). Lưu artifact từng attempt dưới `attempts/attempt-<k>/` nếu có để không ghi đè.
 - `execution_result`: `content_received` hoặc `no_response`; `format_check.status`: `not_checked`, `valid` hoặc `invalid`. Sai định dạng được chuyển thành `invalid_format` ở bảng chấm, không nhầm với lỗi kết nối. `usage` lưu thông tin token/chi phí provider thực sự trả về, không tự suy đoán.

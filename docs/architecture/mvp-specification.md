@@ -315,6 +315,7 @@ results/<batch-id>/<model-slug>/<task_id>/run-<n>/
 | -------------------------- | ------------------------------------------------------------------------------------ |
 | `requested_model_id`, `configuration` | Biết chính xác model và cấu hình của lượt                                 |
 | `prompt_version`, `protocol_version`  | Biết lượt chạy theo phiên bản prompt và quy trình nào                     |
+| `benchmark_revision`       | Commit Git đầy đủ của kho đề khớp với snapshot đầu vào đã gửi AI/Slither              |
 | `answer_key_revision`      | Biết lượt được chấm theo phiên bản đáp án nào, để chấm lại khi đáp án thay đổi        |
 | `artifacts.*.sha256`       | Kiểm tra mọi lượt, mọi model của cùng đề nhận cùng một đầu vào                        |
 | `attempts`                 | Ghi từng lần gửi, kể cả các lần thử lại khi không nhận được nội dung                  |
@@ -322,7 +323,7 @@ results/<batch-id>/<model-slug>/<task_id>/run-<n>/
 | `started_at`, `finished_at` | Thời gian chạy của lượt                                                             |
 | `usage`                    | Token và chi phí nhà cung cấp trả về. Đợt pilot dùng Free Tier nên chi phí tiền bằng 0, vẫn lưu số token |
 
-Thầy yêu cầu mỗi lần chạy lưu đủ model và phiên bản model, prompt, phiên bản kho đề, chi phí và thời gian, để sau này chạy lại kiểm tra được. Mẫu metadata hiện có đủ các ý này, trừ phiên bản kho đề. `[ĐX]` Mình đề xuất thêm vào mẫu metadata trường `benchmark_revision`: commit của `dev` chứa thư mục đề lúc chạy.
+Thầy yêu cầu mỗi lần chạy lưu đủ model và phiên bản model, prompt, phiên bản kho đề, chi phí và thời gian, để sau này chạy lại kiểm tra được. Mẫu metadata đã bổ sung `benchmark_revision`: mã commit Git đầy đủ chứa bản đề lấy từ `dev`, phải khớp snapshot đầu vào thực tế. Trường này giữ nguyên khi chấm lại; `answer_key_revision` ghi phiên bản đáp án dùng để chấm và có thể thay đổi sau review. Cách ghi và kiểm tra theo [quy trình chạy, mục 3 và mục 6](../evaluation/execution-protocol.md). Nội dung vẫn là dự thảo, chờ nhóm review.
 
 `[ĐX]` Kết quả Slither lưu cùng cấu trúc với `model-slug` là `slither`, thêm phiên bản Slither vào metadata.
 
@@ -390,4 +391,3 @@ Các ràng buộc dưới đây bổ sung cho [checklist đầu vào AI](../benc
 | --- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------- | --------------------------------- |
 | 1   | Lượt hỏng (sai định dạng, không phản hồi) tính là bỏ sót và ghi riêng số lượt hỏng, thay cho quy tắc `no_response` hiện tại | Quang (luật chấm) | UC-04 phần ngoại lệ, mục 7.3, 7.4 |
 | 2   | Tỷ lệ cảnh báo đúng tính bằng cách cộng dồn rồi chia, thay cho trung bình theo lượt                                          | Quang (luật chấm) | Mục 7.4                           |
-| 3   | Có thêm `benchmark_revision` vào mẫu metadata không                                                                          | Thanh (SCRUM-19)  | Mục 7.2                           |

@@ -1,5 +1,5 @@
 {
-  "metadata_version": "scrum-19-metadata-0.2.0",
+  "metadata_version": "scrum-19-metadata-0.3.0",
   "batch_id": null,
   "purpose": null,
   "task_id": null,
@@ -15,8 +15,9 @@
   "returned_model_version": null,
   "model_version_note": null,
   "prompt_version": "scrum-19-prompt-0.1.0",
-  "protocol_version": "scrum-19-protocol-0.2.0",
+  "protocol_version": "scrum-19-protocol-0.3.0",
   "input_review_evidence": null,
+  "benchmark_revision": null,
   "answer_key_revision": null,
   "artifacts": {
     "prompt": {
