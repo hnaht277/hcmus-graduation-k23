@@ -45,7 +45,7 @@ Người ra đề/quản lý kho đề nhập, kiểm chứng và cùng nghiên 
 | S01 | CLI | Nhận lệnh, chuyển yêu cầu tới module và hiển thị kết quả/lỗi. |
 | S02 | Kho đề | Kiểm tra, đọc, lọc đề; cấp riêng dữ liệu code/mô tả và đáp án cho đúng nơi sử dụng. |
 | S03 | Bộ kiểm chứng | Gọi Foundry/Docker, ghi kết quả từng test, commit, môi trường và log. |
-| S04 | Bộ chạy đánh giá | Kiểm tra điều kiện chạy, đóng gói input, gọi AI/Slither, xử lý số lượt, retry/quota và lưu bằng chứng. |
+| S04 | Bộ chạy đánh giá | Nhận xác nhận thủ công điều kiện chạy, đóng gói input, gọi AI/Slither, xử lý số lượt, retry/quota và lưu bằng chứng. |
 | S05 | Bộ chấm và review | Đọc output, chuẩn hóa cảnh báo, chấm và ghi kết luận của người review; hỗ trợ chấm lại. |
 | S06 | Báo cáo | Đọc dữ liệu đã lưu, tính chỉ số và xuất terminal/CSV. |
 
@@ -60,7 +60,7 @@ React, FastAPI, PostgreSQL và hàng đợi job là gợi ý cho hệ thống v�
 | Nhóm | Entity và quan hệ chính | Component sử dụng |
 | --- | --- | --- |
 | Đề và đáp án | `Task` có một hoặc nhiều `TaskFile` và `Vulnerability`; lỗi phân loại bằng `VulnType`. Quan hệ đề gốc/biến thể thể hiện bằng `origin_task_id` và `transformations` trong quy ước v1. | S02; S03 nhận package; S04 nhận phần được phép; S05 nhận đáp án. |
-| Kiểm chứng | `Task` có nhiều `Verification` theo các lần chạy/commit. Mỗi lần có các `VerificationTest` gắn với lỗi cần kiểm chứng. | S03 ghi, S04 đọc điều kiện chạy. |
+| Kiểm chứng | `Task` có nhiều `Verification` theo các lần chạy/commit. Mỗi lần có các `VerificationTest` gắn với lỗi cần kiểm chứng. | S03 ghi, người chạy đối chiếu bằng chứng, S04 nhận xác nhận trước khi chạy. |
 | Đánh giá | `Evaluator` là AI hoặc công cụ tĩnh; `EvaluationJob` chứa các `Run`, mỗi lượt giải một đề. | S04; S06 đọc metadata. |
 | Phản hồi và cảnh báo | `Run.raw_output` giữ nguyên văn; `Finding` là các cảnh báo đã đọc từ output. Lượt không phản hồi không có nội dung output giả. | S04 ghi bản gốc, S05 đọc/chuẩn hóa. |
 | Chấm và review | `MatchResult` đối chiếu `Finding` với `Vulnerability`; TP có cả hai, FP chỉ có cảnh báo, FN chỉ có lỗi đáp án. `ManualReview` ghi kết luận của người review. | S05 ghi, S06 đọc. |
@@ -77,7 +77,7 @@ Activity/Sequence tại [luồng đánh giá](../evaluation/scoring-workflow.md)
 | --- | --- | --- |
 | 1. Nhập và tra cứu | S01 → S02 | Đọc package đã đưa vào `dev`, kiểm tra cấu trúc/schema và các mục checklist tự động kiểm tra được. Lỗi thì báo để người soạn sửa. |
 | 2. Kiểm chứng | S01 → S03 | Chạy Foundry/Docker trên test có sẵn, lưu kết quả và log mỗi lần. Người review dựa vào bằng chứng để quyết định `status` trên Git; hệ thống không tự đổi trạng thái. |
-| 3. Chuẩn bị đánh giá | S01 → S04, đọc S02 và kết quả S03 | Chỉ nhận đề `official` có lần kiểm chứng gần nhất pass đúng `task_commit`. Kiểm tra lại đầu vào không lộ đề, chốt snapshot/hash; không sửa code hoặc số dòng lúc chạy. |
+| 3. Chuẩn bị đánh giá | S01 → S04, đọc S02 và kết quả S03 | Chỉ nhận đề `official` có bằng chứng pass được người chạy xác nhận còn hiệu lực theo [MVP mục 7.5](mvp-specification.md#75-kết-quả-kiểm-chứng). Không xác minh được thì kiểm chứng lại, không so sánh commit bằng nhau. Kiểm tra lại đầu vào không lộ đề, chốt snapshot/hash; không sửa code hoặc số dòng lúc chạy. |
 | 4. Chạy AI/Slither | S04 → provider và Docker | AI nhận request độc lập mỗi lượt; Slither chạy song song trên cùng code. Lưu input, output gốc, attempts, metadata, thời gian và usage trước khi đọc/chấm. |
 | 5. Đọc, chấm và review | S05 | Đọc định dạng output, chuẩn hóa tên lỗi, ghép một-một theo loại lỗi + contract/hàm + vị trí ±2 dòng. Điểm chính xét High/Medium; phần chưa rõ và cảnh báo phụ chuyển review. |
 | 6. Xem và xuất kết quả | S01 → S06 | Đọc kết quả đã lưu, tổng hợp theo đề/mức/loại lỗi/severity, đặt AI cạnh Slither. Điểm chính thức của đề chỉ có khi hết `pending_review`. |
@@ -88,7 +88,7 @@ Nếu review xác nhận lỗi thật ngoài đáp án, người làm đề bổ
 
 | Tình huống | Xử lý theo tài liệu hiện tại |
 | --- | --- |
-| Sai schema, input chưa sạch, test fail hoặc thiếu kiểm chứng đúng commit | S02/S03 báo lỗi; S04 chặn đánh giá đến khi đủ điều kiện. Đề vẫn mang `official` không đủ để bỏ qua kiểm chứng đúng phiên bản. |
+| Sai schema, input chưa sạch, test fail hoặc chưa xác nhận được hiệu lực bằng chứng | S02/S03 báo lỗi; S04 chặn đánh giá đến khi đủ điều kiện. Nếu không xác minh được thì kiểm chứng lại: pass lưu bản mới, fail chưa chạy. Không sửa commit của bằng chứng cũ hoặc bỏ qua fail mới bằng một bản pass cũ. |
 | Không có nội dung do API/kết nối, timeout hoặc rỗng | S04 thử lại tối đa ba lần sau lần đầu, cùng lượt và cấu hình. Hết bốn lần gửi ghi `no_response`; S05 sinh FN cho mỗi lỗi High/Medium, tính lượt hỏng và tiếp tục lượt sau nếu còn quota. |
 | Có nội dung nhưng sai định dạng cả lượt | S05 ghi `invalid_format`, giữ nguyên bản gốc, chấm như không có cảnh báo và sinh FN. Không hỏi AI sửa JSON hoặc chạy bù. Phần tử thiếu trường xử lý theo quy trình parser, không mặc nhiên làm hỏng cả lượt. |
 | Hết quota/ngân sách | S04 dừng gửi, ghi phần chưa chạy và đợt `incomplete`; không đổi model/tài khoản/billing. Lượt đã thực hiện vẫn chấm; lượt chưa gửi không sinh FN/`no_response`, không tính là lượt hỏng. |
@@ -103,7 +103,7 @@ Chạy tiếp trong cùng đợt chỉ khi giữ nguyên cấu hình và snapsho
 | Đề và đáp án chính | `benchmark/level-N/<task_id>/` trên Git: `task.sol`, `description.md`, `answer_key.json`, `reference/`. Hệ thống chỉ đọc. |
 | Bằng chứng kiểm chứng | `results/verification/<task_id>/<task-commit>/<thời-gian-chạy>/`: `result.json`, `forge.log`; giữ từng lần chạy, kể cả fail. |
 | Bằng chứng từng lượt đánh giá | `results/<batch-id>/<model-slug>/<task_id>/run-<n>/`: snapshot `input/`, `metadata.json`, `run_<n>.json` khi có nội dung, log khi lỗi/retry và response provider nếu có. |
-| Dữ liệu phân tích và báo cáo | Findings, kết quả chấm/review và CSV trong đợt kết quả, tách khỏi bản phản hồi gốc. Tên/schema chưa được nguồn quy định cụ thể cần chốt khi triển khai. |
+| Dữ liệu phân tích và báo cáo | Findings, kết quả chấm/review và CSV trong đợt kết quả, tách khỏi bản phản hồi gốc. Slither chốt `slither-output.json` cho bản gốc và `findings.json` cho dữ liệu chuẩn hóa; schema/tên file review, findings AI và lịch sử chấm còn cần chốt khi triển khai. |
 
 Chi tiết cây thư mục và trường dữ liệu theo [MVP mục 7](mvp-specification.md#7-đầu-ra) và [quy trình lưu kết quả](../evaluation/execution-protocol.md#6-lưu-và-bàn-giao-kết-quả). Tài liệu/template nằm trên nhánh từ `documentation`; kết quả chạy thực tế theo các ticket đánh giá trên nhánh từ `dev`.
 
@@ -111,7 +111,7 @@ Ba thông tin phiên bản không thay thế nhau:
 
 | Trường | Ý nghĩa |
 | --- | --- |
-| `task_commit` | Commit gần nhất có sửa thư mục đề, dùng đối chiếu kiểm chứng; `result.json` lưu mã đầy đủ, đường dẫn dùng mã ngắn. Commit không liên quan đến đề không làm mất hiệu lực kiểm chứng. |
+| `task_commit` | Trong `Verification`/`result.json`: commit nguồn đầy đủ thực sự dùng khi kiểm chứng, đường dẫn dùng mã ngắn; không tự đổi theo commit hiện tại. Trong `Task`: commit nguồn khi nhập đề. Hai giá trị không được so bằng nhau để tự động cho phép chạy. |
 | `benchmark_revision` | Commit đầy đủ của kho đề khớp snapshot thực sự gửi AI/Slither; giữ nguyên khi chấm lại phản hồi cũ. |
 | `answer_key_revision` | Commit đầy đủ chứa đáp án dùng chấm; có thể thay đổi sau review khi chấm lại, đồng thời giữ lịch sử kết quả cũ. |
 
@@ -119,11 +119,21 @@ Metadata còn ghi model ID/phiên bản trả về, prompt/protocol, cấu hình
 
 ## 7. Ranh giới dữ liệu gửi AI
 
-S02 cấp riêng code/mô tả cho S04, cấp đáp án cho S05. Hàm tạo input bên trong S04 chỉ nhận prompt chung, `description.md` và `task.sol`; adapter nhận payload đã chốt và cấu hình API. Metadata cần điều phối không được trộn vào payload.
+S02 đọc đáp án rồi tạo đối tượng riêng theo danh sách trường cho phép: metadata chỉ có `task_id`, `status`, `task_commit`, kèm code/mô tả cho S04; không truyền nguyên `answer_key.json`, `vulnerabilities`, `reference/` hoặc quyền đọc đáp án. Đáp án cấp riêng cho S05. [Ví dụ giao diện và payload](component-diagram.md#ví-dụ-giao-diện-s02--s04-và-payload-ai) thể hiện metadata giữ nội bộ, chỉ prompt/code/mô tả đi vào request AI. Hàm tạo input bên trong S04 chỉ nhận prompt chung, `description.md` và `task.sol`; adapter nhận payload đã chốt và cấu hình API. Metadata cần điều phối không được trộn vào payload.
 
 AI chỉ thấy prompt chuẩn hóa, code và 2–3 câu mô tả chức năng. Không gửi đáp án, test, bản sửa, `reference/`, comment, đường dẫn/mã đề, độ khó/severity, bảng mã lỗi, log kiểm chứng/Slither hoặc kết quả lượt trước. Tên AI thấy phải trung tính; code và mô tả dùng cùng bản cho mọi lượt/model của đề. Chi tiết theo [checklist không lộ đề](../benchmark-description/input-disclosure-checklist.md).
 
 Adapter không nhận quyền đọc repo hay kho kết quả và không bật công cụ đọc file cho AI. Chưa có cơ chế sandbox agent trong MVP; ranh giới giao diện hàm và payload phải được kiểm tra khi triển khai, sơ đồ không tự chứng minh đã cách ly filesystem. API key chỉ dùng xác thực, không xuất hiện trong nội dung AI, request đã lưu, metadata hoặc log.
+
+### Truy vết kiểm chứng trước mỗi đợt
+
+Người chạy ghi commit nguồn đã kiểm chứng, revision hiện tại, đường dẫn `result.json`/`forge.log`, người/ngày và kết luận đối chiếu vào ghi chú kiểm tra đầu vào, được `input_review_evidence` tham chiếu. Chỉ đổi status/reviewer/ghi chú không tự làm mất hiệu lực; đổi mô tả cần review đầu vào AI. Code/test, danh sách exploit_test, cấu hình hoặc dependency thay đổi thì phải xét lại kiểm chứng. Squash/rebase chỉ đổi ID không tự buộc chạy lại nếu đối chiếu được nội dung; commit sai/không tìm được, thiếu bằng chứng hoặc không chắc thì kiểm chứng lại. Không thêm fingerprint hay manifest kiểm chứng. [MVP mục 7.5](mvp-specification.md#75-kết-quả-kiểm-chứng) là định nghĩa chính.
+
+### Output Slither và trạng thái lượt
+
+S04 lưu `slither-output.json` nguyên bản tại `results/<batch-id>/slither/<task_id>/run-1/`. S05 đọc `results.detectors`, quy đổi `check` thành loại lỗi, `impact` thành severity, giữ `confidence` làm thông tin phụ; lấy vị trí có căn cứ từ phần tử/source mapping và lưu riêng `findings.json`. Không mặc định chọn dòng đầu hàm; phần chưa quy đổi được chuyển review. Slither phân tích thành công với mảng detector rỗng khác với lỗi biên dịch/thực thi/output không đọc được: lỗi ghi metadata/log và chưa chấm, không sinh findings rỗng hoặc FN thay thế. Quy ước file, metadata, ví dụ lệnh/output và xử lý lỗi theo [quy trình Slither](../evaluation/execution-protocol.md#chạy-slither).
+
+[Bảng ánh xạ trạng thái](../evaluation/execution-protocol.md#ánh-xạ-trạng-thái-lượt-chạy) quy định `ok` ↔ `content_received`/`valid`, `invalid_format` ↔ `content_received`/`invalid`, `no_response` ↔ `no_response`/`not_checked`. `ok` không có nghĩa TP; chưa parse là trạng thái trung gian, lượt chưa gửi vì quota không là no_response. Lỗi công cụ Slither không ép thành lỗi phản hồi AI.
 
 ## 8. Kết quả đầu ra và nguyên tắc tổng hợp
 
@@ -140,7 +150,7 @@ Các lựa chọn dưới đây theo tài liệu hiện tại, vẫn chịu tr�
 | Lựa chọn | Mục đích | Tham chiếu |
 | --- | --- | --- |
 | Sáu module logic, CLI và lưu file | Phù hợp giai đoạn script, đủ đầu vào/đầu ra mà chưa đưa hạ tầng web vào MVP. | Component, đặc tả MVP, góp ý giảng viên. |
-| Tách trạng thái review và bằng chứng kiểm chứng | Trạng thái do người quyết định; bản ghi máy theo commit giúp chặn bản đề chưa đạt. | MVP UC-02 và mục 7.5; ERD. |
+| Tách trạng thái review và bằng chứng kiểm chứng | Trạng thái do reviewer quyết định; người chạy đối chiếu bằng chứng pass với bản hiện tại, không yêu cầu commit ID bằng nhau. Thiếu bằng chứng hoặc không chắc thì chạy lại. | MVP UC-02 và mục 7.5; ERD. |
 | Tách input AI khỏi đáp án | Đáp án chỉ phục vụ chấm/review; giữ tính công bằng của thí nghiệm. | MVP mục 8–9; checklist không lộ đề. |
 | Lưu output gốc riêng với findings/kết quả chấm | Cho phép xem lại parser, review và chấm lại mà không mất bằng chứng hay gọi lại AI. | Quy trình chạy; luật chấm. |
 | Cùng snapshot, cùng prompt, lượt độc lập và metadata có phiên bản | Truy vết điều kiện đánh giá và kiểm tra lại việc so sánh. | Quy trình chạy; mẫu metadata. |
@@ -149,19 +159,19 @@ Các lựa chọn dưới đây theo tài liệu hiện tại, vẫn chịu tr�
 
 ### Với giảng viên và nhóm
 
-Các mục dưới đây là câu hỏi đề xuất để review, chưa phải yêu cầu mới đã chốt.
+Q1 ghi hướng nhóm đã thống nhất theo trao đổi cho lần cập nhật này; thay đổi tài liệu vẫn cần review trên PR. Q2/Q3 tiếp tục là câu hỏi đề xuất, chưa phải kết luận của giảng viên.
 
 | Mã | Câu hỏi | Ảnh hưởng thiết kế |
 | --- | --- | --- |
-| Q1 | Kiểm chứng theo commit cả thư mục đề có cần chạy lại sau thay đổi chỉ ở `status`, reviewer hoặc ghi chú không? Hiện quy tắc commit thư mục sẽ yêu cầu bằng chứng đúng commit mới. | Giữ quy tắc hiện tại cho đến khi thống nhất; nếu muốn tái sử dụng phải chốt tiêu chí/hash phụ thuộc kiểm chứng, không tự bỏ qua commit khác. |
+| Q1 — nhóm đã thống nhất hướng xử lý | Dùng xác nhận thủ công hiệu lực bằng chứng theo MVP mục 7.5, thay yêu cầu khớp commit tuyệt đối. | Đề phải `official`; đối chiếu thay đổi ảnh hưởng kiểm chứng. Không xác minh được thì test lại; pass lưu bản ghi mới cùng commit nguồn thực tế, fail chưa đánh giá. Chưa coi là phê duyệt của giảng viên. |
 | Q2 | Xác nhận giới hạn MVP single prompt, một model cấu hình sẵn, CLI và bộ cấy lỗi để sau đã đủ cho mốc nghiệm thu kiến trúc sơ khởi chưa? | Phạm vi component hiện tại và thứ tự mở rộng. |
 | Q3 | Các định nghĩa báo cáo trong luật chấm dự thảo, gồm “một lượt tìm được mọi lỗi High/Medium” và chi phí trên đề tìm đúng ít nhất một lượt, đã phù hợp để trả lời câu hỏi nghiên cứu chưa? | Cách trình bày độ ổn định/chi phí; chưa tự đổi công thức của luật chấm. |
 
 ### Với nhóm trước khi triển khai
 
-- Chốt giao diện cấp dữ liệu của S02/S04 để hàm tạo payload và adapter không nhận cả package chứa đáp án.
-- Chốt ánh xạ tên trạng thái giữa ERD, metadata và CSV; các trạng thái đợt ngoài `incomplete` còn mở trong ERD. Không tự thêm enum vào schema đáp án.
-- Chốt tên/schema file findings, review và lịch sử chấm lại; cách lưu dữ liệu nhập đề. Giữ nguyên metadata/CSV đã quy định và phản hồi gốc.
+- Review giao diện S02/S04 theo danh sách trường cho phép ở mục 7 và ví dụ component; kiểm tra khi hiện thực rằng adapter không nhận package chứa đáp án.
+- Review [bảng ánh xạ trạng thái lượt](../evaluation/execution-protocol.md#ánh-xạ-trạng-thái-lượt-chạy) đã bổ sung; trạng thái đợt ngoài `incomplete` vẫn còn mở trong ERD. Không tự thêm enum vào schema đáp án.
+- Slither đã có tên output/findings và quy tắc chuẩn hóa. Tiếp tục chốt schema/tên file findings AI, review, lịch sử chấm lại và cách lưu dữ liệu nhập đề; giữ metadata/CSV hiện có và phản hồi gốc.
 - Nếu bật hướng agent về sau, chốt sandbox và mô hình `RunStep`; chưa triển khai trong MVP hiện tại.
 
 ## 11. Đối chiếu đầu ra SCRUM-36 và review

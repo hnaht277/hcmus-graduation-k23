@@ -21,7 +21,7 @@ Cấu hình được mô tả tại mục 2 của quy trình để người ch�
 - [x] Ghi model ID chính xác và cấu hình chạy tại mục 2 của quy trình.
 - [x] Chạy thử prompt audit trên mẫu riêng, nhận JSON hợp lệ; phạm vi kiểm tra ghi trong notes.
 - [ ] Các thành viên kiểm tra API trên project dự kiến dùng và xác nhận Free Tier/quota.
-- [ ] Các đề được phân công chạy chính thức có `status: official` **và** bản ghi kiểm chứng gần nhất ở `task_commit` hiện tại là `pass`; đã đối chiếu `result.json` và `forge.log` trong `results/verification/<task_id>/<task-commit>/<thời-gian-chạy>/` theo [đặc tả MVP, mục 7.5](../architecture/mvp-specification.md#75-kết-quả-kiểm-chứng). Mọi test phải pass trong Docker theo image/lệnh chuẩn ở `benchmark/README.md` trên `dev`. Người review đổi trạng thái theo [quy ước mục 3.6](../benchmark-conventions/answer-schema-and-severity-matrix.md#36-trạng-thái-đề-status); ghi chú trong `reference/notes.md` không thay thế bản ghi kiểm chứng đúng commit.
+- [ ] Các đề được phân công có `status: official`; người chạy đã xác nhận bằng chứng pass còn hiệu lực theo [MVP mục 7.5](../architecture/mvp-specification.md#75-kết-quả-kiểm-chứng), đối chiếu code/test/cấu hình/dependency và ghi commit đã test, revision hiện tại, bằng chứng, người/ngày, kết luận vào ghi chú được `input_review_evidence` tham chiếu. Thiếu bằng chứng, commit sai/không truy xuất được hoặc không chắc thì kiểm chứng lại; pass lưu bản ghi mới, fail chưa chạy đánh giá. Không yêu cầu khớp commit tuyệt đối và không dùng bản pass cũ bỏ qua fail mới.
 - [ ] Nhóm duyệt model, cấu hình, ba lượt độc lập/đề, thử lại và cách lưu input/output, metadata.
 - [ ] Ghi ngày duyệt thực tế, phiên bản và kết luận review; bổ sung link PR/Jira khi có và khi được yêu cầu.
 

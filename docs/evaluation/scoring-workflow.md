@@ -15,14 +15,17 @@ Tài liệu chi tiết liên quan:
 
 ```mermaid
 flowchart TD
-    START(["Bắt đầu"]) --> STEP1["1. Kiểm chứng đề (Foundry trong Docker)"]
+    START(["Bắt đầu"]) --> EVIDENCE["1. Người chạy xem bằng chứng pass và đối chiếu thay đổi"]
+    EVIDENCE --> D_REUSE{"Xác nhận bằng chứng còn hiệu lực?"}
+    D_REUSE -->|"Có"| D_ELIGIBLE
+    D_REUSE -->|"Không, thiếu hoặc không chắc"| STEP1["Kiểm chứng lại bằng Foundry trong Docker"]
     STEP1 --> SAVE_VERIFY["Lưu result.json và forge.log theo task_commit trong results/verification/"]
     SAVE_VERIFY --> D_FORGE{"Forge test xanh?"}
     D_FORGE -->|"Không"| REJECT_BANK["Chưa vào kho, trả về người soạn sửa"]
     REJECT_BANK --> END_BLOCK(["Dừng đề"])
     D_FORGE -->|"Có"| IN_BANK["Đề đạt kiểm chứng; người review quyết định status trên Git"]
-    IN_BANK --> D_ELIGIBLE{"status official và lần kiểm chứng gần nhất đúng task_commit là pass?"}
-    D_ELIGIBLE -->|"Không"| BLOCK_ELIGIBLE["Chặn đánh giá, yêu cầu review hoặc kiểm chứng lại"]
+    IN_BANK --> D_ELIGIBLE{"Đề official và người chạy xác nhận bằng chứng pass còn hiệu lực?"}
+    D_ELIGIBLE -->|"Không"| BLOCK_ELIGIBLE["Chặn đánh giá, yêu cầu review hoặc kiểm chứng lại và lưu bản ghi mới"]
     BLOCK_ELIGIBLE --> END_BLOCK
 
     D_ELIGIBLE -->|"Có"| STEP2["2. Kiểm tra lại đề sạch (không comment/SPDX/NatSpec, tên task.sol, checklist không lộ đề — không sửa file)"]
@@ -56,7 +59,9 @@ flowchart TD
     D_PARSE -->|"Có"| PARSED["Lưu danh sách cảnh báo tách biệt với phản hồi gốc"]
     PARSED --> STEP5
 
-    SLITHER --> SLITHER_NORM["Lọc cảnh báo High/Medium, chuẩn hóa findings"]
+    SLITHER --> D_SLITHER{"Slither phân tích thành công và output hợp lệ?"}
+    D_SLITHER -->|"Không"| SLITHER_ERROR["Ghi log lỗi, chưa chấm Slither, không sinh findings rỗng hay FN"]
+    D_SLITHER -->|"Có"| SLITHER_NORM["Lưu output gốc, chuẩn hóa findings, tách cảnh báo phụ để review"]
     SLITHER_NORM --> STEP5
 
     STEP5["5. Chấm điểm: đối chiếu đáp án và rà soát thủ công"] --> D_MORE_RUNS{"Còn lượt chưa chạy?"}
@@ -80,9 +85,17 @@ sequenceDiagram
     Note over NCV,RUN: Bước 1 - Kết quả Foundry lưu riêng trong results/verification/ theo task_commit, người review đổi status trên Git
 
     NCV->>RUN: Khởi chạy đợt đánh giá
-    RUN->>RUN: Kiểm tra status official và bản ghi kiểm chứng gần nhất ở task_commit hiện tại là pass
-    break Thiếu điều kiện review hoặc kiểm chứng đúng phiên bản
-        RUN-->>NCV: Chặn cả AI và Slither, yêu cầu review hoặc kiểm chứng lại
+    NCV->>NCV: Xem bằng chứng pass, commit nguồn và đối chiếu code, test, cấu hình, dependency
+    alt Thiếu bằng chứng, commit sai hoặc không chắc tính tương đương
+        NCV->>NCV: Kiểm chứng lại, lưu bản ghi mới cùng task_commit thực tế và log
+    end
+    opt Bằng chứng pass đã được xác nhận còn hiệu lực
+        NCV->>RUN: Xác nhận cho phép chạy, tham chiếu input_review_evidence
+    end
+    Note over NCV,RUN: Kiểm chứng lại fail thì không xác nhận và chưa được đánh giá
+    RUN->>RUN: Kiểm tra đề official và đã có xác nhận của người chạy
+    break Đề chưa official hoặc người chạy chưa xác nhận bằng chứng pass còn hiệu lực
+        RUN-->>NCV: Chặn AI và Slither, kiểm chứng lại nếu không xác minh được, lưu bản ghi mới
     end
     RUN->>RUN: Bước 2 - Kiểm tra lại đề sạch (không còn comment/SPDX/NatSpec, tên task.sol, chạy lại checklist, không sửa file)
 
@@ -119,8 +132,13 @@ sequenceDiagram
             end
         and Bước 3b - Slither chạy song song (1 lượt/đề)
             RUN->>SLI: Chạy Slither trên cùng snapshot input/task.sol
-            SLI-->>RUN: Trả cảnh báo phân tích tĩnh, phiên bản Slither và câu lệnh chạy
-            RUN->>SCO: Lưu slither/run-1 và chuyển cảnh báo High/Medium đã chuẩn hóa
+            SLI-->>RUN: Trả JSON gốc hoặc lỗi thực thi, phiên bản và câu lệnh chạy
+            alt Slither phân tích thành công và output hợp lệ
+                RUN->>PRS: Lưu slither-output.json và chuẩn hóa riêng thành findings.json
+                PRS->>SCO: Chuyển findings và phần cần review
+            else Lỗi biên dịch, thực thi hoặc output không đọc được
+                RUN-->>NCV: Ghi metadata và log lỗi, chưa chấm Slither, không sinh findings rỗng hoặc FN
+            end
         end
 
         SCO->>SCO: Bước 5 - Đối chiếu answer_key.json (đúng loại, đúng hàm, sai số ±2 dòng)
@@ -133,11 +151,11 @@ sequenceDiagram
 
 ## 3. Chi tiết từng bước
 
-### Bước 1. Kiểm chứng đề trước khi vào kho
+### Bước 1. Kiểm chứng đề và xác nhận hiệu lực trước đánh giá
 
-- **Tác nhân:** Người soạn đề, người review chéo (người quản lý kho đề), Foundry (Docker).
-- **Đầu vào:** Thư mục đề ở trạng thái `reviewed` gồm `task.sol`, `description.md`, `answer_key.json` và `reference/` (có `exploit_test` cho mọi lỗi).
-- **Đầu ra:** Mỗi lần kiểm chứng, kể cả fail, lưu `result.json` và `forge.log` riêng tại `results/verification/<task_id>/<task-commit>/<thời-gian-chạy>/`, theo [đặc tả MVP, mục 7.5](../architecture/mvp-specification.md#75-kết-quả-kiểm-chứng). Bản ghi chứa kết quả từng `exploit_test`, commit đầy đủ của thư mục đề, môi trường và thời gian chạy; không ghi đè lần trước. Hệ thống không tự đổi `status`. Người review dựa trên bằng chứng để đổi `reviewed` → `official`, hoặc yêu cầu sửa khi test fail. `reference/notes.md` có thể ghi nhận xét và tham chiếu bản ghi, không thay thế kết quả kiểm chứng do máy tạo.
+- **Tác nhân:** Người soạn đề, reviewer, người chạy đánh giá và Foundry (Docker). Trước đợt chạy, có thể dùng lại bằng chứng pass sau đối chiếu theo MVP mục 7.5; không xác minh được thì kiểm chứng lại. Đây là quy trình thủ công.
+- **Đầu vào:** Thư mục đề ở trạng thái `reviewed` (hoặc `official` khi cần kiểm chứng lại trước đánh giá) gồm `task.sol`, `description.md`, `answer_key.json` và `reference/` (có `exploit_test` cho mọi lỗi).
+- **Đầu ra:** Mỗi lần kiểm chứng, kể cả fail, lưu `result.json` và `forge.log` riêng tại `results/verification/<task_id>/<task-commit>/<thời-gian-chạy>/`, theo [đặc tả MVP, mục 7.5](../architecture/mvp-specification.md#75-kết-quả-kiểm-chứng). Bản ghi chứa kết quả từng `exploit_test`, commit nguồn đầy đủ thực sự dùng khi test, môi trường và thời gian chạy; không ghi đè lần trước. Hệ thống không tự đổi `status`. Người review dựa trên bằng chứng để đổi `reviewed` → `official`, hoặc yêu cầu sửa khi test fail. `reference/notes.md` có thể ghi nhận xét và tham chiếu bản ghi, không thay thế kết quả kiểm chứng do máy tạo.
 - **Tài liệu chi tiết:** [Quy ước trạng thái đề, mục 3.6](../benchmark-conventions/answer-schema-and-severity-matrix.md#36-trạng-thái-đề-status), [Đặc tả MVP — UC-02](../architecture/mvp-specification.md#43-uc-02-kiểm-chứng-đề).
 
 ### Bước 2. Kiểm tra lại đề sạch trước khi gửi cho AI
@@ -145,7 +163,7 @@ sequenceDiagram
 `[ĐX]` Bước xác minh bắt buộc trước khi gửi đề sang AI và Slither để đảm bảo không lộ đề trên đúng bản đầu vào thực tế, **không chỉnh sửa mã nguồn lúc chạy** (vì `task.sol` đã được bỏ comment ngay từ khâu soạn đề và số dòng trong `answer_key.json` được tính trên chính file đó).
 
 - **Tác nhân:** Nghiên cứu viên (người chạy), Runner.
-- **Đầu vào:** Đề có `status: official` (không do người chạy soạn/chuyển), lần kiểm chứng gần nhất ở `task_commit` hiện tại là `pass`, và [prompt chuẩn](evaluation-prompt.md). `task_commit` là commit gần nhất có sửa thư mục đề, không phải commit mới nhất của `dev`. Thiếu bản ghi đúng commit hoặc lần gần nhất fail thì chặn cả AI và Slither, yêu cầu kiểm chứng lại dù đề vẫn là `official`.
+- **Đầu vào:** Đề có `status: official` (không do người chạy soạn/chuyển), bằng chứng pass được người chạy xác nhận còn hiệu lực theo [MVP mục 7.5](../architecture/mvp-specification.md#75-kết-quả-kiểm-chứng), và [prompt chuẩn](evaluation-prompt.md). `task_commit` giữ commit đã test; không cần bằng commit hiện tại. Ghi đối chiếu vào `input_review_evidence`; không xác minh được thì kiểm chứng lại, fail chưa chạy AI/Slither.
 - **Đầu ra:** Xác nhận đầu vào sạch (không còn comment `//`, `/* ... */`, NatSpec hay dòng SPDX; file tên `task.sol`; đạt lại [checklist không lộ đề](../benchmark-description/input-disclosure-checklist.md)) và gói snapshot nguyên bản (`input/task.sol`, `input/description.md`, `input/prompt.txt`, `request-manifest.json`, `request.json`, mã SHA-256) kèm bản ghi kiểm tra nội bộ. Nếu không đạt, **chặn đề** và trả về người soạn đề sửa, cập nhật lại số dòng đáp án rồi kiểm chứng lại trước khi chạy.
 - **Tài liệu chi tiết:** [Quy trình chạy — mục 3 (Đóng gói đầu vào)](execution-protocol.md#3-đóng-gói-đầu-vào), [Checklist đầu vào không lộ đề](../benchmark-description/input-disclosure-checklist.md).
 
@@ -157,7 +175,7 @@ sequenceDiagram
 - **Đầu vào:** Snapshot đầu vào đã làm sạch từ bước 2 và cấu hình đợt chạy (model, số lượt `[BB]` 3–5 lượt/đề — pilot dùng 3 lượt, giới hạn ngân sách/quota).
 - **Đầu ra:**
   - **Nhánh AI:** thư mục từng lượt `results/<batch-id>/<model-slug>/<task_id>/run-<n>/` chứa phản hồi thô `run_<n>.json` (khi có nội dung), `metadata.json` và `run-<n>-log.md` (khi có lỗi/thử lại). Nếu hết ngân sách hoặc quota thì dừng gửi, ghi danh sách đề/lượt chưa chạy vào nhật ký đợt và đánh dấu đợt `incomplete`; không chấm phần chưa chạy. Nếu thử lại đủ 3 lần vẫn không có nội dung thì ghi `no_response`, sinh một `FN` cho mỗi lỗi High/Medium trong đáp án, tính lượt này vào tổng số lượt và số lượt hỏng, tiếp tục lượt sau nếu còn ngân sách/quota.
-  - **Nhánh Slither:** 1 lượt tất định tại `results/<batch-id>/slither/<task_id>/run-1/`, lưu kết quả gốc cùng phiên bản Slither và câu lệnh chạy trong `metadata.json`.
+  - **Nhánh Slither:** 1 lượt tất định tại `results/<batch-id>/slither/<task_id>/run-1/`, lưu `slither-output.json`, `findings.json` khi chuẩn hóa được, phiên bản/lệnh/mã thoát trong metadata/log theo [quy trình Slither](execution-protocol.md#chạy-slither). Lỗi công cụ không thay bằng findings rỗng hay FN.
 - **Tài liệu chi tiết:** [Quy trình chạy — mục 4 (Thực hiện ba lượt độc lập)](execution-protocol.md#4-thực-hiện-ba-lượt-độc-lập), [Chạy Slither](execution-protocol.md#chạy-slither), [mục 5 (Không phản hồi và thử lại)](execution-protocol.md#5-không-phản-hồi-và-thử-lại), [Hết ngân sách hoặc quota](execution-protocol.md#hết-ngân-sách-hoặc-quota), [mục 6 (Lưu và bàn giao kết quả)](execution-protocol.md#6-lưu-và-bàn-giao-kết-quả).
 
 ### Bước 4. Đọc phản hồi thành danh sách cảnh báo
