@@ -329,7 +329,7 @@ Thầy yêu cầu mỗi lần chạy lưu đủ model và phiên bản model, pr
 
 ### 7.3. Kết quả chấm
 
-Mỗi phát hiện, mỗi lỗi `FN`, mỗi lượt `invalid_format` và mỗi lượt `no_response` là một dòng theo cột của [bảng chấm chung](../evaluation/examples/sample-scoring.csv): `task_id`, `model`, `run_number`, `vuln_type`, `function`, `line`, `result`, `reason`, `reviewer`. Mã `result` và `reason` theo [bảng mã chấm điểm](../evaluation/scoring-codes.md).
+Mỗi phát hiện, mỗi lỗi `FN`, mỗi lượt `invalid_format` và mỗi lượt `no_response` là một dòng theo cột của [bảng chấm chung](../evaluation/examples/sample-scoring.csv): `task_id`, `model`, `run_number`, `vuln_type`, `contract`, `function`, `line`, `result`, `reason`, `reviewer`. Mã `result` và `reason` theo [bảng mã chấm điểm](../evaluation/scoring-codes.md).
 
 `[ĐX]` Một lượt hỏng có đúng một dòng trạng thái (`invalid_format` hoặc `no_response`) và một dòng `FN` cho mỗi lỗi High/Medium trong đáp án. Dòng trạng thái không cộng thêm vào số cảnh báo; lượt vẫn tính vào tổng số lượt. Lượt chưa chạy do hết ngân sách/quota không có dòng chấm.
 

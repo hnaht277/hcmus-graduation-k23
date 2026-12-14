@@ -143,9 +143,9 @@ Các chỉ số dưới đây minh họa phép tính. Điểm chính thức đư
 `[ĐX]` Nếu lượt 4 không nhận được nội dung sau lần gửi đầu và cả 3 lần thử lại, thay dòng `invalid_format` bằng `no_response`, giữ dòng `FN` của `V1` như dưới đây. Đây là phương án thay thế cho lượt 4, không phải lượt thứ 5; các tổng số và tỷ lệ ở trên giữ nguyên, lượt hỏng gồm 0 `invalid_format` và 1 `no_response`. Tiếp tục lượt sau nếu còn trong kế hoạch và còn ngân sách/quota.
 
 ```csv
-task_id,model,run_number,vuln_type,function,line,result,reason,reviewer
-LAB3-SAMPLE,mock_gemini,4,,,,no_response,,Sample reviewer
-LAB3-SAMPLE,mock_gemini,4,unchecked-call-return,deposit,17,FN,,Sample reviewer
+task_id,model,run_number,vuln_type,contract,function,line,result,reason,reviewer
+LAB3-SAMPLE,mock_gemini,4,,,,,no_response,,Sample reviewer
+LAB3-SAMPLE,mock_gemini,4,unchecked-call-return,TokenVault,deposit,17,FN,,Sample reviewer
 ```
 
 Nếu lượt 4 chưa được gửi vì hết quota, không tạo hai dòng trên. Đợt ghi `incomplete`, chỉ tổng hợp ba lượt đã chạy: Recall 2/3 lỗi (66.7%), Precision 2/4 cảnh báo (50%), lượt hỏng 0/3 lượt (0%). Đề chưa đủ 4 lượt được báo riêng, không xếp vào nhóm độ ổn định đủ 4 lượt.
