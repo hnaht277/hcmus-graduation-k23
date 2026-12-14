@@ -40,7 +40,7 @@ So với 5 module trong [tổng quan đề tài](../project-overview.md):
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | 1. Kho mẫu lỗi   | Nhập đề theo quy ước, kiểm tra cấu trúc và schema; liệt kê, lọc đề theo mức độ khó, loại lỗi, mức nghiêm trọng bằng CLI          | Giao diện web duyệt và xem code, đáp án, test (T4)                                                                           |
 | 2. Bộ cấy lỗi    | Không có                                                                                                                         | Toàn bộ (T3)                                                                                                                 |
-| 3. Bộ kiểm chứng | Chạy `exploit_test` bằng Foundry trong Docker, lưu kết quả và log vào `results/verification/`; chỉ đề đạt mới vào kho và được chạy đánh giá | Kiểm chứng đề mức 4 có Foundry project riêng                                                                                 |
+| 3. Bộ kiểm chứng | Chạy `exploit_test` bằng Foundry trong Docker, lưu kết quả và log vào `results/verification/`; chỉ đề `official` có lần kiểm chứng pass ở commit hiện tại mới vào kho đề và được chạy đánh giá | Kiểm chứng đề mức 4 có Foundry project riêng                                                                                 |
 | 4. Bộ đánh giá   | Chế độ hỏi một lần; một model cấu hình sẵn; 3-5 lượt mỗi đề; chạy Slither; ghi token và chi phí mỗi lượt; tự ghép cặp theo luật chấm; hàng chờ rà soát thủ công | Chọn model, nhập API key, đặt ngân sách trên giao diện; nhiều model; chế độ AI tự đọc (Harness, agent) |
 | 5. Dashboard     | Tính điểm theo lượt, theo đề, theo mức độ khó và mức nghiêm trọng; so với Slither; xuất CSV và bảng tóm tắt trên terminal        | Dashboard web (T4): biểu đồ, xem phát hiện của AI cạnh đáp án có tô sáng dòng code; xuất PDF; chế độ luyện tập cho người học |
 
@@ -49,7 +49,7 @@ So với 5 module trong [tổng quan đề tài](../project-overview.md):
 | Giới hạn            | Trong MVP                                                                                                                       |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | Loại đề             | Đề một file `task.sol` (mức 1-3). Đề mức 4 nhiều file (`task/`, `dependencies.md`) để sau, vì cần Foundry project riêng. |
-| Nguồn kho đề        | `[ĐX]` Thư mục `benchmark/` trên branch `dev`. Git là nơi lưu chính; hệ thống chỉ đọc, không ghi ngược vào kho đề.              |
+| Nguồn đề            | `[ĐX]` Thư mục `benchmark/` trên branch `dev`. Git là nơi lưu chính; hệ thống chỉ đọc, không ghi ngược vào `benchmark/`. Kho đề là danh sách đề được chạy, định nghĩa ở đầu mục 4. |
 | Ngôn ngữ đầu vào AI | Tiếng Anh cho prompt và mô tả, theo [checklist đầu vào AI](../benchmark-description/input-disclosure-checklist.md).             |
 | Người dùng          | `[ĐX]` Nhóm dùng nội bộ, chưa có đăng nhập và phân quyền.                                                                       |
 | Giao diện           | Chưa có web frontend. Mọi use case chạy bằng CLI, kết quả lưu thành file JSON và CSV. Web làm ở T4.                      |
@@ -60,12 +60,16 @@ So với 5 module trong [tổng quan đề tài](../project-overview.md):
 | -------------------- | -------------- | ------------------------------------------------------------------------------- |
 | Nghiên cứu viên      | Chính `[BB]`   | Chạy đánh giá AI và Slither, rà soát cảnh báo, xem và xuất kết quả              |
 | Đội audit            | Chính `[BB]`   | Duyệt kho đề, xem kết quả theo loại lỗi và mức độ khó để biết model nào phù hợp |
-| Người quản lý kho đề (người ra đề) | Nội bộ | Thành viên nhóm soạn đề, đưa đề vào kho và chạy kiểm chứng; review đề và rà soát cảnh báo |
+| Người quản lý kho đề (người ra đề) | Nội bộ | Thành viên nhóm soạn đề, đưa đề vào `benchmark/` trên `dev` và chạy kiểm chứng; review đề và rà soát cảnh báo |
 | Người học            | Phụ `[BB]`     | Ngoài MVP                                                                       |
 | Nhà cung cấp AI      | Hệ thống ngoài | Nhận dữ liệu đầu vào qua API, trả phản hồi                                      |
 | Foundry, Slither     | Công cụ        | Chạy trong Docker để kiểm chứng đề và để so sánh                                |
 
 ## 4. Use case
+
+Cách chia use case giống [sơ đồ use case](../erd-usecase/use-case.md): 5 use case trong MVP, đặt theo việc người dùng làm. Các bước bên trong như chạy Slither, làm sạch đề hay chấm tự động nằm trong luồng chính của use case chứa chúng, không tách thành use case riêng. Actor chỉ gồm người dùng; hệ thống không phải actor.
+
+**Kho đề** là danh sách đề hệ thống cho phép chạy đánh giá: đề có `status: official` **và** lần kiểm chứng gần nhất ở commit hiện tại của thư mục đề là pass (mục 7.5). Thư mục `benchmark/` trên branch `dev` chỉ là nơi lưu mã nguồn đề; đề đã merge vào `dev` chưa chắc đã ở trong kho đề.
 
 ### 4.1. Tổng quan
 
@@ -78,46 +82,40 @@ flowchart LR
     TOOL[["Foundry, Slither (Docker)"]]
 
     subgraph MVP["Hệ thống (MVP)"]
-        UC1["UC-01 Nhập đề vào kho"]
-        UC2["UC-02 Kiểm chứng đề"]
-        UC3["UC-03 Duyệt và xem đề"]
-        UC4["UC-04 Chạy đánh giá AI"]
-        UC5["UC-05 Chạy Slither"]
-        UC6["UC-06 Chấm và rà soát cảnh báo"]
-        UC7["UC-07 Xem và xuất kết quả"]
+        UC1["UC-01 Kiểm tra và kiểm chứng đề"]
+        UC2["UC-02 Xem đề và kết quả kiểm chứng"]
+        UC3["UC-03 Chạy AI và Slither giải đề, chấm điểm"]
+        UC4["UC-04 Review thủ công kết quả"]
+        UC5["UC-05 Xem báo cáo, so sánh model, xuất CSV/PDF"]
     end
 
     QL --- UC1
     QL --- UC2
-    QL --- UC3
-    QL --- UC6
+    QL --- UC4
+    NCV --- UC2
     NCV --- UC3
     NCV --- UC4
     NCV --- UC5
-    NCV --- UC6
-    NCV --- UC7
-    AUD --- UC3
-    AUD --- UC7
-    UC2 --- TOOL
-    UC5 --- TOOL
-    UC4 --- AIP
+    AUD --- UC2
+    AUD --- UC5
+    UC1 --- TOOL
+    UC3 --- TOOL
+    UC3 --- AIP
 ```
 
-| ID    | Use case                 | Actor                               | Tóm tắt                                                               |
-| ----- | ------------------------ | ----------------------------------- | --------------------------------------------------------------------- |
-| UC-01 | Nhập đề vào kho          | Người quản lý kho đề                | Đọc thư mục đề, kiểm tra cấu trúc, schema và các lỗi lộ đề dễ thấy    |
-| UC-02 | Kiểm chứng đề            | Người quản lý kho đề                | Chạy test Foundry để chứng minh lỗi có thật; đạt thì đề vào kho       |
-| UC-03 | Duyệt và xem đề          | Nghiên cứu viên, đội audit, quản lý | Lọc và xem đề, đáp án, test, kết quả kiểm chứng                       |
-| UC-04 | Chạy đánh giá AI         | Nghiên cứu viên                     | Gửi đề cho model 3-5 lượt, lưu nguyên văn phản hồi                    |
-| UC-05 | Chạy Slither             | Nghiên cứu viên                     | Chạy Slither trên đúng `task.sol` AI nhận, giữ cảnh báo High/Medium   |
-| UC-06 | Chấm và rà soát cảnh báo | Hệ thống, nghiên cứu viên, quản lý  | Tự ghép cặp theo luật chấm, đưa cảnh báo chưa rõ vào hàng chờ rà soát |
-| UC-07 | Xem và xuất kết quả      | Nghiên cứu viên, đội audit          | Xem điểm theo lượt, đề, mức độ khó, mức nghiêm trọng; so với Slither  |
+| ID    | Use case                                 | Actor                                   | Tóm tắt                                                                                                       |
+| ----- | ---------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| UC-01 | Kiểm tra và kiểm chứng đề                | Người quản lý kho đề                    | Kiểm tra cấu trúc, schema và các lỗi lộ đề dễ thấy; chạy test Foundry để chứng minh lỗi có thật; lưu bản ghi kiểm chứng |
+| UC-02 | Xem đề và kết quả kiểm chứng             | Nghiên cứu viên, đội audit, người quản lý kho đề | Lọc và xem đề, đáp án, test, kết quả kiểm chứng                                                       |
+| UC-03 | Chạy AI và Slither giải đề, chấm điểm    | Nghiên cứu viên                         | Gửi đề cho model 3-5 lượt, chạy Slither trên cùng `task.sol`, tự ghép cặp theo luật chấm, đưa cảnh báo chưa rõ vào hàng chờ rà soát |
+| UC-04 | Review thủ công kết quả                  | Nghiên cứu viên, người quản lý kho đề   | Chốt từng cảnh báo trong hàng chờ rà soát, của cả AI và Slither                                              |
+| UC-05 | Xem báo cáo, so sánh model, xuất CSV/PDF | Nghiên cứu viên, đội audit              | Xem điểm theo lượt, đề, mức độ khó, mức nghiêm trọng; so với Slither; xuất CSV                                |
 
-### 4.2. UC-01. Nhập đề vào kho
+### 4.2. UC-01. Kiểm tra và kiểm chứng đề
 
 **Actor:** Người quản lý kho đề.
 
-**Tiền điều kiện:** Đề đã được merge vào `dev` theo [mục 8 quy ước](../benchmark-conventions/naming-and-folder-structure.md#8-branch-và-merge-đề).
+**Tiền điều kiện:** Đề đã được merge vào `dev` theo [mục 8 quy ước](../benchmark-conventions/naming-and-folder-structure.md#8-branch-và-merge-đề); `exploit_test` trỏ tới file test trong `reference/`.
 
 **Luồng chính:**
 
@@ -125,47 +123,35 @@ flowchart LR
 2. Hệ thống kiểm tra cấu trúc: có đủ `task.sol`, `description.md`, `answer_key.json`, `reference/`; tên thư mục trùng `task_id`; thư mục `level-N` khớp `difficulty`.
 3. Hệ thống kiểm tra `answer_key.json` theo [JSON Schema v1.0](../benchmark-conventions/schema/answer_key.schema.json).
 4. Hệ thống kiểm tra tự động những điểm kiểm tra được của checklist: `task.sol` không còn comment; `description.md` có 2-3 câu; mọi file trong `task_files` tồn tại; `line_start`, `line_end` nằm trong số dòng của file.
-5. Hệ thống lưu đề cùng `status` lấy từ `answer_key.json` và commit Git của thư mục đề.
+5. Hệ thống ghi nhận đề cùng `status` lấy từ `answer_key.json` và commit Git của thư mục đề.
+6. Hệ thống chạy `forge test --match-path "level-N/<task_id>/*"` trong container Docker có Foundry và `solc 0.8.24`, theo `foundry.toml` chung của kho.
+7. Với mỗi lỗi, test phải cho thấy tấn công thành công trên `task.sol` (bản AI nhận) và trên bản gốc, thất bại trên bản sửa, theo [mục 5.1 quy ước](../benchmark-conventions/naming-and-folder-structure.md#51-nội-dung-file-test).
+8. Hệ thống lưu kết quả từng `exploit_test`, log, phiên bản Foundry và solc, kèm commit Git của thư mục đề, vào `results/verification/` (mục 7.5). Mỗi lần chạy là một bản ghi mới, không ghi đè lần trước.
 
 **Ngoại lệ:**
 
-- Sai cấu trúc, sai schema hoặc `task.sol` còn comment: từ chối nhập, báo rõ file và trường bị sai.
+- Sai cấu trúc, sai schema hoặc `task.sol` còn comment: dừng ở bước đó, báo rõ file và trường bị sai, không chạy test.
 - Tên contract, hàm, biến chứa từ dễ gợi ý lỗi (`Vulnerable`, `unsafe`, `Fixed`, `noCheck`...): cảnh báo nhưng không chặn. Danh sách từ khóa không thay được bước review chéo.
+- Build lỗi hoặc test fail: bản ghi kiểm chứng là `fail`, kèm log lỗi để người ra đề sửa. Đề không vào kho đề.
 
-**Kết quả:** Đề được ghi nhận ở trạng thái chờ kiểm chứng, kèm `status` (`draft`, `reviewed` hoặc `official`). Đề chỉ được tính là trong kho sau khi đạt UC-02.
+**Kết quả:** Đề có một bản ghi kiểm chứng mới. Hệ thống không tự sửa `status` trong `answer_key.json`; người review dựa vào bản ghi kiểm chứng này để đổi sang `official` qua PR, theo [mục 3.6 schema đáp án](../benchmark-conventions/answer-schema-and-severity-matrix.md). `status` là quyết định của người review, còn bản ghi kiểm chứng là bằng chứng do máy tạo; hai thứ lưu riêng. Đề chỉ vào kho đề khi đủ cả hai điều kiện ở đầu mục 4. Nhờ vậy đề đã `official` nhưng sau đó bị sửa, hoặc chạy trên bản Foundry khác mà test fail lại, sẽ bị chặn trước khi gửi AI.
 
-### 4.3. UC-02. Kiểm chứng đề
-
-**Actor:** Người quản lý kho đề.
-
-**Tiền điều kiện:** Đề đã nhập (UC-01); `exploit_test` trỏ tới file test trong `reference/`.
-
-**Luồng chính:**
-
-1. Hệ thống chạy `forge test --match-path "level-N/<task_id>/*"` trong container Docker có Foundry và `solc 0.8.24`, theo `foundry.toml` chung của kho.
-2. Test phải cho thấy tấn công thành công trên bản gốc và thất bại trên bản sửa.
-3. Hệ thống lưu kết quả từng `exploit_test`, log, phiên bản Foundry và solc, kèm commit Git của thư mục đề, vào `results/verification/` (mục 7.5). Mỗi lần chạy là một bản ghi mới, không ghi đè lần trước.
-
-**Ngoại lệ:** Build lỗi hoặc test fail: đề không vào kho, giữ trạng thái chờ kiểm chứng kèm log lỗi để người ra đề sửa.
-
-**Kết quả:** Forge test xanh thì đề vào kho. Hệ thống không tự sửa `status` trong `answer_key.json`; người review dựa vào bản ghi kiểm chứng này để đổi sang `official` qua PR, theo [mục 3.6 schema đáp án](../benchmark-conventions/answer-schema-and-severity-matrix.md). `status` là quyết định của người review, còn bản ghi kiểm chứng là bằng chứng do máy tạo; hai thứ lưu riêng. Đề chỉ được chạy ở UC-04, UC-05 khi có `status: official` **và** lần kiểm chứng gần nhất ở commit hiện tại của thư mục đề là pass. Nhờ vậy đề đã `official` nhưng sau đó bị sửa, hoặc chạy trên bản Foundry khác mà test fail lại, sẽ bị chặn trước khi gửi AI.
-
-### 4.4. UC-03. Duyệt và xem đề
+### 4.3. UC-02. Xem đề và kết quả kiểm chứng
 
 **Actor:** Nghiên cứu viên, đội audit, người quản lý kho đề.
 
 **Luồng chính:**
 
-1. Người dùng lọc đề trong kho theo `difficulty`, `vuln_type`, `task_severity`, `source`, `status`. Người quản lý kho đề xem thêm được các đề đang chờ kiểm chứng.
+1. Người dùng lọc đề trong kho đề theo `difficulty`, `vuln_type`, `task_severity`, `source`, `status`. Người quản lý kho đề xem thêm được các đề chưa vào kho đề (chưa `official` hoặc chưa có lần kiểm chứng pass ở commit hiện tại).
 2. Người dùng mở một đề để xem `task.sol`, `description.md`, `answer_key.json`, các file trong `reference/` và kết quả kiểm chứng.
 
 **Ghi chú:** Ở MVP, người dùng lọc đề bằng CLI rồi mở file trong repo; giao diện web cho use case này làm ở T4. Đây là phần dành cho người, nên được xem đáp án. Ranh giới "không lộ đề" chỉ áp dụng cho dữ liệu gửi AI (mục 8, mục 9).
 
-### 4.5. UC-04. Chạy đánh giá AI
+### 4.4. UC-03. Chạy AI và Slither giải đề, chấm điểm
 
 **Actor:** Nghiên cứu viên.
 
-**Tiền điều kiện:** Đề `official` và lần kiểm chứng gần nhất ở commit hiện tại của thư mục đề là pass (mục 7.5); prompt chuẩn hóa đã chốt và có số phiên bản (SCRUM-19); model và cấu hình đã khai báo sẵn (mục 5.2).
+**Tiền điều kiện:** Đề nằm trong kho đề (đầu mục 4); prompt chuẩn hóa đã chốt và có số phiên bản (SCRUM-19); model và cấu hình đã khai báo sẵn (mục 5.2).
 
 Luồng tổng thể 5 bước cùng sơ đồ hoạt động và sơ đồ tuần tự chuẩn xem tại [luồng chấm điểm](../evaluation/scoring-workflow.md).
 
@@ -173,10 +159,13 @@ Luồng tổng thể 5 bước cùng sơ đồ hoạt động và sơ đồ tu�
 
 1. Nghiên cứu viên chọn một đề hoặc một nhóm đề và số lượt chạy: `[BB]` 3-5 lượt mỗi đề. Đợt pilot dùng 3 lượt theo quy trình chạy của SCRUM-19.
 2. Làm sạch đề trước khi gửi: hệ thống kiểm tra lại `task.sol` không còn comment, tên file gửi AI là `task.sol`, và dữ liệu chỉ gồm các phần cho phép ở mục 6 (C-01, C-05). Không đạt thì dừng đề đó và báo người ra đề.
-3. Với mỗi lượt, hệ thống tạo dữ liệu đầu vào mới theo mục 6 và gửi qua lớp adapter thành một request độc lập, không kèm lịch sử hội thoại. Slither chạy song song trên cùng đề (UC-05).
-4. Hệ thống lưu snapshot đầu vào, nguyên văn phản hồi và metadata của lượt (mục 7.2).
-5. Hệ thống đọc phản hồi theo [định dạng phản hồi AI](../evaluation/scoring-rules.md#định-dạng-phản-hồi-ai) thành danh sách cảnh báo (`findings`). Không hỏi lại AI để sửa JSON và không chạy bù.
-6. Lượt chuyển sang UC-06.
+3. Với mỗi lượt, hệ thống tạo dữ liệu đầu vào mới theo mục 6 và gửi qua lớp adapter thành một request độc lập, không kèm lịch sử hội thoại.
+4. Song song với các lượt AI, hệ thống chạy Slither trong Docker trên đúng file `task.sol` gửi cho AI. `[ĐX]` Slither cho kết quả giống nhau mỗi lần chạy, nên mỗi đề chạy 1 lượt và ghi kèm phiên bản Slither.
+5. Hệ thống lưu snapshot đầu vào, nguyên văn phản hồi và metadata của lượt (mục 7.2).
+6. Hệ thống đọc phản hồi AI theo [định dạng phản hồi AI](../evaluation/scoring-rules.md#định-dạng-phản-hồi-ai) thành danh sách cảnh báo (`findings`). Không hỏi lại AI để sửa JSON và không chạy bù. Cảnh báo Slither ở mọi mức được chuyển về cùng định dạng `findings`: detector quy đổi sang mã loại lỗi theo bảng 1.2 của quy ước đáp án; `contract`, `function`, `line` lấy từ source mapping của cảnh báo. Kết quả Slither được chấm như một lượt của "model" `slither`.
+7. Hệ thống quy đổi `vuln_type` của từng phát hiện về mã chuẩn qua cột "Tên gọi khác" của bảng mã loại lỗi. Tên chưa quy đổi được ghi `pending_review`.
+8. Hệ thống ghép cặp phát hiện với lỗi trong đáp án theo [mục 2 luật chấm](../evaluation/scoring-rules.md#2-đối-chiếu-phát-hiện-với-đáp-án) (đúng loại lỗi, đúng hàm trong đúng contract, dòng lệch tối đa ±2) và ghi `result`, `reason` theo [bảng mã chấm điểm](../evaluation/scoring-codes.md).
+9. `[BB]` Cảnh báo High/Medium của AI và Slither được tính vào điểm chính. Cảnh báo High/Medium chưa khớp đáp án và mọi cảnh báo Low/Informational, của cả AI và Slither, vào hàng chờ rà soát (UC-04).
 
 **Ngoại lệ:**
 
@@ -186,38 +175,24 @@ Luồng tổng thể 5 bước cùng sơ đồ hoạt động và sơ đồ tu�
 
 `[ĐX]` Lượt hỏng (`invalid_format`, `no_response`) tính là bỏ sót: sinh một `FN` cho mỗi lỗi High/Medium trong đáp án, vẫn tính vào tổng số lượt và ghi riêng số lượt hỏng theo model. Model vẫn có trong bảng tổng hợp theo [luật chấm](../evaluation/scoring-rules.md). Lượt chưa gửi do hết ngân sách/quota không tính là lượt hỏng.
 
-**Kết quả:** Mỗi đề có đủ số lượt đã chạy, mỗi lượt có thư mục kết quả riêng.
+**Kết quả:** Mỗi đề có đủ số lượt đã chạy, mỗi lượt có thư mục kết quả riêng và các dòng chấm; cảnh báo chưa kết luận được nằm trong hàng chờ rà soát của UC-04.
 
-### 4.6. UC-05. Chạy Slither
+### 4.5. UC-04. Review thủ công kết quả
 
-**Actor:** Nghiên cứu viên.
+**Actor:** Nghiên cứu viên hoặc người quản lý kho đề.
 
-**Tiền điều kiện:** Như UC-04.
-
-**Luồng chính:**
-
-1. Hệ thống chạy Slither trong Docker trên đúng file `task.sol` gửi cho AI, song song với UC-04.
-2. `[BB]` Chỉ giữ cảnh báo có impact High hoặc Medium.
-3. Hệ thống chuyển mỗi cảnh báo về cùng định dạng `findings` của AI: detector quy đổi sang mã loại lỗi theo bảng 1.2 của quy ước đáp án; `contract`, `function`, `line` lấy từ source mapping của cảnh báo.
-4. Kết quả chuyển sang UC-06 như một lượt của "model" `slither`.
-
-**Ghi chú:** `[ĐX]` Slither cho kết quả giống nhau mỗi lần chạy, nên mỗi đề chạy 1 lượt và ghi kèm phiên bản Slither.
-
-### 4.7. UC-06. Chấm và rà soát cảnh báo
-
-**Actor:** Hệ thống (chấm tự động); nghiên cứu viên hoặc người quản lý kho đề (rà soát).
+**Tiền điều kiện:** Lượt đã được chấm tự động ở UC-03 và hàng chờ rà soát còn cảnh báo.
 
 **Luồng chính:**
 
-1. Hệ thống quy đổi `vuln_type` của từng phát hiện về mã chuẩn qua cột "Tên gọi khác" của bảng mã loại lỗi. Tên chưa quy đổi được ghi `pending_review`.
-2. Hệ thống ghép cặp phát hiện với lỗi trong đáp án theo [mục 2 luật chấm](../evaluation/scoring-rules.md#2-đối-chiếu-phát-hiện-với-đáp-án) (đúng loại lỗi, đúng hàm trong đúng contract, dòng lệch tối đa ±2) và ghi `result`, `reason` theo [bảng mã chấm điểm](../evaluation/scoring-codes.md).
-3. Cảnh báo High/Medium chưa khớp và cảnh báo Low/Informational vào hàng chờ rà soát.
-4. Người rà soát chốt từng cảnh báo: `FP`, `excluded`, hoặc xác nhận là lỗi thật chưa có trong đáp án.
-5. Lỗi thật được bổ sung vào `answer_key.json` qua PR (`found_by: "ai:<model>"`). Đề mức 2 thì xét chuyển lên mức 3. Sau đó hệ thống chấm lại mọi lượt đã lưu của đề theo phiên bản đáp án mới.
+1. Người rà soát xem hàng chờ: cảnh báo High/Medium chưa khớp đáp án, cảnh báo Low/Informational và phát hiện có `vuln_type` chưa quy đổi được (`pending_review`), của cả AI và Slither.
+2. Người rà soát đối chiếu từng cảnh báo với code và đáp án.
+3. Người rà soát chốt từng cảnh báo: `FP`, `excluded`, hoặc xác nhận là lỗi thật chưa có trong đáp án.
+4. Lỗi thật được bổ sung vào `answer_key.json` qua PR (`found_by: "ai:<model>"`). Đề mức 2 thì xét chuyển lên mức 3. Sau đó hệ thống chấm lại mọi lượt đã lưu của đề theo phiên bản đáp án mới.
 
-**Kết quả:** Điểm chính thức chỉ được tổng hợp khi đề không còn cảnh báo `pending_review`.
+**Kết quả:** Điểm chính thức chỉ được tổng hợp khi đề không còn cảnh báo `pending_review`. Cảnh báo Low/Informational đã rà soát được thống kê riêng (mục 7.4).
 
-### 4.8. UC-07. Xem và xuất kết quả
+### 4.6. UC-05. Xem báo cáo, so sánh model, xuất CSV/PDF
 
 **Actor:** Nghiên cứu viên, đội audit.
 
@@ -228,7 +203,7 @@ Luồng tổng thể 5 bước cùng sơ đồ hoạt động và sơ đồ tu�
 3. Xem tổng hợp theo mức độ khó, loại lỗi (Recall theo đáp án) và mức nghiêm trọng, đặt AI cạnh Slither, theo [mục 4 luật chấm](../evaluation/scoring-rules.md#4-tính-và-tổng-hợp-điểm).
 4. Xuất CSV đúng các cột của [bảng chấm chung](../evaluation/examples/sample-scoring.csv).
 
-**Ghi chú:** Ở MVP, các bước 1-3 là bảng tóm tắt in ra terminal và file CSV. Dashboard web có biểu đồ và tô sáng dòng code làm ở T4.
+**Ghi chú:** Ở MVP, các bước 1-3 là bảng tóm tắt in ra terminal và file CSV. MVP chỉ chạy một model nên chỉ so AI với Slither; so sánh nhiều model và xuất PDF làm sau MVP. Dashboard web có biểu đồ và tô sáng dòng code làm ở T4.
 
 ## 5. Đầu vào hệ thống
 
@@ -241,7 +216,7 @@ Mỗi đề là một thư mục theo [quy ước đặt tên và thư mục](..
 | `task.sol`        | Có       | Gửi cho AI, chạy Slither, đối chiếu số dòng khi chấm            |
 | `description.md`  | Có       | Gửi cho AI                                                      |
 | `answer_key.json` | Có       | Lọc, thống kê, chấm điểm. Không bao giờ gửi AI                  |
-| `reference/`      | Có       | Kiểm chứng (UC-02), cho người xem (UC-03). Không bao giờ gửi AI |
+| `reference/`      | Có       | Kiểm chứng (UC-01), cho người xem (UC-02). Không bao giờ gửi AI |
 
 Đề mức 4 có thêm `dependencies.md` (tên và version thư viện ngoài, AI được thấy) theo [mục 7 quy ước](../benchmark-conventions/naming-and-folder-structure.md#7-đề-mức-4-nhiều-file). MVP chưa nhận đề mức 4 (mục 2.2) nên chưa dùng file này.
 
@@ -315,7 +290,7 @@ results/<batch-id>/<model-slug>/<task_id>/run-<n>/
 | -------------------------- | ------------------------------------------------------------------------------------ |
 | `requested_model_id`, `configuration` | Biết chính xác model và cấu hình của lượt                                 |
 | `prompt_version`, `protocol_version`  | Biết lượt chạy theo phiên bản prompt và quy trình nào                     |
-| `benchmark_revision`       | Commit Git đầy đủ của kho đề khớp với snapshot đầu vào đã gửi AI/Slither              |
+| `benchmark_revision`       | Commit Git đầy đủ của `benchmark/` trên `dev` khớp với snapshot đầu vào đã gửi AI/Slither              |
 | `answer_key_revision`      | Biết lượt được chấm theo phiên bản đáp án nào, để chấm lại khi đáp án thay đổi        |
 | `artifacts.*.sha256`       | Kiểm tra mọi lượt, mọi model của cùng đề nhận cùng một đầu vào                        |
 | `attempts`                 | Ghi từng lần gửi, kể cả các lần thử lại khi không nhận được nội dung                  |
@@ -346,13 +321,13 @@ Theo góp ý của thầy, báo cáo không chỉ ra một con số chung mà ch
 | Lượt hỏng            | Số lượt `invalid_format` + `no_response` / tổng lượt đã thực hiện theo model, ví dụ 2/30 lượt (6.7%); ghi thêm số lượt từng loại |
 | Chi phí              | `[ĐX]` Tổng chi phí model trong đợt / số đề tìm đúng ít nhất một lượt; báo thêm token / cùng số đề. Không tìm được đề thì N/A; pilot Free Tier có chi phí tiền bằng 0 |
 | So sánh              | AI và Slither đặt cạnh nhau trên cùng các chỉ số                                                                      |
-| Cảnh báo phụ         | Số cảnh báo Low/Informational và kết quả rà soát                                                                       |
+| Cảnh báo phụ         | Số cảnh báo Low/Informational của AI và Slither, kết quả rà soát                                                                       |
 
 `[ĐX]` Recall = `Σ TP / Σ (TP + FN)`, Precision = `Σ TP / Σ (TP + FP)` trong phạm vi báo cáo; cộng dồn rồi chia, không lấy trung bình từng lượt. Lượt hỏng đóng góp `FN`; Precision chỉ là `N/A` khi cả phạm vi không có cảnh báo được tính điểm. Recall theo `vuln_type` và severity trong đáp án; Precision theo severity AI báo. Quy tắc số đếm kèm phần trăm, độ ổn định, chi phí và dữ liệu thiếu theo [mục 4 luật chấm](../evaluation/scoring-rules.md#4-tính-và-tổng-hợp-điểm).
 
 ### 7.5. Kết quả kiểm chứng
 
-`[ĐX]` Mỗi lần chạy UC-02 lưu một thư mục riêng trong `results/`, cùng branch với kết quả chạy AI nhưng tách khỏi thư mục các đợt:
+`[ĐX]` Mỗi lần kiểm chứng ở UC-01 lưu một thư mục riêng trong `results/`, cùng branch với kết quả chạy AI nhưng tách khỏi thư mục các đợt:
 
 ```text
 results/verification/<task_id>/<task-commit>/<thời-gian-chạy>/
@@ -388,12 +363,12 @@ Kết quả kiểm chứng gắn với đề và commit, không gắn với đ�
 | Phản hồi và bản ghi các lượt trước     | **Không** | Không   | Có      | Có         | `results/<batch-id>/` trên branch từ `dev` |
 | Bảng chấm CSV, báo cáo                 | **Không** | Không   | Có      | Có         | Cùng đợt kết quả, lưu riêng với bản gốc   |
 
-"Bộ chấm" là phần chấm tự động của UC-06. "Người dùng" là nghiên cứu viên, đội audit và người quản lý kho đề.
+"Bộ chấm" là phần chấm tự động trong UC-03. "Người dùng" là nghiên cứu viên, đội audit và người quản lý kho đề.
 
 ### 8.2. Quy tắc lưu đáp án
 
 - `answer_key.json` trong thư mục đề trên `dev` là bản chính duy nhất, có lịch sử qua Git. Mọi dòng chấm truy được về một phiên bản đáp án qua `answer_key_revision` trong metadata của lượt.
-- Đáp án chỉ được sửa qua PR, không sửa trong lúc đang chạy đánh giá. Sửa xong thì chấm lại mọi lượt của đề (UC-06 bước 5).
+- Đáp án chỉ được sửa qua PR, không sửa trong lúc đang chạy đánh giá. Sửa xong thì chấm lại mọi lượt của đề (UC-04 bước 4).
 - `[ĐX]` Trong app, phần tạo dữ liệu gửi AI chỉ nhận nội dung `task.sol` và `description.md`. Lớp adapter gọi AI không có quyền đọc đáp án hay `reference/`. Cách tách module cụ thể thuộc tài liệu kiến trúc ([SCRUM-36](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-36)).
 
 ## 9. Ràng buộc "không lộ đề" ở mức hệ thống

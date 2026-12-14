@@ -130,7 +130,7 @@ sequenceDiagram
 - **Tác nhân:** Người soạn đề, người review chéo (người quản lý kho đề), Foundry (Docker).
 - **Đầu vào:** Thư mục đề ở trạng thái `reviewed` gồm `task.sol`, `description.md`, `answer_key.json` và `reference/` (có `exploit_test` cho mọi lỗi).
 - **Đầu ra:** Bản ghi chạy `forge test` xanh trong `reference/notes.md` và trạng thái `status: official` cho phép đề vào kho; nếu test fail thì đề không vào kho và chuyển `changes_requested` để người soạn sửa.
-- **Tài liệu chi tiết:** [Quy ước trạng thái đề, mục 3.6](../benchmark-conventions/answer-schema-and-severity-matrix.md#36-trạng-thái-đề-status), [Đặc tả MVP — UC-02](../architecture/mvp-specification.md#43-uc-02-kiểm-chứng-đề).
+- **Tài liệu chi tiết:** [Quy ước trạng thái đề, mục 3.6](../benchmark-conventions/answer-schema-and-severity-matrix.md#36-trạng-thái-đề-status), [Đặc tả MVP — UC-01](../architecture/mvp-specification.md#42-uc-01-kiểm-tra-và-kiểm-chứng-đề).
 
 ### Bước 2. Kiểm tra lại đề sạch trước khi gửi cho AI
 
