@@ -159,7 +159,7 @@ Nguồn: [đặc tả MVP](../../docs/architecture/mvp-specification.md), [SCRUM
 | Cụm            | Entity                                          | Quan hệ chính                                                                                                                                          |
 | -------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 1. Kho đề      | `Task`, `TaskFile`, `Vulnerability`, `VulnType` | `Task` gồm 1..N `TaskFile` và 1..N `Vulnerability`; mỗi `Vulnerability` thuộc 1 `VulnType`; đề gốc có 0..N biến thể (`Task` – `Task`)                  |
-| 1b. Kiểm chứng | `Verification`, `VerificationTest`              | `Task` có 0..N `Verification`, mỗi lần chạy là bản ghi mới gắn với `task_commit`; mỗi test ứng với `exploit_test` của 1 lỗi                            |
+| 1b. Kiểm chứng | `Verification`, `VerificationTest`              | `Task` có 0..N `Verification`, mỗi lần chạy là bản ghi mới gắn với phiên bản đề (`task_version`); mỗi test ứng với `exploit_test` của 1 lỗi                            |
 | 2. Chạy        | `Evaluator`, `EvaluationJob`, `Run`, `RunStep`  | `Evaluator` (model AI hoặc Slither) tham gia 0..N đợt; mỗi đợt gồm 1..N `Run`, mỗi `Run` giải 1 `Task`; `RunStep` chỉ cho chế độ agent                 |
 | 3. Chấm        | `Finding`, `MatchResult`, `ManualReview`        | `Run` đọc ra 0..N `Finding`; `MatchResult` là một dòng chấm TP/FP/FN đối chiếu `Finding` với `Vulnerability`; mỗi `Finding` có tối đa 1 `ManualReview` |
 
@@ -182,7 +182,7 @@ Nguồn: [đặc tả MVP](../../docs/architecture/mvp-specification.md), [SCRUM
 
 Luồng phụ (hết ngân sách/quota, sai định dạng, không phản hồi) ghi trong mô tả use case, không vẽ thành use case riêng. Hệ thống không tự đổi `status` của đề: bản ghi kiểm chứng do máy tạo, `status` do người review đổi trên Git.
 
-**Điểm còn mở:** `RunStep` chờ xác nhận (O6, chế độ agent); FK và cách lưu attribute `json` chốt ở bước logical design.
+**Điểm còn mở:** `RunStep` chờ xác nhận (O6, chế độ agent); FK và cách lưu attribute `json` chốt ở bước logical design. Phiên bản đề ghi chung là `task_version`, `answer_key_version`; ở MVP là commit Git, cách lưu khi chuyển sang DB chờ thầy xác nhận (mục 5).
 
 Nguồn: [ERD](../../docs/erd-usecase/ERD-diagram.md), [hình ERD](../../docs/erd-usecase/ERD.png), [use case](../../docs/erd-usecase/use-case.md), [hình use case](../../docs/erd-usecase/useCase.png).
 
@@ -216,11 +216,12 @@ Quy trình hiện mô tả `gemini-3.8-flash`, thinking MEDIUM, tối đa 8192 o
 
 ## 5. Câu hỏi cần thầy xác nhận
 
-| Câu hỏi                                                                                                                                                                                                                                                                           | Kết luận từ câu trả lời của giảng viên |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| **Ranh giới Mức 2:** giữ nguyên logic nghiệp vụ hay được đổi logic miễn cùng loại lỗi? ( `level-2-boundary.md`)                                                                                                                                                                   |                                        |
-| **Q1–Q3 kiến trúc:** hiệu lực kiểm chứng khi chỉ sửa metadata; giới hạn MVP; định nghĩa độ ổn định/chi phí. ([Mục 10 kiến trúc](https://github.com/hnaht277/hcmus-graduation-k23/blob/0ab2df2ecdf27632b7eaf828f952391a44dcb90d/docs/architecture/initial-system-architecture.md)) |                                        |
-| **[Câu hỏi bổ sung của từng thành viên]**                                                                                                                                                                                                                                         |                                        |
+| Câu hỏi                                                                                                                                                                                                                                                                                                                                                                                                | Kết luận từ câu trả lời của giảng viên |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
+| **Ranh giới Mức 2:** giữ nguyên logic nghiệp vụ hay được đổi logic miễn cùng loại lỗi? ( `level-2-boundary.md`)                                                                                                                                                                                                                                                                                        |                                        |
+| **Q1–Q3 kiến trúc:** hiệu lực kiểm chứng khi chỉ sửa metadata; giới hạn MVP; định nghĩa độ ổn định/chi phí. ([Mục 10 kiến trúc](https://github.com/hnaht277/hcmus-graduation-k23/blob/0ab2df2ecdf27632b7eaf828f952391a44dcb90d/docs/architecture/initial-system-architecture.md))                                                                                                                      |                                        |
+| **Phiên bản đề:** MVP dùng commit Git làm phiên bản đề. Cách này khó xử lý trong một số trường hợp: chỉ đổi `status`, hoặc squash/rebase khi merge, cũng làm đổi commit và lần kiểm chứng cũ mất hiệu lực. Hướng đề xuất: soạn và review đề trên Git, đề `official` thì nhập vào DB, phiên bản là số tăng dần trong DB và chỉ tăng khi nội dung đề đổi. DB chỉ lưu bản hiện tại kèm commit nguồn lúc nhập; bản cũ xem lại trên Git theo commit đó, nên không lưu nội dung bản cũ trong DB. Hướng này có ổn không? |                                        |
+| **[Câu hỏi bổ sung của từng thành viên]**                                                                                                                                                                                                                                                                                                                                                              |                                        |
 
 ## 6. Minh chứng GitHub/Jira và tiến độ
 

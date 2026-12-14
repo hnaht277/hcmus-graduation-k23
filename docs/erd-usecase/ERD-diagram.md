@@ -13,7 +13,7 @@ erDiagram
         string reviewer "Người review chéo"
         enum status "draft / changes_requested / reviewed / official; người review đổi trên Git"
         date created_at "Ngày tạo"
-        string task_commit "Commit gần nhất có sửa thư mục đề, lưu khi nhập đề"
+        string task_version "Phiên bản hiện tại của đề, lưu khi nhập đề (MVP: commit gần nhất có sửa thư mục đề)"
     }
     TaskFile {
         string file_name PK "Partial key; đường dẫn file, vd: task.sol"
@@ -35,7 +35,7 @@ erDiagram
     }
     Verification {
         string verification_id PK "Mã lần kiểm chứng"
-        string task_commit "Commit gần nhất có sửa thư mục đề"
+        string task_version "Phiên bản đề đã kiểm chứng (MVP: task_commit)"
         enum result "pass khi mọi exploit_test pass, ngược lại fail"
         string foundry_version "Phiên bản Foundry"
         string solc_version "Phiên bản solc"
@@ -81,7 +81,7 @@ erDiagram
         text prompt_text "Nguyên văn prompt đã gửi"
         string protocol_version "Phiên bản quy trình chạy"
         json input_sha256 "SHA-256 từng file đầu vào; mọi lượt cùng đề phải giống nhau"
-        string benchmark_revision "Commit kho đề khớp đầu vào đã gửi; giữ nguyên khi chấm lại"
+        string task_version "Phiên bản đề đã gửi; giữ nguyên khi chấm lại (MVP: benchmark_revision)"
         text raw_output "Nguyên văn câu trả lời AI"
         text log "Nhật ký gửi / thử lại"
         int input_tokens "Token gửi đi"
@@ -111,7 +111,7 @@ erDiagram
         string match_id PK "Mã dòng chấm"
         enum result "TP / FP / FN / duplicate / pending_review / excluded"
         text reason "Mã lý do theo scoring-codes.md"
-        string answer_key_revision "Phiên bản đáp án dùng khi chấm; đổi khi chấm lại"
+        string answer_key_version "Phiên bản đáp án dùng khi chấm; đổi khi chấm lại (MVP: answer_key_revision)"
     }
     ManualReview {
         string review_id PK "Mã lần review"
@@ -160,13 +160,13 @@ Luồng dữ liệu: **Đề → Lượt chạy → Cảnh báo → Dòng chấm
 | Cụm              | Quan hệ                                                                                                                                                                                                                                                                                                                           |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1. Kho đề        | `Task` gồm 1..N `TaskFile` (file `.sol`) và 1..N `Vulnerability` (lỗi trong đáp án). Mỗi `Vulnerability` nằm trong đúng 1 `TaskFile` và thuộc 1 `VulnType`. Đề gốc biến đổi thành 0..N biến thể (`Task` – `Task`) |
-| 1b. Kiểm chứng   | `Task` có 0..N `Verification`; mỗi lần chạy là một bản ghi mới, gắn với `task_commit`, không ghi đè lần trước. Mỗi `Verification` gồm 1..N `VerificationTest`, mỗi test ứng với `exploit_test` của 1 `Vulnerability`. `status` do người review đổi, lưu riêng với bản ghi kiểm chứng. Đề chỉ được chạy khi `status = official` **và** `Verification` gần nhất ở commit hiện tại của thư mục đề là `pass` (`mvp-specification.md:151`) |
+| 1b. Kiểm chứng   | `Task` có 0..N `Verification`; mỗi lần chạy là một bản ghi mới, gắn với `task_version`, không ghi đè lần trước. Mỗi `Verification` gồm 1..N `VerificationTest`, mỗi test ứng với `exploit_test` của 1 `Vulnerability`. `status` do người review đổi, lưu riêng với bản ghi kiểm chứng. Đề chỉ được chạy khi `status = official` **và** `Verification` gần nhất ở phiên bản hiện tại của đề là `pass` (`mvp-specification.md:151`) |
 | 2. Chạy đánh giá | `Evaluator` (model AI hoặc Slither) tham gia 0..N `EvaluationJob` (đợt đánh giá). Mỗi đợt gồm 1..N `Run`, mỗi `Run` giải đúng 1 `Task`. Chế độ agent có thêm 0..N `RunStep`                                                                                                                                                       |
 | 3. Chấm          | `Run` đọc ra 0..N `Finding` (cảnh báo của AI); `Finding` quy đổi sang `VulnType` nếu khớp. `MatchResult` là một dòng chấm của 1 `Run`: `TP` có cả `Finding` lẫn `Vulnerability`, `FP` chỉ có `Finding`, `FN` chỉ có `Vulnerability`. Mỗi `Finding` có tối đa 1 `ManualReview`                                                     |
 
 ## Lưu dữ liệu ở đâu
 
-ERD ở mức conceptual, chưa gắn với cách lưu.
+ERD ở mức conceptual, chưa gắn với cách lưu. Các attribute `*_version` là khái niệm "phiên bản". Ở MVP, phiên bản là commit Git (tên trường trong `mvp-specification.md` ghi trong ngoặc); khi lưu DB sẽ chốt ở bước logical design.
 
 | Giai đoạn                       | Nơi lưu                                                                                                             |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
