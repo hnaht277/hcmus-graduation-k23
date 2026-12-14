@@ -160,13 +160,15 @@ Loại `duplicate`, `excluded`, cảnh báo phụ và dòng trạng thái khỏi
 
 `[ĐX]` Sau khi đối chiếu đáp án và các lượt đã chạy, agent xuất một CSV chấm cho đợt chạy theo các cột của bảng mẫu. Dùng mã chuẩn ở cột `vuln_type` khi đã quy đổi được. Điền `result` và `reason` theo [bảng mã chấm điểm](scoring-codes.md). Một lượt có thể có nhiều dòng, chẳng hạn một `TP` và một `FN`. Với `no_response`, agent tra nhật ký của lượt để xác nhận trước khi ghi dòng CSV. [Bảng chấm mẫu CSV](examples/sample-scoring.csv) · [Ví dụ chấm Lab 3 qua bốn lượt](examples/lab-3-scoring-example.md)
 
+Hai cột `contract` và `function` cùng xác định vị trí; dòng `FN` lấy `contract` từ đáp án.
+
 Ví dụ một dòng cần rà soát và một lượt hết số lần thử lại. Giả sử đáp án của `L1-003` có một lỗi High ở `deposit`, dòng 17; dòng `FN` lấy vị trí từ đáp án.
 
 ```csv
-task_id,model,run_number,vuln_type,function,line,result,reason,reviewer
-L1-003,gemini,2,missing event,deposit,16,pending_review,secondary_warning,
-L1-003,gemini,3,,,,no_response,,
-L1-003,gemini,3,unchecked-call-return,deposit,17,FN,,
+task_id,model,run_number,vuln_type,contract,function,line,result,reason,reviewer
+L1-003,gemini,2,missing event,TokenVault,deposit,16,pending_review,secondary_warning,
+L1-003,gemini,3,,,,,no_response,,
+L1-003,gemini,3,unchecked-call-return,TokenVault,deposit,17,FN,,
 ```
 
 Người dùng lọc `result = pending_review`, lấy `model`, `task_id` và `run_number` để mở đúng thư mục lượt, rồi đối chiếu phát hiện trong phản hồi gốc với bản đề và đáp án. Sau khi xác nhận, cập nhật `result`, `reason` và `reviewer` trong CSV. Nếu cần bổ sung lỗi vào đáp án, chấm lại các lượt của đề theo mục 3. Dùng CSV đã chốt để tính điểm theo mục 4.
