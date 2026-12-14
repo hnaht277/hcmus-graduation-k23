@@ -77,7 +77,7 @@ Activity/Sequence tại [luồng đánh giá](../evaluation/scoring-workflow.md)
 | --- | --- | --- |
 | 1. Nhập và tra cứu | S01 → S02 | Đọc package đã đưa vào `dev`, kiểm tra cấu trúc/schema và các mục checklist tự động kiểm tra được. Lỗi thì báo để người soạn sửa. |
 | 2. Kiểm chứng | S01 → S03 | Chạy Foundry/Docker trên test có sẵn, lưu kết quả và log mỗi lần. Người review dựa vào bằng chứng để quyết định `status` trên Git; hệ thống không tự đổi trạng thái. |
-| 3. Chuẩn bị đánh giá | S01 → S04, đọc S02 và kết quả S03 | Chỉ nhận đề `official` có bằng chứng pass được người chạy xác nhận còn hiệu lực theo [MVP mục 7.5](mvp-specification.md#75-kết-quả-kiểm-chứng). Không xác minh được thì kiểm chứng lại, không so sánh commit bằng nhau. Kiểm tra lại đầu vào không lộ đề, chốt snapshot/hash; không sửa code hoặc số dòng lúc chạy. |
+| 3. Chuẩn bị đánh giá | S01 → S04, đọc S02 và kết quả S03 | Chỉ nhận đề `official` có bằng chứng pass được người chạy xác nhận còn hiệu lực theo [MVP mục 7.5](mvp-specification.md#75-kết-quả-kiểm-chứng). Kiểm tra lại đầu vào không lộ đề, chốt snapshot/hash; không sửa code hoặc số dòng lúc chạy. |
 | 4. Chạy AI/Slither | S04 → provider và Docker | AI nhận request độc lập mỗi lượt; Slither chạy song song trên cùng code. Lưu input, output gốc, attempts, metadata, thời gian và usage trước khi đọc/chấm. |
 | 5. Đọc, chấm và review | S05 | Đọc định dạng output, chuẩn hóa tên lỗi, ghép một-một theo loại lỗi + contract/hàm + vị trí ±2 dòng. Điểm chính xét High/Medium; phần chưa rõ và cảnh báo phụ chuyển review. |
 | 6. Xem và xuất kết quả | S01 → S06 | Đọc kết quả đã lưu, tổng hợp theo đề/mức/loại lỗi/severity, đặt AI cạnh Slither. Điểm chính thức của đề chỉ có khi hết `pending_review`. |
@@ -88,7 +88,7 @@ Nếu review xác nhận lỗi thật ngoài đáp án, người làm đề bổ
 
 | Tình huống | Xử lý theo tài liệu hiện tại |
 | --- | --- |
-| Sai schema, input chưa sạch, test fail hoặc chưa xác nhận được hiệu lực bằng chứng | S02/S03 báo lỗi; S04 chặn đánh giá đến khi đủ điều kiện. Nếu không xác minh được thì kiểm chứng lại: pass lưu bản mới, fail chưa chạy. Không sửa commit của bằng chứng cũ hoặc bỏ qua fail mới bằng một bản pass cũ. |
+| Sai schema, input chưa sạch, test fail hoặc chưa xác nhận được hiệu lực bằng chứng | S02/S03 báo lỗi; xử lý ngoại lệ theo [UC-02](mvp-specification.md#43-uc-02-kiểm-chứng-đề) và hiệu lực bằng chứng theo [MVP mục 7.5](mvp-specification.md#75-kết-quả-kiểm-chứng). |
 | Không có nội dung do API/kết nối, timeout hoặc rỗng | S04 thử lại tối đa ba lần sau lần đầu, cùng lượt và cấu hình. Hết bốn lần gửi ghi `no_response`; S05 sinh FN cho mỗi lỗi High/Medium, tính lượt hỏng và tiếp tục lượt sau nếu còn quota. |
 | Có nội dung nhưng sai định dạng cả lượt | S05 ghi `invalid_format`, giữ nguyên bản gốc, chấm như không có cảnh báo và sinh FN. Không hỏi AI sửa JSON hoặc chạy bù. Phần tử thiếu trường xử lý theo quy trình parser, không mặc nhiên làm hỏng cả lượt. |
 | Hết quota/ngân sách | S04 dừng gửi, ghi phần chưa chạy và đợt `incomplete`; không đổi model/tài khoản/billing. Lượt đã thực hiện vẫn chấm; lượt chưa gửi không sinh FN/`no_response`, không tính là lượt hỏng. |
@@ -127,7 +127,7 @@ Adapter không nhận quyền đọc repo hay kho kết quả và không bật c
 
 ### Truy vết kiểm chứng trước mỗi đợt
 
-Người chạy ghi commit nguồn đã kiểm chứng, revision hiện tại, đường dẫn `result.json`/`forge.log`, người/ngày và kết luận đối chiếu vào ghi chú kiểm tra đầu vào, được `input_review_evidence` tham chiếu. Chỉ đổi status/reviewer/ghi chú không tự làm mất hiệu lực; đổi mô tả cần review đầu vào AI. Code/test, danh sách exploit_test, cấu hình hoặc dependency thay đổi thì phải xét lại kiểm chứng. Squash/rebase chỉ đổi ID không tự buộc chạy lại nếu đối chiếu được nội dung; commit sai/không tìm được, thiếu bằng chứng hoặc không chắc thì kiểm chứng lại. Không thêm fingerprint hay manifest kiểm chứng. [MVP mục 7.5](mvp-specification.md#75-kết-quả-kiểm-chứng) là định nghĩa chính.
+Trước khi khởi chạy, đề phải `official` và bằng chứng kiểm chứng được người chạy xác nhận còn hiệu lực theo [MVP mục 7.5](mvp-specification.md#75-kết-quả-kiểm-chứng). Đây là định nghĩa duy nhất cho quy trình thủ công và chuyển tiếp bằng chứng cũ; `input_review_evidence` tham chiếu xác nhận.
 
 ### Output Slither và trạng thái lượt
 
@@ -150,31 +150,12 @@ Các lựa chọn dưới đây theo tài liệu hiện tại, vẫn chịu tr�
 | Lựa chọn | Mục đích | Tham chiếu |
 | --- | --- | --- |
 | Sáu module logic, CLI và lưu file | Phù hợp giai đoạn script, đủ đầu vào/đầu ra mà chưa đưa hạ tầng web vào MVP. | Component, đặc tả MVP, góp ý giảng viên. |
-| Tách trạng thái review và bằng chứng kiểm chứng | Trạng thái do reviewer quyết định; người chạy đối chiếu bằng chứng pass với bản hiện tại, không yêu cầu commit ID bằng nhau. Thiếu bằng chứng hoặc không chắc thì chạy lại. | MVP UC-02 và mục 7.5; ERD. |
+| Tách trạng thái review và bằng chứng kiểm chứng | Reviewer quyết định trạng thái; người chạy xác nhận hiệu lực bằng chứng theo MVP mục 7.5. | MVP UC-02 và mục 7.5; ERD. |
 | Tách input AI khỏi đáp án | Đáp án chỉ phục vụ chấm/review; giữ tính công bằng của thí nghiệm. | MVP mục 8–9; checklist không lộ đề. |
 | Lưu output gốc riêng với findings/kết quả chấm | Cho phép xem lại parser, review và chấm lại mà không mất bằng chứng hay gọi lại AI. | Quy trình chạy; luật chấm. |
 | Cùng snapshot, cùng prompt, lượt độc lập và metadata có phiên bản | Truy vết điều kiện đánh giá và kiểm tra lại việc so sánh. | Quy trình chạy; mẫu metadata. |
 
-## 10. Câu hỏi cần review
-
-### Với giảng viên và nhóm
-
-Q1 ghi hướng nhóm đã thống nhất theo trao đổi cho lần cập nhật này; thay đổi tài liệu vẫn cần review trên PR. Q2/Q3 tiếp tục là câu hỏi đề xuất, chưa phải kết luận của giảng viên.
-
-| Mã | Câu hỏi | Ảnh hưởng thiết kế |
-| --- | --- | --- |
-| Q1 — nhóm đã thống nhất hướng xử lý | Dùng xác nhận thủ công hiệu lực bằng chứng theo MVP mục 7.5, thay yêu cầu khớp commit tuyệt đối. | Đề phải `official`; đối chiếu thay đổi ảnh hưởng kiểm chứng. Không xác minh được thì test lại; pass lưu bản ghi mới cùng commit nguồn thực tế, fail chưa đánh giá. Chưa coi là phê duyệt của giảng viên. |
-| Q2 | Xác nhận giới hạn MVP single prompt, một model cấu hình sẵn, CLI và bộ cấy lỗi để sau đã đủ cho mốc nghiệm thu kiến trúc sơ khởi chưa? | Phạm vi component hiện tại và thứ tự mở rộng. |
-| Q3 | Các định nghĩa báo cáo trong luật chấm dự thảo, gồm “một lượt tìm được mọi lỗi High/Medium” và chi phí trên đề tìm đúng ít nhất một lượt, đã phù hợp để trả lời câu hỏi nghiên cứu chưa? | Cách trình bày độ ổn định/chi phí; chưa tự đổi công thức của luật chấm. |
-
-### Với nhóm trước khi triển khai
-
-- Review giao diện S02/S04 theo danh sách trường cho phép ở mục 7 và ví dụ component; kiểm tra khi hiện thực rằng adapter không nhận package chứa đáp án.
-- Review [bảng ánh xạ trạng thái lượt](../evaluation/execution-protocol.md#ánh-xạ-trạng-thái-lượt-chạy) đã bổ sung; trạng thái đợt ngoài `incomplete` vẫn còn mở trong ERD. Không tự thêm enum vào schema đáp án.
-- Slither đã có tên output/findings và quy tắc chuẩn hóa. Tiếp tục chốt schema/tên file findings AI, review, lịch sử chấm lại và cách lưu dữ liệu nhập đề; giữ metadata/CSV hiện có và phản hồi gốc.
-- Nếu bật hướng agent về sau, chốt sandbox và mô hình `RunStep`; chưa triển khai trong MVP hiện tại.
-
-## 11. Đối chiếu đầu ra SCRUM-36 và review
+## 10. Đối chiếu đầu ra SCRUM-36 và review
 
 | Yêu cầu ticket | Tài liệu cung cấp |
 | --- | --- |
@@ -182,6 +163,6 @@ Q1 ghi hướng nhóm đã thống nhất theo trao đổi cho lần cập nhậ
 | ERD khớp quy ước v1 | [ERD conceptual](../erd-usecase/ERD-diagram.md), đối chiếu dữ liệu ở mục 4 và revision ở mục 6. |
 | Sequence/Activity cho đánh giá | [Luồng đánh giá](../evaluation/scoring-workflow.md), ánh xạ component và ngoại lệ tại mục 5. |
 | Kiến trúc tổng hợp, đủ nhập đề/kiểm chứng/chạy/chấm/xem kết quả | Tài liệu này, liên kết đặc tả UC-01–07 và các sơ đồ chuyên biệt. |
-| Ghi nhận câu hỏi chưa giải quyết cho giảng viên | Mục 10; chờ kết luận review. |
+| Ghi nhận điểm chưa giải quyết để review | Chi tiết lưu trữ còn mở tại [component mục 5](component-diagram.md#5-lưu-trữ-dữ-liệu), trạng thái đợt còn mở trong [ERD](../erd-usecase/ERD-diagram.md); kết luận review được ghi trên PR. |
 
-Trước khi nghiệm thu, nhóm cần đối chiếu các sơ đồ, xử lý hoặc ghi nhận kết luận cho câu hỏi còn mở và lưu minh chứng review/PR. Việc tài liệu đã được viết hoặc commit không tự thay thế phê duyệt hay việc triển khai/chạy đánh giá thực tế.
+Trước khi nghiệm thu, nhóm cần đối chiếu các sơ đồ, xử lý hoặc ghi nhận kết luận cho các điểm còn mở tại tài liệu nguồn và lưu minh chứng review/PR. Việc tài liệu đã được viết hoặc commit không tự thay thế phê duyệt hay việc triển khai/chạy đánh giá thực tế.

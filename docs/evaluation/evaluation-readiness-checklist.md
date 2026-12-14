@@ -21,7 +21,7 @@ Cấu hình được mô tả tại mục 2 của quy trình để người ch�
 - [x] Ghi model ID chính xác và cấu hình chạy tại mục 2 của quy trình.
 - [x] Chạy thử prompt audit trên mẫu riêng, nhận JSON hợp lệ; phạm vi kiểm tra ghi trong notes.
 - [ ] Các thành viên kiểm tra API trên project dự kiến dùng và xác nhận Free Tier/quota.
-- [ ] Các đề được phân công có `status: official`; người chạy đã xác nhận bằng chứng pass còn hiệu lực theo [MVP mục 7.5](../architecture/mvp-specification.md#75-kết-quả-kiểm-chứng), đối chiếu code/test/cấu hình/dependency và ghi commit đã test, revision hiện tại, bằng chứng, người/ngày, kết luận vào ghi chú được `input_review_evidence` tham chiếu. Thiếu bằng chứng, commit sai/không truy xuất được hoặc không chắc thì kiểm chứng lại; pass lưu bản ghi mới, fail chưa chạy đánh giá. Không yêu cầu khớp commit tuyệt đối và không dùng bản pass cũ bỏ qua fail mới.
+- [ ] Đề được phân công có `status: official`, bằng chứng kiểm chứng còn hiệu lực theo [MVP mục 7.5](../architecture/mvp-specification.md#75-kết-quả-kiểm-chứng) (kể cả bằng chứng cũ đủ điều kiện chuyển tiếp), và `input_review_evidence` tham chiếu xác nhận trước khi chạy.
 - [ ] Nhóm duyệt model, cấu hình, ba lượt độc lập/đề, thử lại và cách lưu input/output, metadata.
 - [ ] Ghi ngày duyệt thực tế, phiên bản và kết luận review; bổ sung link PR/Jira khi có và khi được yêu cầu.
 

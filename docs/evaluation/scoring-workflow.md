@@ -21,11 +21,11 @@ flowchart TD
     D_REUSE -->|"Không, thiếu hoặc không chắc"| STEP1["Kiểm chứng lại bằng Foundry trong Docker"]
     STEP1 --> SAVE_VERIFY["Lưu result.json và forge.log theo task_commit trong results/verification/"]
     SAVE_VERIFY --> D_FORGE{"Forge test xanh?"}
-    D_FORGE -->|"Không"| REJECT_BANK["Chưa vào kho, trả về người soạn sửa"]
+    D_FORGE -->|"Không"| REJECT_BANK["Chưa đủ điều kiện đánh giá, lưu fail và báo reviewer quyết định status"]
     REJECT_BANK --> END_BLOCK(["Dừng đề"])
     D_FORGE -->|"Có"| IN_BANK["Đề đạt kiểm chứng; người review quyết định status trên Git"]
     IN_BANK --> D_ELIGIBLE{"Đề official và người chạy xác nhận bằng chứng pass còn hiệu lực?"}
-    D_ELIGIBLE -->|"Không"| BLOCK_ELIGIBLE["Chặn đánh giá, yêu cầu review hoặc kiểm chứng lại và lưu bản ghi mới"]
+    D_ELIGIBLE -->|"Không"| BLOCK_ELIGIBLE["Chặn đánh giá, xử lý theo MVP mục 7.5"]
     BLOCK_ELIGIBLE --> END_BLOCK
 
     D_ELIGIBLE -->|"Có"| STEP2["2. Kiểm tra lại đề sạch (không comment/SPDX/NatSpec, tên task.sol, checklist không lộ đề — không sửa file)"]
@@ -82,70 +82,66 @@ sequenceDiagram
     participant SCO as Bộ chấm
     participant CSV as CSV kết quả
 
-    Note over NCV,RUN: Bước 1 - Kết quả Foundry lưu riêng trong results/verification/ theo task_commit, người review đổi status trên Git
+    Note over NCV,RUN: Tiền điều kiện và bằng chứng cũ theo MVP mục 7.5, xác nhận trước khi khởi chạy
 
-    NCV->>RUN: Khởi chạy đợt đánh giá
-    NCV->>NCV: Xem bằng chứng pass, commit nguồn và đối chiếu code, test, cấu hình, dependency
-    alt Thiếu bằng chứng, commit sai hoặc không chắc tính tương đương
-        NCV->>NCV: Kiểm chứng lại, lưu bản ghi mới cùng task_commit thực tế và log
+    NCV->>NCV: Xem bằng chứng và xác nhận hiệu lực theo MVP mục 7.5
+    alt Cần kiểm chứng lại theo MVP mục 7.5
+        NCV->>NCV: Chạy test, lưu bản ghi mới và log
     end
-    opt Bằng chứng pass đã được xác nhận còn hiệu lực
-        NCV->>RUN: Xác nhận cho phép chạy, tham chiếu input_review_evidence
-    end
-    Note over NCV,RUN: Kiểm chứng lại fail thì không xác nhận và chưa được đánh giá
-    RUN->>RUN: Kiểm tra đề official và đã có xác nhận của người chạy
-    break Đề chưa official hoặc người chạy chưa xác nhận bằng chứng pass còn hiệu lực
-        RUN-->>NCV: Chặn AI và Slither, kiểm chứng lại nếu không xác minh được, lưu bản ghi mới
-    end
-    RUN->>RUN: Bước 2 - Kiểm tra lại đề sạch (không còn comment/SPDX/NatSpec, tên task.sol, chạy lại checklist, không sửa file)
+    alt Đề chưa official hoặc chưa xác nhận được bằng chứng pass còn hiệu lực
+        NCV->>NCV: Chưa khởi chạy, báo reviewer xử lý theo UC-02
+    else Đề official và bằng chứng pass đã được xác nhận còn hiệu lực
+        NCV->>RUN: Khởi chạy đợt đánh giá, kèm xác nhận input_review_evidence
+        RUN->>RUN: Bước 2 - Kiểm tra lại đề sạch (không còn comment/SPDX/NatSpec, tên task.sol, chạy lại checklist, không sửa file)
 
-    alt Kiểm tra đề sạch không đạt
-        RUN-->>NCV: Chặn đề, trả người soạn sửa, cập nhật số dòng đáp án và kiểm chứng lại
-    else Đạt kiểm tra đề sạch
-        RUN->>RUN: Chốt snapshot input/task.sol và gói đầu vào
+        alt Kiểm tra đề sạch không đạt
+            RUN-->>NCV: Chặn đề, trả người soạn sửa, cập nhật số dòng đáp án và kiểm chứng lại
+        else Đạt kiểm tra đề sạch
+            RUN->>RUN: Chốt snapshot input/task.sol và gói đầu vào
 
-        par Bước 3a - AI giải đề (lặp 3-5 lượt/đề, pilot 3 lượt)
-            loop Từng lượt chạy độc lập
-                alt Hết ngân sách hoặc quota
-                    RUN->>RUN: Dừng gửi, ghi đề và lượt chưa chạy vào nhật ký đợt, đánh dấu batch incomplete
-                    RUN-->>NCV: Báo dừng đợt (không đổi model, tài khoản hay billing)
-                else Còn ngân sách và quota
-                    RUN->>API: Gửi request độc lập (prompt + description + task.sol)
-                    alt Không nhận được nội dung
-                        RUN->>API: Thử lại tối đa 3 lần bằng request mới (cùng run_number)
-                    end
-                    alt Vẫn không có nội dung sau khi hết số lần thử
-                        Note over RUN,API: Hết 3 lần thử lại vẫn rỗng/lỗi → ghi no_response, tiếp tục lượt sau nếu còn ngân sách/quota
-                        RUN->>SCO: Chuyển nhật ký no_response, ghi một FN cho mỗi lỗi High/Medium, tính lượt hỏng
-                    else Có nội dung từ lần đầu hoặc sau khi thử lại
-                        API-->>RUN: Trả phản hồi thô
-                        RUN->>RUN: Lưu nguyên văn run_n.json và metadata.json
-                        RUN->>PRS: Bước 4 - Chuyển phản hồi thô để đọc
-                        alt Phản hồi sai định dạng
-                            PRS-->>RUN: Báo invalid_format (giữ nguyên run_n.json)
-                            RUN->>SCO: Ghi nhận lượt invalid_format (chấm như 0 cảnh báo)
-                        else Định dạng JSON hợp lệ
-                            PRS-->>SCO: Trả danh sách cảnh báo đã tách (lưu riêng với phản hồi gốc)
+            par Bước 3a - AI giải đề (lặp 3-5 lượt/đề, pilot 3 lượt)
+                loop Từng lượt chạy độc lập
+                    alt Hết ngân sách hoặc quota
+                        RUN->>RUN: Dừng gửi, ghi đề và lượt chưa chạy vào nhật ký đợt, đánh dấu batch incomplete
+                        RUN-->>NCV: Báo dừng đợt (không đổi model, tài khoản hay billing)
+                    else Còn ngân sách và quota
+                        RUN->>API: Gửi request độc lập (prompt + description + task.sol)
+                        alt Không nhận được nội dung
+                            RUN->>API: Thử lại tối đa 3 lần bằng request mới (cùng run_number)
+                        end
+                        alt Vẫn không có nội dung sau khi hết số lần thử
+                            Note over RUN,API: Hết 3 lần thử lại vẫn rỗng/lỗi → ghi no_response, tiếp tục lượt sau nếu còn ngân sách/quota
+                            RUN->>SCO: Chuyển nhật ký no_response, ghi một FN cho mỗi lỗi High/Medium, tính lượt hỏng
+                        else Có nội dung từ lần đầu hoặc sau khi thử lại
+                            API-->>RUN: Trả phản hồi thô
+                            RUN->>RUN: Lưu nguyên văn run_n.json và metadata.json
+                            RUN->>PRS: Bước 4 - Chuyển phản hồi thô để đọc
+                            alt Phản hồi sai định dạng
+                                PRS-->>RUN: Báo invalid_format (giữ nguyên run_n.json)
+                                RUN->>SCO: Ghi nhận lượt invalid_format (chấm như 0 cảnh báo)
+                            else Định dạng JSON hợp lệ
+                                PRS-->>SCO: Trả danh sách cảnh báo đã tách (lưu riêng với phản hồi gốc)
+                            end
                         end
                     end
                 end
+            and Bước 3b - Slither chạy song song (1 lượt/đề)
+                RUN->>SLI: Chạy Slither trên cùng snapshot input/task.sol
+                SLI-->>RUN: Trả JSON gốc hoặc lỗi thực thi, phiên bản và câu lệnh chạy
+                alt Slither phân tích thành công và output hợp lệ
+                    RUN->>PRS: Lưu slither-output.json và chuẩn hóa riêng thành findings.json
+                    PRS->>SCO: Chuyển findings và phần cần review
+                else Lỗi biên dịch, thực thi hoặc output không đọc được
+                    RUN-->>NCV: Ghi metadata và log lỗi, chưa chấm Slither, không sinh findings rỗng hoặc FN
+                end
             end
-        and Bước 3b - Slither chạy song song (1 lượt/đề)
-            RUN->>SLI: Chạy Slither trên cùng snapshot input/task.sol
-            SLI-->>RUN: Trả JSON gốc hoặc lỗi thực thi, phiên bản và câu lệnh chạy
-            alt Slither phân tích thành công và output hợp lệ
-                RUN->>PRS: Lưu slither-output.json và chuẩn hóa riêng thành findings.json
-                PRS->>SCO: Chuyển findings và phần cần review
-            else Lỗi biên dịch, thực thi hoặc output không đọc được
-                RUN-->>NCV: Ghi metadata và log lỗi, chưa chấm Slither, không sinh findings rỗng hoặc FN
-            end
-        end
 
-        SCO->>SCO: Bước 5 - Đối chiếu answer_key.json (đúng loại, đúng hàm, sai số ±2 dòng)
-        SCO-->>NCV: Chuyển các cảnh báo pending_review để rà soát thủ công
-        NCV->>SCO: Cập nhật kết quả rà soát (FP, excluded hoặc bổ sung đáp án)
-        SCO->>CSV: Ghi các dòng kết quả (TP, FP, FN, duplicate, invalid_format, no_response)
-        CSV-->>NCV: Xuất bảng chấm CSV và tổng hợp điểm so sánh AI với Slither
+            SCO->>SCO: Bước 5 - Đối chiếu answer_key.json (đúng loại, đúng hàm, sai số ±2 dòng)
+            SCO-->>NCV: Chuyển các cảnh báo pending_review để rà soát thủ công
+            NCV->>SCO: Cập nhật kết quả rà soát (FP, excluded hoặc bổ sung đáp án)
+            SCO->>CSV: Ghi các dòng kết quả (TP, FP, FN, duplicate, invalid_format, no_response)
+            CSV-->>NCV: Xuất bảng chấm CSV và tổng hợp điểm so sánh AI với Slither
+        end
     end
 ```
 
@@ -153,9 +149,9 @@ sequenceDiagram
 
 ### Bước 1. Kiểm chứng đề và xác nhận hiệu lực trước đánh giá
 
-- **Tác nhân:** Người soạn đề, reviewer, người chạy đánh giá và Foundry (Docker). Trước đợt chạy, có thể dùng lại bằng chứng pass sau đối chiếu theo MVP mục 7.5; không xác minh được thì kiểm chứng lại. Đây là quy trình thủ công.
+- **Tác nhân:** Người soạn đề, reviewer, người chạy đánh giá và Foundry (Docker).
 - **Đầu vào:** Thư mục đề ở trạng thái `reviewed` (hoặc `official` khi cần kiểm chứng lại trước đánh giá) gồm `task.sol`, `description.md`, `answer_key.json` và `reference/` (có `exploit_test` cho mọi lỗi).
-- **Đầu ra:** Mỗi lần kiểm chứng, kể cả fail, lưu `result.json` và `forge.log` riêng tại `results/verification/<task_id>/<task-commit>/<thời-gian-chạy>/`, theo [đặc tả MVP, mục 7.5](../architecture/mvp-specification.md#75-kết-quả-kiểm-chứng). Bản ghi chứa kết quả từng `exploit_test`, commit nguồn đầy đủ thực sự dùng khi test, môi trường và thời gian chạy; không ghi đè lần trước. Hệ thống không tự đổi `status`. Người review dựa trên bằng chứng để đổi `reviewed` → `official`, hoặc yêu cầu sửa khi test fail. `reference/notes.md` có thể ghi nhận xét và tham chiếu bản ghi, không thay thế kết quả kiểm chứng do máy tạo.
+- **Đầu ra:** Bằng chứng kiểm chứng và xác nhận hiệu lực theo [MVP mục 7.5](../architecture/mvp-specification.md#75-kết-quả-kiểm-chứng), gồm cách ghi bản mới thủ công và quy tắc chuyển tiếp cho bằng chứng cũ. Test fail xử lý theo [UC-02](../architecture/mvp-specification.md#43-uc-02-kiểm-chứng-đề); hệ thống không tự đổi `status`.
 - **Tài liệu chi tiết:** [Quy ước trạng thái đề, mục 3.6](../benchmark-conventions/answer-schema-and-severity-matrix.md#36-trạng-thái-đề-status), [Đặc tả MVP — UC-02](../architecture/mvp-specification.md#43-uc-02-kiểm-chứng-đề).
 
 ### Bước 2. Kiểm tra lại đề sạch trước khi gửi cho AI
@@ -163,7 +159,7 @@ sequenceDiagram
 `[ĐX]` Bước xác minh bắt buộc trước khi gửi đề sang AI và Slither để đảm bảo không lộ đề trên đúng bản đầu vào thực tế, **không chỉnh sửa mã nguồn lúc chạy** (vì `task.sol` đã được bỏ comment ngay từ khâu soạn đề và số dòng trong `answer_key.json` được tính trên chính file đó).
 
 - **Tác nhân:** Nghiên cứu viên (người chạy), Runner.
-- **Đầu vào:** Đề có `status: official` (không do người chạy soạn/chuyển), bằng chứng pass được người chạy xác nhận còn hiệu lực theo [MVP mục 7.5](../architecture/mvp-specification.md#75-kết-quả-kiểm-chứng), và [prompt chuẩn](evaluation-prompt.md). `task_commit` giữ commit đã test; không cần bằng commit hiện tại. Ghi đối chiếu vào `input_review_evidence`; không xác minh được thì kiểm chứng lại, fail chưa chạy AI/Slither.
+- **Đầu vào:** Đề `official` không do người chạy soạn/chuyển, bằng chứng kiểm chứng còn hiệu lực theo [MVP mục 7.5](../architecture/mvp-specification.md#75-kết-quả-kiểm-chứng), và [prompt chuẩn](evaluation-prompt.md).
 - **Đầu ra:** Xác nhận đầu vào sạch (không còn comment `//`, `/* ... */`, NatSpec hay dòng SPDX; file tên `task.sol`; đạt lại [checklist không lộ đề](../benchmark-description/input-disclosure-checklist.md)) và gói snapshot nguyên bản (`input/task.sol`, `input/description.md`, `input/prompt.txt`, `request-manifest.json`, `request.json`, mã SHA-256) kèm bản ghi kiểm tra nội bộ. Nếu không đạt, **chặn đề** và trả về người soạn đề sửa, cập nhật lại số dòng đáp án rồi kiểm chứng lại trước khi chạy.
 - **Tài liệu chi tiết:** [Quy trình chạy — mục 3 (Đóng gói đầu vào)](execution-protocol.md#3-đóng-gói-đầu-vào), [Checklist đầu vào không lộ đề](../benchmark-description/input-disclosure-checklist.md).
 
