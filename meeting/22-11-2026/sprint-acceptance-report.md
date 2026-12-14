@@ -159,7 +159,7 @@ Nguồn: [đặc tả MVP](../../docs/architecture/mvp-specification.md), [SCRUM
 | Cụm            | Entity                                          | Quan hệ chính                                                                                                                                          |
 | -------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 1. Kho đề      | `Task`, `TaskFile`, `Vulnerability`, `VulnType` | `Task` gồm 1..N `TaskFile` và 1..N `Vulnerability`; mỗi `Vulnerability` thuộc 1 `VulnType`; đề gốc có 0..N biến thể (`Task` – `Task`)                  |
-| 1b. Kiểm chứng | `Verification`, `VerificationTest`              | `Task` có 0..N `Verification`, mỗi lần chạy là bản ghi mới gắn với phiên bản đề (`task_version`); mỗi test ứng với `exploit_test` của 1 lỗi                            |
+| 1b. Kiểm chứng | `Verification`, `VerificationTest`              | `Task` có 0..N `Verification`, mỗi lần chạy là bản ghi mới gắn với `task_commit`; mỗi test ứng với `exploit_test` của 1 lỗi                            |
 | 2. Chạy        | `Evaluator`, `EvaluationJob`, `Run`, `RunStep`  | `Evaluator` (model AI hoặc Slither) tham gia 0..N đợt; mỗi đợt gồm 1..N `Run`, mỗi `Run` giải 1 `Task`; `RunStep` chỉ cho chế độ agent                 |
 | 3. Chấm        | `Finding`, `MatchResult`, `ManualReview`        | `Run` đọc ra 0..N `Finding`; `MatchResult` là một dòng chấm TP/FP/FN đối chiếu `Finding` với `Vulnerability`; mỗi `Finding` có tối đa 1 `ManualReview` |
 
@@ -182,7 +182,7 @@ Nguồn: [đặc tả MVP](../../docs/architecture/mvp-specification.md), [SCRUM
 
 Luồng phụ (hết ngân sách/quota, sai định dạng, không phản hồi) ghi trong mô tả use case, không vẽ thành use case riêng. Hệ thống không tự đổi `status` của đề: bản ghi kiểm chứng do máy tạo, `status` do người review đổi trên Git.
 
-**Điểm còn mở:** `RunStep` chờ xác nhận (O6, chế độ agent); FK và cách lưu attribute `json` chốt ở bước logical design. Phiên bản đề ghi chung là `task_version`, `answer_key_version`; ở MVP là commit Git, cách lưu khi chuyển sang DB chờ thầy xác nhận (mục 5).
+**Điểm còn mở:** `RunStep` chờ xác nhận (O6, chế độ agent); FK và cách lưu attribute `json` chốt ở bước logical design.
 
 Nguồn: [ERD](../../docs/erd-usecase/ERD-diagram.md), [hình ERD](../../docs/erd-usecase/ERD.png), [use case](../../docs/erd-usecase/use-case.md), [hình use case](../../docs/erd-usecase/useCase.png).
 
