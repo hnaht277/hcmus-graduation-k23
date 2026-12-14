@@ -125,7 +125,7 @@ flowchart LR
 2. Hệ thống kiểm tra cấu trúc: có đủ `task.sol`, `description.md`, `answer_key.json`, `reference/`; tên thư mục trùng `task_id`; thư mục `level-N` khớp `difficulty`.
 3. Hệ thống kiểm tra `answer_key.json` theo [JSON Schema v1.0](../benchmark-conventions/schema/answer_key.schema.json).
 4. Hệ thống kiểm tra tự động những điểm kiểm tra được của checklist: `task.sol` không còn comment; `description.md` có 2-3 câu; mọi file trong `task_files` tồn tại; `line_start`, `line_end` nằm trong số dòng của file.
-5. Hệ thống lưu đề cùng `status` lấy từ `answer_key.json` và commit Git của thư mục đề.
+5. Hệ thống lưu đề cùng `status` lấy từ `answer_key.json` và commit nguồn khi nhập đề. Commit này không tự chứng minh đề đã được kiểm chứng.
 
 **Ngoại lệ:**
 
@@ -144,11 +144,14 @@ flowchart LR
 
 1. Hệ thống chạy `forge test --match-path "level-N/<task_id>/*"` trong container Docker có Foundry và `solc 0.8.24`, theo `foundry.toml` chung của kho.
 2. Test phải cho thấy tấn công thành công trên bản gốc và thất bại trên bản sửa.
-3. Hệ thống lưu kết quả từng `exploit_test`, log, phiên bản Foundry và solc, kèm commit Git của thư mục đề, vào `results/verification/` (mục 7.5). Mỗi lần chạy là một bản ghi mới, không ghi đè lần trước.
+3. Hệ thống lưu kết quả từng `exploit_test`, log, phiên bản Foundry và solc, kèm commit nguồn thực sự dùng khi kiểm chứng, vào `results/verification/` (mục 7.5). Mỗi lần chạy là một bản ghi mới, không ghi đè lần trước.
 
-**Ngoại lệ:** Build lỗi hoặc test fail: đề không vào kho, giữ trạng thái chờ kiểm chứng kèm log lỗi để người ra đề sửa.
+**Ngoại lệ:** Build lỗi hoặc test fail phải lưu bằng chứng và báo reviewer:
 
-**Kết quả:** Forge test xanh thì đề vào kho. Hệ thống không tự sửa `status` trong `answer_key.json`; người review dựa vào bản ghi kiểm chứng này để đổi sang `official` qua PR, theo [mục 3.6 schema đáp án](../benchmark-conventions/answer-schema-and-severity-matrix.md). `status` là quyết định của người review, còn bản ghi kiểm chứng là bằng chứng do máy tạo; hai thứ lưu riêng. Đề chỉ được chạy ở UC-04, UC-05 khi có `status: official` **và** lần kiểm chứng gần nhất ở commit hiện tại của thư mục đề là pass. Nhờ vậy đề đã `official` nhưng sau đó bị sửa, hoặc chạy trên bản Foundry khác mà test fail lại, sẽ bị chặn trước khi gửi AI.
+- **Đề mới/chưa `official`:** chưa đạt điều kiện duyệt thành `official`; người soạn sửa, reviewer xử lý theo quy ước trạng thái.
+- **Đề đã `official` được kiểm chứng lại:** chặn đánh giá AI/Slither và báo reviewer quyết định `status`. Không tự rút đề khỏi kho, xóa đề hay đổi trạng thái; dù tạm còn `official` cũng không được dùng bản pass cũ để bỏ qua fail mới.
+
+**Kết quả:** Forge test xanh thì đề đạt kiểm chứng. Reviewer quyết định chuyển sang `official` qua PR; hệ thống không tự sửa `status`. Điều kiện trước UC-04/UC-05 là đề `official` và bằng chứng pass được người chạy xác nhận còn hiệu lực theo mục 7.5, gồm quy tắc chuyển tiếp cho bằng chứng cũ.
 
 ### 4.4. UC-03. Duyệt và xem đề
 
@@ -165,7 +168,7 @@ flowchart LR
 
 **Actor:** Nghiên cứu viên.
 
-**Tiền điều kiện:** Đề `official` và lần kiểm chứng gần nhất ở commit hiện tại của thư mục đề là pass (mục 7.5); prompt chuẩn hóa đã chốt và có số phiên bản (SCRUM-19); model và cấu hình đã khai báo sẵn (mục 5.2).
+**Tiền điều kiện:** Đề `official`, người chạy đã xác nhận bằng chứng kiểm chứng pass còn hiệu lực (mục 7.5); prompt chuẩn hóa đã chốt và có phiên bản (SCRUM-19); model/cấu hình đã khai báo sẵn (mục 5.2).
 
 Luồng tổng thể 5 bước cùng sơ đồ hoạt động và sơ đồ tuần tự chuẩn xem tại [luồng chấm điểm](../evaluation/scoring-workflow.md).
 
@@ -197,9 +200,9 @@ Luồng tổng thể 5 bước cùng sơ đồ hoạt động và sơ đồ tu�
 **Luồng chính:**
 
 1. Hệ thống chạy Slither trong Docker trên đúng file `task.sol` gửi cho AI, song song với UC-04.
-2. `[BB]` Chỉ giữ cảnh báo có impact High hoặc Medium.
-3. Hệ thống chuyển mỗi cảnh báo về cùng định dạng `findings` của AI: detector quy đổi sang mã loại lỗi theo bảng 1.2 của quy ước đáp án; `contract`, `function`, `line` lấy từ source mapping của cảnh báo.
-4. Kết quả chuyển sang UC-06 như một lượt của "model" `slither`.
+2. `[BB]` Chỉ xét cảnh báo impact High/Medium trong điểm chính; giữ output gốc và cảnh báo phụ để review riêng.
+3. S05 chuẩn hóa output gốc thành `findings` theo [quy trình Slither](../evaluation/execution-protocol.md#chạy-slither): quy đổi detector và vị trí có căn cứ; trường hợp chưa quy đổi được chuyển review, không mặc định lấy dòng đầu hàm.
+4. Khi phân tích thành công, kết quả chuyển sang UC-06 như một lượt của "model" `slither`. Lỗi thực thi/biên dịch phải ghi riêng và xử lý trước khi chấm; không tạo findings rỗng hoặc FN thay cho lỗi công cụ.
 
 **Ghi chú:** `[ĐX]` Slither cho kết quả giống nhau mỗi lần chạy, nên mỗi đề chạy 1 lượt và ghi kèm phiên bản Slither.
 
@@ -325,7 +328,7 @@ results/<batch-id>/<model-slug>/<task_id>/run-<n>/
 
 Thầy yêu cầu mỗi lần chạy lưu đủ model và phiên bản model, prompt, phiên bản kho đề, chi phí và thời gian, để sau này chạy lại kiểm tra được. Mẫu metadata đã bổ sung `benchmark_revision`: mã commit Git đầy đủ chứa bản đề lấy từ `dev`, phải khớp snapshot đầu vào thực tế. Trường này giữ nguyên khi chấm lại; `answer_key_revision` ghi phiên bản đáp án dùng để chấm và có thể thay đổi sau review. Cách ghi và kiểm tra theo [quy trình chạy, mục 3 và mục 6](../evaluation/execution-protocol.md). Nội dung vẫn là dự thảo, chờ nhóm review.
 
-`[ĐX]` Kết quả Slither lưu cùng cấu trúc với `model-slug` là `slither`, thêm phiên bản Slither vào metadata.
+`[ĐX]` Slither lưu tại `results/<batch-id>/slither/<task_id>/run-1/`, dùng `slither-output.json` cho output gốc và `findings.json` cho bản chuẩn hóa; metadata/log theo [quy trình Slither](../evaluation/execution-protocol.md#chạy-slither).
 
 ### 7.3. Kết quả chấm
 
@@ -352,7 +355,7 @@ Theo góp ý của thầy, báo cáo không chỉ ra một con số chung mà ch
 
 ### 7.5. Kết quả kiểm chứng
 
-`[ĐX]` Mỗi lần chạy UC-02 lưu một thư mục riêng trong `results/`, cùng branch với kết quả chạy AI nhưng tách khỏi thư mục các đợt:
+`[ĐX]` Các lần kiểm chứng mới theo quy ước này lưu một thư mục riêng trong `results/`, cùng branch với kết quả chạy AI nhưng tách khỏi thư mục các đợt:
 
 ```text
 results/verification/<task_id>/<task-commit>/<thời-gian-chạy>/
@@ -360,17 +363,47 @@ results/verification/<task_id>/<task-commit>/<thời-gian-chạy>/
 └── forge.log     # log nguyên văn của forge test
 ```
 
-`<task-commit>` là mã commit Git ngắn gần nhất có sửa thư mục đề, không phải commit mới nhất của `dev`, để commit không liên quan tới đề không làm mất hiệu lực kiểm chứng. `<thời-gian-chạy>` dạng `YYYYMMDDTHHMMSSZ`, nên chạy lại cùng commit vẫn giữ các lần trước.
+`<task-commit>` là dạng ngắn của commit nguồn thực sự dùng khi kiểm chứng; `result.json` lưu mã đầy đủ trong `task_commit`. Không tự cập nhật giá trị này sau mỗi commit hay mỗi lượt AI. `<thời-gian-chạy>` dạng `YYYYMMDDTHHMMSSZ`; chạy lại tạo bản ghi mới, không ghi đè hoặc sửa commit của bằng chứng cũ.
 
 | Trường trong `result.json`        | Ý nghĩa                                                                 |
 | --------------------------------- | ----------------------------------------------------------------------- |
-| `task_id`, `task_commit`          | Đề và commit đầy đủ của thư mục đề lúc chạy                              |
+| `task_id`, `task_commit`          | Đề và commit nguồn đầy đủ thực sự dùng trong lần kiểm chứng                              |
 | `result`                          | `pass` khi mọi `exploit_test` pass, ngược lại `fail`                      |
 | `tests`                           | Từng `exploit_test` với `id` của lỗi trong `vulnerabilities`, tên test và `pass`/`fail`              |
 | `foundry_version`, `solc_version`, `docker_image` | Môi trường chạy, để chạy lại được                        |
 | `started_at`, `finished_at`       | Thời gian chạy                                                          |
 
-Kết quả kiểm chứng gắn với đề và commit, không gắn với đợt hay model: một lần kiểm chứng dùng được cho mọi đợt chạy trên cùng commit đó. Vì kiểm chứng phải có trước khi một đợt bắt đầu, nó không nằm trong `results/<batch-id>/`.
+Kết quả kiểm chứng gắn với đề và bản nguồn đã test, không gắn với đợt hay model. Có thể dùng lại qua nhiều đợt nếu người chạy xác nhận còn hiệu lực. Vì kiểm chứng có trước đợt đánh giá, nó không nằm trong `results/<batch-id>/`.
+
+**Giai đoạn chưa có runner và bằng chứng cũ:**
+
+- Người kiểm chứng có thể ghi `result.json` thủ công theo bảng trên, dựa trên lần chạy test thực tế, đồng thời lưu nguyên log thành `forge.log`. Không cần đợi runner; không điền giá trị suy đoán hoặc tạo log giả.
+- Đề đã `official` trước khi áp dụng cấu trúc mới không tự mất trạng thái chỉ vì chưa có `results/verification/`. Tạm chấp nhận kết quả trong `reference/notes.md`, PR hoặc bằng chứng kiểm chứng cũ nếu người chạy xác minh được bản nguồn đã test, môi trường Docker/compiler, phạm vi test và kết quả pass, rồi xác nhận còn hiệu lực theo quy trình bên dưới.
+- Lưu tham chiếu tới đúng phiên bản notes/PR/bằng chứng cũ trong ghi chú kiểm tra đầu vào, được `input_review_evidence` tham chiếu. Không bắt tạo hồi tố `result.json`/`forge.log`; không suy ra các dữ kiện thiếu chỉ từ trạng thái `official` hoặc ngày ghi chú.
+- Thiếu thông tin, không truy xuất/đối chiếu được bản nguồn, có thay đổi ảnh hưởng hoặc không chắc thì kiểm chứng lại và lưu bản ghi theo cấu trúc mới. Không tự chuyển toàn bộ đề cũ về `draft`; reviewer quyết định trạng thái, còn việc đánh giá vẫn phải bị chặn nếu chưa đủ bằng chứng hoặc đã có fail mới.
+
+**Quy trình xác nhận thủ công trước mỗi đợt đánh giá:**
+
+1. Đề phải có `status: official`; xem bằng chứng pass (`result.json`/`forge.log` của lần chạy mới, hoặc bằng chứng cũ đủ điều kiện chuyển tiếp ở trên), xác định bản nguồn và môi trường đã kiểm chứng.
+2. Đối chiếu bản đã kiểm chứng với revision hiện tại: code đề, code gốc/bản sửa, test, danh sách `exploit_test`, cấu hình compiler/Foundry/remapping và dependency liên quan. Không chỉ xem thay đổi trong thư mục đề nếu cấu hình/thư viện dùng chung đã đổi.
+3. Không có thay đổi ảnh hưởng kiểm chứng thì dùng lại bằng chứng. Chỉ đổi `status`, reviewer hoặc ghi chú không tự làm mất hiệu lực; mô tả chức năng thay đổi cần review lại đầu vào AI nhưng không mặc nhiên phải chạy Foundry lại. Squash/rebase đổi commit ID không tự buộc chạy lại nếu vẫn truy xuất và đối chiếu được bản nguồn.
+4. Nếu thiếu bằng chứng, commit sai/không tìm được, có thay đổi ảnh hưởng hoặc không chắc tính tương đương thì chạy lại test trên bản nguồn đã chốt. Pass: lưu bản ghi mới với `task_commit` thực tế; fail: chưa cho chạy AI/Slither. Không dùng một bản pass cũ để bỏ qua kết quả fail mới đã biết.
+5. Ghi commit đã kiểm chứng, revision hiện tại, tham chiếu bản ghi mới hoặc phiên bản notes/PR/bằng chứng cũ, người/ngày đối chiếu và kết luận vào ghi chú kiểm tra đầu vào; `input_review_evidence` trong metadata lượt trỏ tới ghi chú này. Không cần field mới hay fingerprint.
+
+Đây là trách nhiệm thủ công của người chạy trong MVP; chưa có runner tự kiểm tra. `task_commit` chỉ truy vết nguồn; `result` mới xác định pass/fail. Ví dụ: kiểm chứng ở A, commit B chỉ đổi `status` thì giữ bằng chứng A và ghi kết luận đối chiếu A → B. Nếu không tìm được A sau squash thì kiểm chứng lại bản hiện tại, không sửa giả `task_commit` của bản cũ.
+
+Các tình huống áp dụng (minh họa quy trình, chưa phải kết quả test thực tế):
+
+| Tình huống | Kết luận trước đánh giá |
+| --- | --- |
+| A đã pass; B chỉ đổi `reviewed` → `official` hoặc reviewer/ghi chú | Ghi đối chiếu A → B; dùng lại bằng chứng A khi không có thay đổi ảnh hưởng. |
+| Squash tạo S nhưng vẫn truy xuất được bản đã test C, các đầu vào liên quan tương đương | Ghi đối chiếu C → S và tham chiếu PR; không yêu cầu ID bằng nhau. |
+| Code/test, danh sách test, cấu hình hoặc dependency thay đổi ảnh hưởng kết quả | Kiểm chứng lại trên bản nguồn hiện tại đã chốt. |
+| Đề đã official theo quy trình cũ, chỉ có notes/PR nhưng đủ thông tin và đối chiếu được | Tạm chấp nhận bằng chứng cũ; ghi tham chiếu và kết luận, không bắt tạo bản ghi hồi tố. |
+| Commit nguồn sai/không tìm được hoặc bằng chứng mới/cũ không đủ để xác minh | Kiểm chứng lại và lưu bản ghi mới; không sửa hoặc bịa dữ kiện lịch sử. |
+| Chạy lại pass | Lưu bản ghi mới với commit nguồn thực tế; có thể đánh giá khi đề official và các mục khác đã đạt. |
+| Chạy lại fail | Lưu bản fail và lịch sử, chưa đánh giá; đề mới chưa được duyệt, đề đã official báo reviewer quyết định status, không tự đổi hoặc xóa đề. |
+
 
 ## 8. Ranh giới dữ liệu và nơi lưu đáp án
 

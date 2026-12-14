@@ -21,7 +21,7 @@ Cấu hình được mô tả tại mục 2 của quy trình để người ch�
 - [x] Ghi model ID chính xác và cấu hình chạy tại mục 2 của quy trình.
 - [x] Chạy thử prompt audit trên mẫu riêng, nhận JSON hợp lệ; phạm vi kiểm tra ghi trong notes.
 - [ ] Các thành viên kiểm tra API trên project dự kiến dùng và xác nhận Free Tier/quota.
-- [ ] Các đề được phân công chạy chính thức có `status: official`; người review đã xác nhận test khai thác mọi lỗi pass trong Docker theo image/lệnh chuẩn ở `benchmark/README.md` trên `dev`, ghi kết quả tại `reference/notes.md` của đề theo [quy ước mục 3.6](../benchmark-conventions/answer-schema-and-severity-matrix.md).
+- [ ] Đề được phân công có `status: official`, bằng chứng kiểm chứng còn hiệu lực theo [MVP mục 7.5](../architecture/mvp-specification.md#75-kết-quả-kiểm-chứng) (kể cả bằng chứng cũ đủ điều kiện chuyển tiếp), và `input_review_evidence` tham chiếu xác nhận trước khi chạy.
 - [ ] Nhóm duyệt model, cấu hình, ba lượt độc lập/đề, thử lại và cách lưu input/output, metadata.
 - [ ] Ghi ngày duyệt thực tế, phiên bản và kết luận review; bổ sung link PR/Jira khi có và khi được yêu cầu.
 

@@ -15,7 +15,7 @@
   "returned_model_version": null,
   "model_version_note": null,
   "prompt_version": "scrum-19-prompt-0.1.0",
-  "protocol_version": "scrum-19-protocol-0.3.0",
+  "protocol_version": "scrum-19-protocol-0.4.0",
   "input_review_evidence": null,
   "benchmark_revision": null,
   "answer_key_revision": null,
