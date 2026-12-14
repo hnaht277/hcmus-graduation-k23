@@ -53,7 +53,7 @@ Ngày 05/12/2026, Thanh đã chạy thử prompt audit qua API và nhận `{"fin
 ## 3. Đóng gói đầu vào
 
 1. Chọn đề `official`, không do người chạy soạn/chuyển, và xác nhận bằng chứng kiểm chứng còn hiệu lực theo [MVP mục 7.5](../architecture/mvp-specification.md#75-kết-quả-kiểm-chứng) (gồm quy tắc chuyển tiếp cho bằng chứng cũ). Ghi tham chiếu xác nhận vào `input_review_evidence` trước khi khởi chạy đợt.
-2. `[ĐX]` **Làm sạch và kiểm tra lại đề trước khi gửi AI:** xác nhận mã nguồn đã loại bỏ toàn bộ comment (`//`, `/* ... */`, NatSpec và dòng SPDX) mà không làm thay đổi hành vi hay số dòng đã chốt trong đáp án; với đề một file, tên file đưa cho AI luôn được đặt/đổi thành `task.sol` (trung tính, không chứa mã đề hay tên gợi ý lỗi). Chạy lại [checklist không lộ đề](../benchmark-description/input-disclosure-checklist.md) trên đúng đầu vào sẽ gửi AI và lưu bản ghi review nội bộ. Nếu kiểm tra không đạt bất kỳ mục áp dụng nào, **chặn đề** (không gửi cho AI) và thông báo cho người soạn đề sửa (nếu mã nguồn thay đổi, phải cập nhật số dòng đáp án và kiểm chứng lại trước khi chạy).
+2. **Làm sạch và kiểm tra lại đề trước khi gửi AI:** xác nhận mã nguồn đã loại bỏ toàn bộ comment (`//`, `/* ... */`, NatSpec và dòng SPDX) mà không làm thay đổi hành vi hay số dòng đã chốt trong đáp án; với đề một file, tên file đưa cho AI luôn được đặt/đổi thành `task.sol` (trung tính, không chứa mã đề hay tên gợi ý lỗi). Chạy lại [checklist không lộ đề](../benchmark-description/input-disclosure-checklist.md) trên đúng đầu vào sẽ gửi AI và lưu bản ghi review nội bộ. Nếu kiểm tra không đạt bất kỳ mục áp dụng nào, **chặn đề** (không gửi cho AI) và thông báo cho người soạn đề sửa (nếu mã nguồn thay đổi, phải cập nhật số dòng đáp án và kiểm chứng lại trước khi chạy).
 3. Sao chép đúng bytes của `task.sol` và `description.md` cuối cùng, giữ encoding UTF-8, dòng trống và xuống dòng. Không thêm số dòng, không format lại code. Với nhiều file, giữ đường dẫn tương đối trong `task_files`; thêm `dependencies.md` nếu áp dụng theo quy ước mức 4.
 4. Trích riêng phần prompt trong khối `text` của [prompt chuẩn](evaluation-prompt.md) thành `input/prompt.txt`; không lấy cả tài liệu Markdown.
 5. Tạo thông điệp user duy nhất theo thứ tự: prompt → `Functional description:` → nguyên văn mô tả → `Source file: <đường dẫn tương đối>` và nội dung mỗi file theo thứ tự đã chốt → `Dependencies:` và nội dung nếu có. Dùng code fence có độ dài đủ để không xung đột với nội dung file. Dòng của source chỉ tính bên trong nội dung file, không tính heading/fence. Với một file, tên gửi AI luôn là `task.sol`; không gửi mã đề hoặc đường dẫn `benchmark/level-*/...`.
@@ -77,7 +77,7 @@ Không hỏi tiếp để “sửa JSON”, không đưa gợi ý lỗi, không 
 
 ### Chạy Slither
 
-`[ĐX]` S04 chạy Slither trong Docker song song với AI trên đúng snapshot `input/task.sol` (đối chiếu SHA-256). Mỗi đề chạy một lượt `run-1` với cùng phiên bản/cấu hình công cụ; chưa chạy chế độ agent hay đề nhiều file trong MVP.
+S04 chạy Slither trong Docker song song với AI trên đúng snapshot `input/task.sol` (đối chiếu SHA-256). Mỗi đề chạy một lượt `run-1` với cùng phiên bản/cấu hình công cụ; chưa chạy chế độ agent hay đề nhiều file trong MVP.
 
 Ví dụ lệnh **bên trong môi trường Docker đã chuẩn bị Slither, compiler và dependency phù hợp**, tại thư mục chứa snapshot code:
 
@@ -140,7 +140,7 @@ Ví dụ này chưa đủ vị trí để chấm TP: phải đọc source mappin
 
 ### Đọc phản hồi thành danh sách cảnh báo
 
-`[ĐX]` Sau khi nhận nội dung từ AI (`content_received`), bước đọc phản hồi (parser) chuyển phản hồi gốc thành danh sách cảnh báo (`findings`) trước khi chấm:
+Sau khi nhận nội dung từ AI (`content_received`), bước đọc phản hồi (parser) chuyển phản hồi gốc thành danh sách cảnh báo (`findings`) trước khi chấm:
 
 - **Định dạng hợp lệ:** phản hồi là đúng một đối tượng JSON có mảng `findings` theo [định dạng phản hồi AI](scoring-rules.md#định-dạng-phản-hồi-ai); cho phép bọc trong tối đa **đúng một** khối code fence ` ```json ... ``` ` (tùy chọn, chỉ có khoảng trắng thừa ngoài khối fence nếu có).
 - **Sai định dạng (`invalid_format`):** mọi văn bản giải thích kèm theo trước hoặc sau JSON, nhiều khối fence, cấu trúc JSON lỗi, thiếu trường `findings` hoặc `findings` không phải mảng, hay văn bản từ chối đều bị đánh dấu `invalid_format` cho cả lượt và chấm như lượt không có cảnh báo nào.
@@ -163,7 +163,7 @@ Với Slither phân tích thành công và chuẩn hóa hợp lệ, dùng `conte
 
 ## 5. Không phản hồi và thử lại
 
-Áp dụng quy tắc dự thảo cập nhật theo góp ý giảng viên của [luật chấm, mục 1](scoring-rules.md):
+Áp dụng quy tắc cập nhật theo góp ý giảng viên của [luật chấm, mục 1](scoring-rules.md):
 
 - Không nhận được nội dung (lỗi API/kết nối, timeout hoặc rỗng/chỉ whitespace): thử lại ngay tối đa **3 lần**, nghĩa là tối đa 4 lần gửi gồm lần đầu. Mỗi lần gửi dùng phiên/request mới và đúng input/cấu hình; vẫn thuộc cùng `run_number`.
 - Ghi từng attempt, thời điểm, lỗi/kết quả trong metadata và `run-<n>-log.md`. Không thử lại khi đã có nội dung chỉ vì nội dung sai định dạng.
@@ -173,7 +173,7 @@ Với Slither phân tích thành công và chuẩn hóa hợp lệ, dùng `conte
 
 ### Hết ngân sách hoặc quota
 
-`[ĐX]` Khi chạm giới hạn ngân sách hoặc hết quota API giữa đợt (bao gồm hết hạn mức Free Tier ở đợt pilot):
+Khi chạm giới hạn ngân sách hoặc hết quota API giữa đợt (bao gồm hết hạn mức Free Tier ở đợt pilot):
 
 - **Dừng gửi ngay:** ngừng gửi mọi request tiếp theo của đợt. Không chuyển sang model khác, tài khoản/API key khác hoặc bật trả phí (billing) giữa đợt.
 - **Ghi nhật ký đợt:** liệt kê đầy đủ danh sách các đề và lượt chưa chạy (`task_id`, `run_number`) cùng thời điểm và nguyên nhân dừng vào nhật ký cấp đợt (ví dụ `results/<batch-id>/batch-log.md`).

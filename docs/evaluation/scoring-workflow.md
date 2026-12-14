@@ -7,9 +7,9 @@ Tài liệu chi tiết liên quan:
 - [Bảng mã chấm điểm](scoring-codes.md)
 - [Checklist đầu vào không lộ đề](../benchmark-description/input-disclosure-checklist.md)
 
-`[ĐX]` Tài liệu này mô tả luồng tổng thể 5 bước từ kiểm chứng đề đến xuất bảng chấm CSV (kèm nhánh xử lý khi AI sai định dạng và khi hết ngân sách/quota). Các quy tắc chi tiết của từng bước nằm ở tài liệu chuyên biệt tương ứng để tránh lặp nội dung.
+Tài liệu này mô tả luồng tổng thể 5 bước từ kiểm chứng đề đến xuất bảng chấm CSV (kèm nhánh xử lý khi AI sai định dạng và khi hết ngân sách/quota). Các quy tắc chi tiết của từng bước nằm ở tài liệu chuyên biệt tương ứng để tránh lặp nội dung.
 
-> **Dự thảo theo góp ý tại [Q&A, mục 5](../Q&A.md):** Recall và Precision cộng dồn số đếm rồi chia. Lượt hỏng (`invalid_format`, `no_response`) sinh `FN`, tính vào tổng số lượt và ghi riêng số lượt hỏng. Lượt chưa chạy do hết ngân sách/quota không được chấm. Chi tiết tại [quy tắc chấm điểm](scoring-rules.md#4-tính-và-tổng-hợp-điểm).
+> **Theo góp ý tại [Q&A, mục 5](../Q&A.md):** Recall và Precision cộng dồn số đếm rồi chia. Lượt hỏng (`invalid_format`, `no_response`) sinh `FN`, tính vào tổng số lượt và ghi riêng số lượt hỏng. Lượt chưa chạy do hết ngân sách/quota không được chấm. Chi tiết tại [quy tắc chấm điểm](scoring-rules.md#4-tính-và-tổng-hợp-điểm).
 
 ## 1. Sơ đồ hoạt động (Activity Diagram)
 
@@ -156,7 +156,7 @@ sequenceDiagram
 
 ### Bước 2. Kiểm tra lại đề sạch trước khi gửi cho AI
 
-`[ĐX]` Bước xác minh bắt buộc trước khi gửi đề sang AI và Slither để đảm bảo không lộ đề trên đúng bản đầu vào thực tế, **không chỉnh sửa mã nguồn lúc chạy** (vì `task.sol` đã được bỏ comment ngay từ khâu soạn đề và số dòng trong `answer_key.json` được tính trên chính file đó).
+Bước xác minh bắt buộc trước khi gửi đề sang AI và Slither để đảm bảo không lộ đề trên đúng bản đầu vào thực tế, **không chỉnh sửa mã nguồn lúc chạy** (vì `task.sol` đã được bỏ comment ngay từ khâu soạn đề và số dòng trong `answer_key.json` được tính trên chính file đó).
 
 - **Tác nhân:** Nghiên cứu viên (người chạy), Runner.
 - **Đầu vào:** Đề `official` không do người chạy soạn/chuyển, bằng chứng kiểm chứng còn hiệu lực theo [MVP mục 7.5](../architecture/mvp-specification.md#75-kết-quả-kiểm-chứng), và [prompt chuẩn](evaluation-prompt.md).
@@ -165,10 +165,10 @@ sequenceDiagram
 
 ### Bước 3. Chạy AI và Slither song song trên cùng đề
 
-`[ĐX]` AI và Slither cùng kiểm định đúng một bản snapshot `input/task.sol` sau bước 2; hai nhánh chạy độc lập với nhau, trong đó nhánh AI kiểm tra ngân sách/quota trước mỗi lượt và xử lý thử lại khi không nhận được nội dung.
+AI và Slither cùng kiểm định đúng một bản snapshot `input/task.sol` sau bước 2; hai nhánh chạy độc lập với nhau, trong đó nhánh AI kiểm tra ngân sách/quota trước mỗi lượt và xử lý thử lại khi không nhận được nội dung.
 
 - **Tác nhân:** Nghiên cứu viên, Runner, Gemini API, Slither (Docker).
-- **Đầu vào:** Snapshot đầu vào đã làm sạch từ bước 2 và cấu hình đợt chạy (model, số lượt `[BB]` 3–5 lượt/đề — pilot dùng 3 lượt, giới hạn ngân sách/quota).
+- **Đầu vào:** Snapshot đầu vào đã làm sạch từ bước 2 và cấu hình đợt chạy (model, số lượt 3–5 lượt/đề — pilot dùng 3 lượt, giới hạn ngân sách/quota).
 - **Đầu ra:**
   - **Nhánh AI:** thư mục từng lượt `results/<batch-id>/<model-slug>/<task_id>/run-<n>/` chứa phản hồi thô `run_<n>.json` (khi có nội dung), `metadata.json` và `run-<n>-log.md` (khi có lỗi/thử lại). Nếu hết ngân sách hoặc quota thì dừng gửi, ghi danh sách đề/lượt chưa chạy vào nhật ký đợt và đánh dấu đợt `incomplete`; không chấm phần chưa chạy. Nếu thử lại đủ 3 lần vẫn không có nội dung thì ghi `no_response`, sinh một `FN` cho mỗi lỗi High/Medium trong đáp án, tính lượt này vào tổng số lượt và số lượt hỏng, tiếp tục lượt sau nếu còn ngân sách/quota.
   - **Nhánh Slither:** 1 lượt tất định tại `results/<batch-id>/slither/<task_id>/run-1/`, lưu `slither-output.json`, `findings.json` khi chuẩn hóa được, phiên bản/lệnh/mã thoát trong metadata/log theo [quy trình Slither](execution-protocol.md#chạy-slither). Lỗi công cụ không thay bằng findings rỗng hay FN.
@@ -176,7 +176,7 @@ sequenceDiagram
 
 ### Bước 4. Đọc phản hồi thành danh sách cảnh báo
 
-`[ĐX]` Tách riêng khâu đọc và kiểm tra cấu trúc phản hồi trước khi chấm; phản hồi gốc không bao giờ bị sửa đổi.
+Tách riêng khâu đọc và kiểm tra cấu trúc phản hồi trước khi chấm; phản hồi gốc không bao giờ bị sửa đổi.
 
 - **Tác nhân:** Parser (bộ đọc phản hồi), Runner.
 - **Đầu vào:** Phản hồi gốc `run_<n>.json` (nhánh AI) và đầu ra thô của Slither (nhánh Slither).
