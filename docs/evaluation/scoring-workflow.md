@@ -52,7 +52,7 @@ flowchart TD
     D_PARSE -->|"Có"| PARSED["Lưu danh sách cảnh báo tách biệt với phản hồi gốc"]
     PARSED --> STEP5
 
-    SLITHER --> SLITHER_NORM["Lọc cảnh báo High/Medium, chuẩn hóa findings"]
+    SLITHER --> SLITHER_NORM["Chuẩn hóa findings ở mọi mức nghiêm trọng"]
     SLITHER_NORM --> STEP5
 
     STEP5["5. Chấm điểm: đối chiếu đáp án và rà soát thủ công"] --> D_MORE_RUNS{"Còn lượt chưa chạy?"}
@@ -112,7 +112,7 @@ sequenceDiagram
         and Bước 3b - Slither chạy song song (1 lượt/đề)
             RUN->>SLI: Chạy Slither trên cùng snapshot input/task.sol
             SLI-->>RUN: Trả cảnh báo phân tích tĩnh, phiên bản Slither và câu lệnh chạy
-            RUN->>SCO: Lưu slither/run-1 và chuyển cảnh báo High/Medium đã chuẩn hóa
+            RUN->>SCO: Lưu slither/run-1 và chuyển mọi cảnh báo đã chuẩn hóa
         end
 
         SCO->>SCO: Bước 5 - Đối chiếu answer_key.json (đúng loại, đúng hàm, sai số ±2 dòng)
@@ -158,7 +158,7 @@ sequenceDiagram
 
 - **Tác nhân:** Parser (bộ đọc phản hồi), Runner.
 - **Đầu vào:** Phản hồi gốc `run_<n>.json` (nhánh AI) và đầu ra thô của Slither (nhánh Slither).
-- **Đầu ra:** Danh sách cảnh báo chuẩn hóa (`findings`) lưu thành file tách biệt với phản hồi gốc, kèm trạng thái `format_check` trong `metadata.json`. Phản hồi AI sai định dạng bị đánh dấu `invalid_format` để chấm như lượt không có cảnh báo; cảnh báo Slither được lọc giữ High/Medium cho điểm chính.
+- **Đầu ra:** Danh sách cảnh báo chuẩn hóa (`findings`) lưu thành file tách biệt với phản hồi gốc, kèm trạng thái `format_check` trong `metadata.json`. Phản hồi AI sai định dạng bị đánh dấu `invalid_format` để chấm như lượt không có cảnh báo; cảnh báo Slither ở mọi mức được chuẩn hóa: High/Medium vào điểm chính, Low/Informational vào hàng chờ rà soát thủ công như AI.
 - **Tài liệu chi tiết:** [Quy trình chạy — Đọc phản hồi thành danh sách cảnh báo](execution-protocol.md#đọc-phản-hồi-thành-danh-sách-cảnh-báo), [Chạy Slither](execution-protocol.md#chạy-slither), [Quy tắc chấm điểm — Định dạng phản hồi AI](scoring-rules.md#định-dạng-phản-hồi-ai).
 
 ### Bước 5. Chấm điểm, rà soát và xuất CSV

@@ -188,7 +188,7 @@ Luồng tổng thể 5 bước cùng sơ đồ hoạt động và sơ đồ tu�
 1. Người rà soát xem hàng chờ: cảnh báo High/Medium chưa khớp đáp án, cảnh báo Low/Informational và phát hiện có `vuln_type` chưa quy đổi được (`pending_review`), của cả AI và Slither.
 2. Người rà soát đối chiếu từng cảnh báo với code và đáp án.
 3. Người rà soát chốt từng cảnh báo: `FP`, `excluded`, hoặc xác nhận là lỗi thật chưa có trong đáp án.
-4. Lỗi thật được bổ sung vào `answer_key.json` qua PR (`found_by: "ai:<model>"`). Đề mức 2 thì xét chuyển lên mức 3. Sau đó hệ thống chấm lại mọi lượt đã lưu của đề theo phiên bản đáp án mới.
+4. Lỗi thật được bổ sung vào `answer_key.json` qua PR; lỗi do AI tìm ra ghi `found_by: "ai:<model>"`, lỗi do Slither tìm ra xem mục 10. Đề mức 2 thì xét chuyển lên mức 3. Sau đó hệ thống chấm lại mọi lượt đã lưu của đề theo phiên bản đáp án mới.
 
 **Kết quả:** Điểm chính thức chỉ được tổng hợp khi đề không còn cảnh báo `pending_review`. Cảnh báo Low/Informational đã rà soát được thống kê riêng (mục 7.4).
 
@@ -388,3 +388,5 @@ Các ràng buộc dưới đây bổ sung cho [checklist đầu vào AI](../benc
 ## 10. Cần cập nhật sau
 
 Hai mục về lượt hỏng và Precision cộng dồn đã được cập nhật theo bản dự thảo luật chấm; chờ nhóm review và duyệt cùng các đề xuất liên quan.
+
+`found_by` cho lỗi thật do Slither tìm ra: [schema đáp án](../benchmark-conventions/schema/answer_key.schema.json) hiện chỉ nhận `author` hoặc `ai:<model>`. Mình đề xuất thêm giá trị `tool:slither` khi nâng phiên bản schema. Trước khi schema đổi, lỗi loại này vẫn bổ sung vào `answer_key.json` với `found_by: "author"` và ghi rõ trong `reference/notes.md` là do Slither tìm ra.

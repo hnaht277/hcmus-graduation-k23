@@ -139,7 +139,7 @@ Luồng chính: CLI → kho đề → kiểm chứng → chạy AI/Slither → c
 
 ### 3.2. Phạm vi MVP, actor, use case và input/output — Khang
 
-**[Khang điền: phạm vi trong/ngoài MVP, actor, UC-01–07, input đề và cấu hình hệ thống, output kiểm chứng/đánh giá/chấm/báo cáo, trạng thái review và việc còn lại.]**
+**[Khang điền: phạm vi trong/ngoài MVP, actor, UC-01–05, input đề và cấu hình hệ thống, output kiểm chứng/đánh giá/chấm/báo cáo, trạng thái review và việc còn lại.]**
 
 Nguồn: [đặc tả MVP](../../docs/architecture/mvp-specification.md), [SCRUM-35 — Đặc tả MVP và input/output](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-35) — **In Review**, [PR #18](https://github.com/hnaht277/hcmus-graduation-k23/pull/18), [PR #26](https://github.com/hnaht277/hcmus-graduation-k23/pull/26). Khang bổ sung nội dung và minh chứng phần mình; đối chiếu với kiến trúc tại mục 3.1 trước khi nhóm chốt báo cáo.
 
