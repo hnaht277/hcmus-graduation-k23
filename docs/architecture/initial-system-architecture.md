@@ -1,7 +1,9 @@
 # Kiến trúc hệ thống sơ khởi
 
-Phiên bản: v0.1 dự thảo, chờ nhóm và giảng viên review.
+Phiên bản: v0.1 — nhóm đã chốt.
 Ticket: [SCRUM-36 — Draft System Architecture and Data Model](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-36).
+
+Nhóm chốt tài liệu theo xác nhận của Thanh ngày 15/12/2026.
 
 ## 1. Mục tiêu và tài liệu liên quan
 
@@ -20,7 +22,7 @@ Tài liệu này là điểm đọc tổng hợp cho kiến trúc MVP. Các sơ 
 | [Quy trình chạy](../evaluation/execution-protocol.md), [prompt](../evaluation/evaluation-prompt.md), [metadata](../evaluation/run-metadata-template.json), [checklist không lộ đề](../benchmark-description/input-disclosure-checklist.md) | Cách tạo input, gọi model và lưu bằng chứng thực tế. |
 | [Luật chấm](../evaluation/scoring-rules.md), [mã chấm](../evaluation/scoring-codes.md), [CSV mẫu](../evaluation/examples/sample-scoring.csv) | Chuẩn hóa cảnh báo, đối chiếu đáp án, review và tổng hợp. |
 
-Tài liệu kế thừa yêu cầu hiện tại, không ghi nhận thêm phê duyệt. Tên và cách chia component là đề xuất thiết kế; các nội dung còn mang nhãn dự thảo ở tài liệu nguồn tiếp tục chờ review. Đây chưa phải bằng chứng runner hay hệ thống đã được triển khai, kiểm thử hoặc nghiệm thu.
+Nhóm đã thống nhất kiến trúc này làm cơ sở triển khai MVP. Các chi tiết còn mở được ghi tại tài liệu nguồn.
 
 ## 2. Phạm vi và người sử dụng
 

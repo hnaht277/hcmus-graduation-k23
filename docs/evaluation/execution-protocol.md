@@ -1,7 +1,9 @@
 # Quy trình chạy Gemini pilot
 
-Phiên bản: `scrum-19-protocol-0.4.0` — dự thảo, chờ nhóm duyệt. Làm rõ xác nhận thủ công hiệu lực kiểm chứng, output Slither và ánh xạ trạng thái; bằng chứng smoke test trước đó thuộc phiên bản `0.2.0`.
+Phiên bản: `scrum-19-protocol-0.4.0` — nhóm đã chốt. Làm rõ xác nhận thủ công hiệu lực kiểm chứng, output Slither và ánh xạ trạng thái; bằng chứng smoke test trước đó thuộc phiên bản `0.2.0`.
 Ticket: [SCRUM-19](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-19).
+
+Nhóm chốt tài liệu theo xác nhận của Thanh ngày 15/12/2026.
 
 ## 1. Phạm vi và tài liệu sử dụng
 
@@ -14,7 +16,7 @@ Tài liệu liên quan:
 - [Checklist đầu vào không lộ đề](../benchmark-description/input-disclosure-checklist.md).
 - [Luật chấm](scoring-rules.md), [mã kết quả](scoring-codes.md), [checklist nghiệm thu SCRUM-19](evaluation-readiness-checklist.md).
 
-Các quyết định riêng cho đợt pilot trong tài liệu này là dự thảo để nhóm duyệt. Không thay đổi luật chấm đã có. Jira quy định 3 lượt, cụ thể hóa phạm vi 3–5 lượt của biên bản và luật chấm. Cấu trúc lưu bên dưới theo luật chấm hiện tại, chi tiết hóa đường dẫn ngắn trong phân công cũ. Không chỉnh sửa biên bản lịch sử.
+Nhóm đã thống nhất quy trình và cấu hình pilot trong tài liệu này. Không thay đổi luật chấm đã có. Jira quy định 3 lượt, cụ thể hóa phạm vi 3–5 lượt của biên bản và luật chấm. Cấu trúc lưu bên dưới theo luật chấm hiện tại, chi tiết hóa đường dẫn ngắn trong phân công cũ. Không chỉnh sửa biên bản lịch sử.
 
 ## 2. Cấu hình chung của pilot
 
@@ -46,7 +48,7 @@ Phần cấu hình sinh nội dung trong request:
 
 [Thông số Google](https://aistudio.google.com/docs/models/gemini-3.8-flash) xác nhận model hỗ trợ medium, structured output và Free Tier. Người chạy vẫn phải kiểm tra tier/quota của project; `serviceTier: standard` trong response không xác nhận Free Tier.
 
-Ngày 05/12/2026, Thanh đã chạy thử prompt audit qua API và nhận `{"findings":[]}` hợp lệ; xem notes trong [checklist](evaluation-readiness-checklist.md). Cấu hình trên chờ nhóm duyệt. Mỗi người cần kiểm tra quyền dùng model trên project dự kiến chạy. Khi thay prompt/model/cấu hình, cập nhật phiên bản quy trình, kiểm tra và duyệt lại; tách đợt kết quả mới. Theo dõi phản hồi bị cắt trên mẫu dài trước khi quyết định điều chỉnh giới hạn token.
+Ngày 05/12/2026, Thanh đã chạy thử prompt audit qua API và nhận `{"findings":[]}` hợp lệ; xem notes trong [checklist](evaluation-readiness-checklist.md). Cấu hình trên đã được nhóm thống nhất. Mỗi người cần kiểm tra quyền dùng model trên project dự kiến chạy. Khi thay prompt/model/cấu hình, cập nhật phiên bản quy trình, kiểm tra và duyệt lại; tách đợt kết quả mới. Theo dõi phản hồi bị cắt trên mẫu dài trước khi quyết định điều chỉnh giới hạn token.
 
 ## 3. Đóng gói đầu vào
 

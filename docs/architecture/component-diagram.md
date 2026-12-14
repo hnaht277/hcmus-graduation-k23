@@ -1,6 +1,8 @@
 # Kiến trúc thành phần của MVP
 
-Phiên bản: v0.1 dự thảo, chờ nhóm review. Ticket [SCRUM-36](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-36).
+Phiên bản: v0.1 — nhóm đã chốt. Ticket [SCRUM-36](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-36).
+
+Nhóm chốt tài liệu theo xác nhận của Thanh ngày 15/12/2026.
 
 Tổng quan các thành phần trong toàn bộ hệ thống xem tại [kiến trúc hệ thống sơ khởi](initial-system-architecture.md).
 
@@ -10,7 +12,7 @@ Tài liệu mô tả các thành phần phần mềm của MVP, trách nhiệm, 
 
 Căn cứ: [đặc tả MVP](mvp-specification.md), [tổng quan đề tài](../project-overview.md), [góp ý của giảng viên](../Q&A.md), [ERD](../erd-usecase/ERD-diagram.md), [luồng đánh giá](../evaluation/scoring-workflow.md), [quy trình chạy](../evaluation/execution-protocol.md) và [luật chấm](../evaluation/scoring-rules.md).
 
-Thiết kế gồm **6 component: một CLI và năm component nghiệp vụ**. Các component là module logic, có thể được triển khai bằng hàm/lớp trong cùng chương trình; không bắt buộc là tiến trình hoặc dịch vụ riêng. Tên và ranh giới component là đề xuất thiết kế, chờ nhóm review; tài liệu chưa mô tả phần mềm đã triển khai.
+Thiết kế gồm **6 component: một CLI và năm component nghiệp vụ**. Các component là module logic, có thể được triển khai bằng hàm/lớp trong cùng chương trình; không bắt buộc là tiến trình hoặc dịch vụ riêng. Tên và ranh giới component đã được nhóm thống nhất cho MVP.
 
 MVP dùng nội bộ, nhận đề một file `task.sol` (mức 1–3), model cấu hình sẵn và chế độ single prompt. Dữ liệu đề nằm trên Git; kết quả lưu bằng file JSON, log và CSV. Người dùng thao tác qua CLI. Bộ cấy lỗi, chế độ agent, giao diện web, chọn nhiều model và xuất PDF nằm ngoài MVP.
 
