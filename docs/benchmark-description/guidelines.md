@@ -1,8 +1,6 @@
 # Hướng dẫn viết mô tả chức năng benchmark
 
-Phiên bản: v1 — nhóm đã chốt. Ticket: [SCRUM-18](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-18).
-
-Nhóm chốt tài liệu theo xác nhận của Thanh ngày 15/12/2026.
+Phiên bản: v1 — nhóm chốt ngày 15/12/2026. Ticket: [SCRUM-18](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-18).
 
 ## Mục đích và phạm vi
 

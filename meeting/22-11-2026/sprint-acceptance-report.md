@@ -137,6 +137,8 @@ Mỗi reviewer điền kết quả, phiên bản đã review và bằng chứng 
 
 ## 3. Đặc tả kiến trúc sơ khởi
 
+Phần này trình bày thiết kế hệ thống làm cơ sở triển khai MVP.
+
 ### 3.1. Tổng quan và component — Thanh
 
 Đã hoàn thành [kiến trúc hệ thống sơ khởi](../../docs/architecture/initial-system-architecture.md) và [sơ đồ component](../../docs/architecture/component-diagram.md) cho SCRUM-36. Bộ tài liệu bao quát phạm vi MVP, thành phần, mô hình dữ liệu, luồng xử lý, lưu trữ và ranh giới dữ liệu gửi AI; đã được nhóm thống nhất và merge qua [PR #28](https://github.com/hnaht277/hcmus-graduation-k23/pull/28).
@@ -152,7 +154,7 @@ Thiết kế gồm **6 component logic: một CLI và năm component nghiệp v�
 | S05 — Bộ chấm và review | Đọc output, đối chiếu đáp án, ghi kết quả chấm và kết luận của người review. | Output, trạng thái lượt, code/đáp án theo revision → findings, TP/FP/FN, danh sách chờ review và lịch sử chấm. |
 | S06 — Báo cáo | Tổng hợp kết quả đã lưu, xem chi tiết, so AI với Slither. | Kết quả chấm/review và metadata → bảng terminal/CSV và các chỉ số theo mức khó/loại lỗi/severity. |
 
-Luồng chính: CLI → kho đề → kiểm chứng → chạy AI/Slither → chấm/review → báo cáo. S04 chỉ nhận phần dữ liệu được phép; đáp án cấp riêng cho S05. Chỉ chạy đề `official` có bằng chứng pass được người chạy xác nhận còn hiệu lực theo [MVP mục 7.5](../../docs/architecture/mvp-specification.md#75-kết-quả-kiểm-chứng), giữ snapshot đầu vào/output gốc để truy vết và chấm lại. Kiến trúc đối chiếu ERD của My, đặc tả MVP của Khang và activity/sequence của Quang để thống nhất luồng dữ liệu; không coi sơ đồ là bằng chứng các chức năng đã triển khai.
+Luồng chính: CLI → kho đề → kiểm chứng → chạy AI/Slither → chấm/review → báo cáo. S04 chỉ nhận phần dữ liệu được phép; đáp án cấp riêng cho S05. Chỉ chạy đề `official` có bằng chứng pass được người chạy xác nhận còn hiệu lực theo [MVP mục 7.5](../../docs/architecture/mvp-specification.md#75-kết-quả-kiểm-chứng), giữ snapshot đầu vào/output gốc để truy vết và chấm lại.
 
 ### 3.2. Phạm vi MVP, actor, use case và input/output — Khang
 
@@ -196,7 +198,7 @@ Nguồn: [ERD](../../docs/erd-usecase/ERD-diagram.md), [hình ERD](../../docs/er
 
 ### 3.4. Luồng đánh giá và chấm — Quang
 
-Đã soạn [activity diagram](../../docs/evaluation/scoring-workflow.md#1-sơ-đồ-hoạt-động-activity-diagram), [sequence diagram](../../docs/evaluation/scoring-workflow.md#2-sơ-đồ-tuần-tự-sequence-diagram) và mô tả năm bước bàn giao; đối chiếu với [quy trình chạy](../../docs/evaluation/execution-protocol.md). Đây là tài liệu thiết kế, chưa phải bằng chứng runner/parser/bộ chấm đã được triển khai.
+Đã soạn [activity diagram](../../docs/evaluation/scoring-workflow.md#1-sơ-đồ-hoạt-động-activity-diagram), [sequence diagram](../../docs/evaluation/scoring-workflow.md#2-sơ-đồ-tuần-tự-sequence-diagram) và mô tả năm bước bàn giao; đối chiếu với [quy trình chạy](../../docs/evaluation/execution-protocol.md).
 
 | Bước                               | Bàn giao chính                                                                                                                                                            |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -210,7 +212,7 @@ Activity diagram thể hiện vòng lượt chạy, nhánh `invalid_format` (có
 
 Sequence diagram thể hiện AI chạy song song Slither, lưu output → parser → chấm → manual review → CSV. Slither lỗi biên dịch/thực thi hoặc output không đọc được thì lưu lỗi và để phần kết quả chưa hoàn tất, không thay bằng findings rỗng hoặc `FN`. Bằng chứng kiểm chứng và quy trình xác nhận trước đợt chạy theo [MVP mục 7.5](../../docs/architecture/mvp-specification.md#75-kết-quả-kiểm-chứng).
 
-**Trạng thái:** bản đầu do Quang bổ sung tại [`0ac560d`](https://github.com/hnaht277/hcmus-graduation-k23/commit/0ac560d8886d058cbf59d6d1b01074baf76513e3); bản trên `origin/documentation` `1d689d2` đã có cập nhật kiến trúc/quy trình trong [PR #28](https://github.com/hnaht277/hcmus-graduation-k23/pull/28), merge ngày 15/12/2026 (giờ Việt Nam). Luồng chấm đã được các thành viên duyệt cùng luật chấm; đây vẫn là thiết kế, chưa phải bằng chứng đã triển khai.
+Luồng chấm đã được nhóm duyệt cùng luật chấm.
 
 Nguồn: [activity/sequence diagram](../../docs/evaluation/scoring-workflow.md).
 
@@ -259,7 +261,7 @@ Trạng thái Jira ngày 15/12/2026; minh chứng đóng góp theo từng thành
 | My | [SCRUM-44 — Nội dung báo cáo thầy và phần của My trong biểu mẫu](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-44) | Done; nội dung báo cáo của My tại [`12930a6`](https://github.com/hnaht277/hcmus-graduation-k23/commit/12930a6). |
 | My | [SCRUM-40 — Chạy và chấm Gemini](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-40) | To Do; chưa triển khai trong kỳ này, kế hoạch tại mục 7. |
 | Khang | **[Khang điền ticket phụ trách]** | **[PR/commit, review, test/kết quả chạy; ngày cập nhật Jira]** |
-| Quang      | [SCRUM-17 — Luật chấm](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-17)                                                                                                                                                                                                                        | **Done**; nội dung tại mục 1.3, 3.4. Commit `0ac560d` (luồng chấm), [PR #27](https://github.com/hnaht277/hcmus-graduation-k23/pull/27), [PR #34](https://github.com/hnaht277/hcmus-graduation-k23/pull/34).                                              |
+| Quang      | [SCRUM-17 — Luật chấm](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-17)                                                                                                                                                                                                                        | **Done**; nội dung tại mục 1.3, 3.4. [PR #27](https://github.com/hnaht277/hcmus-graduation-k23/pull/27), [PR #34](https://github.com/hnaht277/hcmus-graduation-k23/pull/34). Bản đầu workflow tại [`0ac560d`](https://github.com/hnaht277/hcmus-graduation-k23/commit/0ac560d8886d058cbf59d6d1b01074baf76513e3), đồng bộ kiến trúc qua [PR #28](https://github.com/hnaht277/hcmus-graduation-k23/pull/28), commit merge [`1d689d2`](https://github.com/hnaht277/hcmus-graduation-k23/commit/1d689d2bffdc6c82cd3685156880a7e4e579491e). |
 | Quang      | [SCRUM-22 — L1-003](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-22), [SCRUM-31 — Đề L2-005](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-31)                                                                                                                                       | **Done**; commit `5260a31` (L2-001), [PR #22](https://github.com/hnaht277/hcmus-graduation-k23/pull/22); notes, review và kiểm chứng từng đề tại mục 2.2.                                                                                                |
 | Quang      | [SCRUM-33 — Review đề Thanh](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-33)                                                                                                                                                                                                                  | **Done**; [PR #14](https://github.com/hnaht277/hcmus-graduation-k23/pull/14), [PR #16](https://github.com/hnaht277/hcmus-graduation-k23/pull/16); kết quả review L1-005, L1-006 tại mục 2.3.                                                             |
 | Quang      | Review L2-004 thuộc [SCRUM-29 — Đề L2-004 của Khang](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-29) (Quang là reviewer)                                                                                                                                                                      | [PR #24](https://github.com/hnaht277/hcmus-graduation-k23/pull/24); kết quả review tại mục 2.3.                                                                                                                                                          |

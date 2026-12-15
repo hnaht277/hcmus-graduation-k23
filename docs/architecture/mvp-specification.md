@@ -17,7 +17,7 @@ Ký hiệu giống luật chấm: `[BB]` là nội dung đã chốt trong biên 
 7. [Đầu ra](#7-đầu-ra)
 8. [Ranh giới dữ liệu và nơi lưu đáp án](#8-ranh-giới-dữ-liệu-và-nơi-lưu-đáp-án)
 9. [Ràng buộc "không lộ đề" ở mức hệ thống](#9-ràng-buộc-không-lộ-đề-ở-mức-hệ-thống)
-10. [Cần cập nhật sau](#10-cần-cập-nhật-sau)
+10. [Ghi nhận lỗi do Slither tìm ra](#10-ghi-nhận-lỗi-do-slither-tìm-ra)
 
 ---
 
@@ -225,7 +225,7 @@ Mỗi đề là một thư mục theo [quy ước đặt tên và thư mục](..
 
 ### 5.2. Cấu hình lượt chạy
 
-`[ĐX]` Ở MVP, cấu hình nằm trong một file cấu hình của hệ thống, người dùng không nhập trên giao diện. Giá trị lấy theo [mục 2 quy trình chạy](../evaluation/execution-protocol.md#2-cấu-hình-chung-của-pilot) của SCRUM-19 (đang chờ nhóm duyệt). Đợt pilot dùng:
+`[ĐX]` Ở MVP, cấu hình nằm trong một file cấu hình của hệ thống, người dùng không nhập trên giao diện. Giá trị lấy theo [mục 2 quy trình chạy](../evaluation/execution-protocol.md#2-cấu-hình-chung-của-pilot) của SCRUM-19 (nhóm đã chốt ngày 15/12/2026). Đợt pilot dùng:
 
 | Thiết lập        | Giá trị pilot                                                                         |
 | ---------------- | ------------------------------------------------------------------------------------- |
@@ -301,7 +301,7 @@ results/<batch-id>/<model-slug>/<task_id>/run-<n>/
 | `started_at`, `finished_at` | Thời gian chạy của lượt                                                             |
 | `usage`                    | Token và chi phí nhà cung cấp trả về. Đợt pilot dùng Free Tier nên chi phí tiền bằng 0, vẫn lưu số token |
 
-Thầy yêu cầu mỗi lần chạy lưu đủ model và phiên bản model, prompt, phiên bản kho đề, chi phí và thời gian, để sau này chạy lại kiểm tra được. Mẫu metadata đã bổ sung `benchmark_revision`: mã commit Git đầy đủ chứa bản đề lấy từ `dev`, phải khớp snapshot đầu vào thực tế. Trường này giữ nguyên khi chấm lại; `answer_key_revision` ghi phiên bản đáp án dùng để chấm và có thể thay đổi sau review. Cách ghi và kiểm tra theo [quy trình chạy, mục 3 và mục 6](../evaluation/execution-protocol.md). Nội dung vẫn là dự thảo, chờ nhóm review.
+Thầy yêu cầu mỗi lần chạy lưu đủ model và phiên bản model, prompt, phiên bản kho đề, chi phí và thời gian, để sau này chạy lại kiểm tra được. `benchmark_revision` lưu commit Git đầy đủ chứa bản đề lấy từ `dev`, khớp snapshot đầu vào thực tế. Trường này giữ nguyên khi chấm lại; `answer_key_revision` ghi phiên bản đáp án dùng để chấm và có thể thay đổi sau review. Cách ghi và kiểm tra theo [quy trình chạy, mục 3 và mục 6](../evaluation/execution-protocol.md).
 
 `[ĐX]` Slither lưu tại `results/<batch-id>/slither/<task_id>/run-1/`, dùng `slither-output.json` cho output gốc và `findings.json` cho bản chuẩn hóa; metadata/log theo [quy trình Slither](../evaluation/execution-protocol.md#chạy-slither).
 
@@ -418,8 +418,6 @@ Các ràng buộc dưới đây bổ sung cho [checklist đầu vào AI](../benc
 | C-06 | Chế độ AI tự đọc nằm ngoài MVP. Khi làm sau, agent chỉ được chạy trong môi trường sạch chứa các file cho phép, theo mục 4 của checklist.                                                              |
 | C-07 | API key không nằm trong repo, log, bản ghi lượt chạy hay dữ liệu gửi AI.                                                                                                                              |
 
-## 10. Cần cập nhật sau
-
-Hai mục về lượt hỏng và Precision cộng dồn đã được cập nhật theo bản dự thảo luật chấm; chờ nhóm review và duyệt cùng các đề xuất liên quan.
+## 10. Ghi nhận lỗi do Slither tìm ra
 
 `found_by` cho lỗi thật do Slither tìm ra: [schema đáp án](../benchmark-conventions/schema/answer_key.schema.json) hiện chỉ nhận `author` hoặc `ai:<model>`. Mình đề xuất thêm giá trị `tool:slither` khi nâng phiên bản schema. Trước khi schema đổi, lỗi loại này vẫn bổ sung vào `answer_key.json` với `found_by: "author"` và ghi rõ trong `reference/notes.md` là do Slither tìm ra.

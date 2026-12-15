@@ -1,9 +1,7 @@
 # Quy trình chạy Gemini pilot
 
-Phiên bản: `scrum-19-protocol-0.4.0` — nhóm đã chốt. Làm rõ xác nhận thủ công hiệu lực kiểm chứng, output Slither và ánh xạ trạng thái; bằng chứng smoke test trước đó thuộc phiên bản `0.2.0`.
+Phiên bản: `scrum-19-protocol-0.4.0` — nhóm chốt ngày 15/12/2026. Làm rõ xác nhận thủ công hiệu lực kiểm chứng, output Slither và ánh xạ trạng thái; bằng chứng smoke test trước đó thuộc phiên bản `0.2.0`.
 Ticket: [SCRUM-19](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-19).
-
-Nhóm chốt tài liệu theo xác nhận của Thanh ngày 15/12/2026.
 
 ## 1. Phạm vi và tài liệu sử dụng
 
@@ -60,7 +58,7 @@ Ngày 05/12/2026, Thanh đã chạy thử prompt audit qua API và nhận `{"fin
 6. Lưu manifest mô tả role, thứ tự các thành phần, heading/fence và cách chuyển file. Lưu request body JSON thực tế sau khi loại bỏ thông tin xác thực. Các tham chiếu trong manifest trỏ đến snapshot có hash, không chỉ trỏ về file repo có thể thay đổi. Không gửi manifest hoặc metadata nội bộ cho AI.
 7. Chỉ dữ liệu đề và prompt được đưa vào request. Không có `answer_key.json`, reference, test, bản sửa, comment, bảng mã lỗi, thông tin difficulty/severity, báo cáo Slither hoặc phản hồi lượt trước. Người chấm dùng bản đáp án nội bộ có revision riêng; không đính kèm đáp án vào package AI.
 
-Trước khi tạo snapshot, ghi `benchmark_revision` bằng mã commit Git đầy đủ chứa bản đề được lấy từ `dev` (không ghi tên branch vì branch có thể thay đổi). Đối chiếu `task.sol`, `description.md` và các file đầu vào khác nếu có với nội dung tại commit đó. Nếu file đề đã sửa nhưng chưa commit hoặc snapshot không khớp commit, chưa chạy benchmark chính thức; trả người soạn chốt bản đề qua quy trình repo rồi kiểm tra lại. Không tự commit để hoàn tất bước này.
+Trước khi tạo snapshot, ghi `benchmark_revision` bằng mã commit Git đầy đủ chứa bản đề được lấy từ `dev` (không ghi tên branch vì branch có thể thay đổi). Đối chiếu `task.sol`, `description.md` và các file đầu vào khác nếu có với nội dung tại commit đó. Nếu file đề đã sửa nhưng chưa commit hoặc snapshot không khớp commit, chưa chạy benchmark chính thức; trả người soạn chốt bản đề qua quy trình repo rồi kiểm tra lại.
 
 SHA-256 tính trên bytes của file lưu, không chuẩn hóa whitespace trước khi hash. Có thể dùng `shasum -a 256 <file>` trên macOS. Ngoài hash, luôn lưu snapshot thực tế; hash đơn lẻ không đủ phục dựng input.
 
@@ -85,7 +83,7 @@ Ví dụ lệnh **bên trong môi trường Docker đã chuẩn bị Slither, co
 slither task.sol --json slither-output.json
 ```
 
-Lưu file JSON xuất ra vào thư mục lượt bên dưới. Không phân tích cả repo chứa đáp án/test bằng `slither .` để thay cho snapshot code. Ghi lệnh thực tế (kể cả đường dẫn và tham số khác nếu có), phiên bản và image digest; ví dụ lệnh không phải bằng chứng đã chạy. Tài liệu công cụ: [Usage](https://github.com/crytic/slither/wiki/Usage), [JSON output](https://github.com/crytic/slither/blob/master/docs/src/api/JSON-output.md).
+Lưu file JSON xuất ra vào thư mục lượt bên dưới. Không phân tích cả repo chứa đáp án/test bằng `slither .` để thay cho snapshot code. Ghi lệnh thực tế (kể cả đường dẫn và tham số khác nếu có), phiên bản và image digest; ví dụ lệnh chỉ minh họa cách gọi công cụ. Tài liệu công cụ: [Usage](https://github.com/crytic/slither/wiki/Usage), [JSON output](https://github.com/crytic/slither/blob/master/docs/src/api/JSON-output.md).
 
 ```text
 results/<batch-id>/slither/<task_id>/run-1/
@@ -219,6 +217,6 @@ Không lưu API key, authorization header, cookie hoặc bí mật trong request
 
 ## 7. Kiểm tra thử và duyệt
 
-Chạy kiểm tra trên mẫu riêng để xác nhận model truy cập được, settings hợp lệ, JSON có thể đọc và các snapshot/metadata đủ phục dựng lượt chạy. Không khẳng định đã kiểm tra khi chưa có output thật. Không dùng điểm của mẫu kiểm tra trong báo cáo benchmark và không điều chỉnh prompt dựa trên đáp án các đề chính thức.
+Chạy kiểm tra trên mẫu riêng để xác nhận model truy cập được, settings hợp lệ, JSON có thể đọc và các snapshot/metadata đủ phục dựng lượt chạy. Không dùng điểm của mẫu kiểm tra trong báo cáo benchmark và không điều chỉnh prompt dựa trên đáp án các đề chính thức.
 
-Hạn kế hoạch nhóm duyệt là 04/12/2026. Tại ngày cập nhật 05/12, chưa ghi nhận duyệt; ghi ngày review thực tế, phiên bản và kết luận trong [checklist](evaluation-readiness-checklist.md), đồng thời thống nhất lại mốc chạy pilot. Việc tạo file, kiểm tra JSON hoặc merge không tự thay thế bằng chứng duyệt.
+Các kiểm tra trước pilot và kết luận nhóm được ghi tại [checklist bàn giao](evaluation-readiness-checklist.md).

@@ -1,8 +1,6 @@
 # Kiến trúc thành phần của MVP
 
-Phiên bản: v0.1 — nhóm đã chốt. Ticket [SCRUM-36](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-36).
-
-Nhóm chốt tài liệu theo xác nhận của Thanh ngày 15/12/2026.
+Phiên bản: v0.1 — nhóm chốt ngày 15/12/2026. Ticket [SCRUM-36](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-36).
 
 Tổng quan các thành phần trong toàn bộ hệ thống xem tại [kiến trúc hệ thống sơ khởi](initial-system-architecture.md).
 

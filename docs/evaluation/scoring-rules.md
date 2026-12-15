@@ -4,7 +4,7 @@ Bản cập nhật theo [góp ý của giảng viên, mục 5](../Q&A.md), đã 
 
 Định dạng đáp án và cách gán mức nghiêm trọng đã được đối chiếu ngày 26/11/2026. [Quy ước đáp án và ma trận nghiêm trọng](../benchmark-conventions/answer-schema-and-severity-matrix.md) · [JSON Schema v1.0](../benchmark-conventions/schema/answer_key.schema.json)
 
-Bộ hướng dẫn chạy Gemini của SCRUM-19 đang ở trạng thái dự thảo, đã chạy thử API và chờ nhóm duyệt: [prompt](evaluation-prompt.md) · [quy trình chạy](execution-protocol.md) · [checklist bàn giao](evaluation-readiness-checklist.md). Tổng quan 5 bước và sơ đồ xem tại [luồng chấm điểm](scoring-workflow.md) (dự thảo). Luật chấm bên dưới vẫn là tài liệu đối chiếu kết quả.
+Hướng dẫn chạy Gemini: [prompt](evaluation-prompt.md), [quy trình chạy](execution-protocol.md), [checklist bàn giao](evaluation-readiness-checklist.md). Tổng quan các bước và sơ đồ tại [luồng chấm điểm](scoring-workflow.md).
 
 ## 1. Chuẩn bị dữ liệu cho mỗi lượt chấm
 
