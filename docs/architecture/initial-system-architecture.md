@@ -1,9 +1,7 @@
 # Kiến trúc hệ thống sơ khởi
 
-Phiên bản: v0.1 — nhóm đã chốt.
+Phiên bản: v0.1 — nhóm chốt ngày 15/12/2026.
 Ticket: [SCRUM-36 — Draft System Architecture and Data Model](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-36).
-
-Nhóm chốt tài liệu theo xác nhận của Thanh ngày 15/12/2026.
 
 ## 1. Mục tiêu và tài liệu liên quan
 
@@ -147,7 +145,7 @@ Báo cáo phải có số đếm kèm phần trăm, chia theo mức khó, loại
 
 ## 9. Quyết định thiết kế kế thừa
 
-Các lựa chọn dưới đây theo tài liệu hiện tại, vẫn chịu trạng thái review của nguồn:
+Các quyết định chính và tài liệu tham chiếu:
 
 | Lựa chọn | Mục đích | Tham chiếu |
 | --- | --- | --- |
@@ -156,15 +154,3 @@ Các lựa chọn dưới đây theo tài liệu hiện tại, vẫn chịu tr�
 | Tách input AI khỏi đáp án | Đáp án chỉ phục vụ chấm/review; giữ tính công bằng của thí nghiệm. | MVP mục 8–9; checklist không lộ đề. |
 | Lưu output gốc riêng với findings/kết quả chấm | Cho phép xem lại parser, review và chấm lại mà không mất bằng chứng hay gọi lại AI. | Quy trình chạy; luật chấm. |
 | Cùng snapshot, cùng prompt, lượt độc lập và metadata có phiên bản | Truy vết điều kiện đánh giá và kiểm tra lại việc so sánh. | Quy trình chạy; mẫu metadata. |
-
-## 10. Đối chiếu đầu ra SCRUM-36 và review
-
-| Yêu cầu ticket | Tài liệu cung cấp |
-| --- | --- |
-| Component diagram | [Sơ đồ sáu component](component-diagram.md#2-sơ-đồ) và trách nhiệm/input/output đi kèm. |
-| ERD khớp quy ước v1 | [ERD conceptual](../erd-usecase/ERD-diagram.md), đối chiếu dữ liệu ở mục 4 và revision ở mục 6. |
-| Sequence/Activity cho đánh giá | [Luồng đánh giá](../evaluation/scoring-workflow.md), ánh xạ component và ngoại lệ tại mục 5. |
-| Kiến trúc tổng hợp, đủ nhập đề/kiểm chứng/chạy/chấm/xem kết quả | Tài liệu này, liên kết đặc tả UC-01–07 và các sơ đồ chuyên biệt. |
-| Ghi nhận điểm chưa giải quyết để review | Chi tiết lưu trữ còn mở tại [component mục 5](component-diagram.md#5-lưu-trữ-dữ-liệu), trạng thái đợt còn mở trong [ERD](../erd-usecase/ERD-diagram.md); kết luận review được ghi trên PR. |
-
-Trước khi nghiệm thu, nhóm cần đối chiếu các sơ đồ, xử lý hoặc ghi nhận kết luận cho các điểm còn mở tại tài liệu nguồn và lưu minh chứng review/PR. Việc tài liệu đã được viết hoặc commit không tự thay thế phê duyệt hay việc triển khai/chạy đánh giá thực tế.
