@@ -116,14 +116,12 @@ Slither dùng `slither-output.json` và `findings.json` theo [quy trình Slither
 
 ## 6. Đối chiếu use case
 
-| Use case trong đặc tả MVP | Component chịu trách nhiệm |
+| Use case theo [sơ đồ use case](../erd-usecase/use-case.md) | Component chịu trách nhiệm |
 | --- | --- |
-| UC-01 — Nhập đề vào kho | S01, S02 |
-| UC-02 — Kiểm chứng đề | S01, S03; S02 cung cấp package |
-| UC-03 — Duyệt và xem đề | S01, S02; đọc thêm kết quả kiểm chứng do S03 lưu |
-| UC-04 — Chạy đánh giá AI | S01, S04; S02 cung cấp đề |
-| UC-05 — Chạy Slither | S01, S04; dùng cùng snapshot code với AI |
-| UC-06 — Chấm và rà soát cảnh báo | S01, S05; S02 cung cấp code/đáp án, S04 cung cấp output và trạng thái lượt |
-| UC-07 — Xem và xuất kết quả | S01, S06; đọc dữ liệu đề, lượt chạy và kết quả đã lưu |
+| UC-01 — Kiểm tra và kiểm chứng đề | S01, S02 (kiểm tra cấu trúc, schema), S03 (chạy test); S02 cung cấp package |
+| UC-02 — Xem đề và kết quả kiểm chứng | S01, S02; đọc thêm kết quả kiểm chứng do S03 lưu |
+| UC-03 — Chạy AI và Slither giải đề, chấm điểm | S01, S04 (chạy AI và Slither trên cùng snapshot code), S05 (chấm); S02 cung cấp đề và đáp án |
+| UC-04 — Review thủ công kết quả | S01, S05; S02 cung cấp code/đáp án, S04 cung cấp output và trạng thái lượt |
+| UC-05 — Xem báo cáo, so sánh model, xuất CSV/PDF | S01, S06; đọc dữ liệu đề, lượt chạy và kết quả đã lưu |
 
 Trình tự tương tác và các nhánh điều kiện được mô tả trong [Sequence/Activity của luồng đánh giá](../evaluation/scoring-workflow.md). Mô hình entity và quan hệ được mô tả trong [ERD](../erd-usecase/ERD-diagram.md).

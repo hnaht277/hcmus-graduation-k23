@@ -89,7 +89,7 @@ sequenceDiagram
         NCV->>NCV: Chạy test, lưu bản ghi mới và log
     end
     alt Đề chưa official hoặc chưa xác nhận được bằng chứng pass còn hiệu lực
-        NCV->>NCV: Chưa khởi chạy, báo reviewer xử lý theo UC-02
+        NCV->>NCV: Chưa khởi chạy, báo reviewer xử lý theo UC-01
     else Đề official và bằng chứng pass đã được xác nhận còn hiệu lực
         NCV->>RUN: Khởi chạy đợt đánh giá, kèm xác nhận input_review_evidence
         RUN->>RUN: Bước 2 - Kiểm tra lại đề sạch (không còn comment/SPDX/NatSpec, tên task.sol, chạy lại checklist, không sửa file)
@@ -151,8 +151,8 @@ sequenceDiagram
 
 - **Tác nhân:** Người soạn đề, reviewer, người chạy đánh giá và Foundry (Docker).
 - **Đầu vào:** Thư mục đề ở trạng thái `reviewed` (hoặc `official` khi cần kiểm chứng lại trước đánh giá) gồm `task.sol`, `description.md`, `answer_key.json` và `reference/` (có `exploit_test` cho mọi lỗi).
-- **Đầu ra:** Bằng chứng kiểm chứng và xác nhận hiệu lực theo [MVP mục 7.5](../architecture/mvp-specification.md#75-kết-quả-kiểm-chứng), gồm cách ghi bản mới thủ công và quy tắc chuyển tiếp cho bằng chứng cũ. Test fail xử lý theo [UC-02](../architecture/mvp-specification.md#43-uc-02-kiểm-chứng-đề); hệ thống không tự đổi `status`.
-- **Tài liệu chi tiết:** [Quy ước trạng thái đề, mục 3.6](../benchmark-conventions/answer-schema-and-severity-matrix.md#36-trạng-thái-đề-status), [Đặc tả MVP — UC-02](../architecture/mvp-specification.md#43-uc-02-kiểm-chứng-đề).
+- **Đầu ra:** Bằng chứng kiểm chứng và xác nhận hiệu lực theo [MVP mục 7.5](../architecture/mvp-specification.md#75-kết-quả-kiểm-chứng), gồm cách ghi bản mới thủ công và quy tắc chuyển tiếp cho bằng chứng cũ. Test fail xử lý theo [UC-01](../erd-usecase/use-case.md#21-uc-01-kiểm-tra-và-kiểm-chứng-đề); hệ thống không tự đổi `status`.
+- **Tài liệu chi tiết:** [Quy ước trạng thái đề, mục 3.6](../benchmark-conventions/answer-schema-and-severity-matrix.md#36-trạng-thái-đề-status), [UC-01](../erd-usecase/use-case.md#21-uc-01-kiểm-tra-và-kiểm-chứng-đề).
 
 ### Bước 2. Kiểm tra lại đề sạch trước khi gửi cho AI
 

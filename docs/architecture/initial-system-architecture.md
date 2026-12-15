@@ -12,7 +12,7 @@ Tài liệu này là điểm đọc tổng hợp cho kiến trúc MVP. Các sơ 
 | Tài liệu | Vai trò trong bộ kiến trúc |
 | --- | --- |
 | [Tổng quan đề tài](../project-overview.md), [biên bản 22/11](../../meeting/22-11-2026/Meeting_22_11_2026.md), [phân công](../../meeting/22-11-2026/phan_cong.md), [góp ý của giảng viên](../Q&A.md) | Mục tiêu nghiên cứu, năm module, định hướng và ràng buộc của nhóm/thầy. |
-| [Đặc tả MVP — SCRUM-35](mvp-specification.md) | Phạm vi, actor, UC-01–07, input/output và ranh giới dữ liệu. |
+| [Đặc tả MVP — SCRUM-35](mvp-specification.md) | Phạm vi, actor, danh sách UC-01–05, input/output và ranh giới dữ liệu. |
 | [Component diagram](component-diagram.md#2-sơ-đồ) | Sáu thành phần và quan hệ gọi/trao đổi dữ liệu. |
 | [ERD conceptual](../erd-usecase/ERD-diagram.md) | Entity, thuộc tính và quan hệ dữ liệu. |
 | [Activity diagram](../evaluation/scoring-workflow.md#1-sơ-đồ-hoạt-động-activity-diagram), [Sequence diagram](../evaluation/scoring-workflow.md#2-sơ-đồ-tuần-tự-sequence-diagram) | Luồng đánh giá và nhánh xử lý ngoại lệ. |
@@ -88,7 +88,7 @@ Nếu review xác nhận lỗi thật ngoài đáp án, người làm đề bổ
 
 | Tình huống | Xử lý theo tài liệu hiện tại |
 | --- | --- |
-| Sai schema, input chưa sạch, test fail hoặc chưa xác nhận được hiệu lực bằng chứng | S02/S03 báo lỗi; xử lý ngoại lệ theo [UC-02](mvp-specification.md#43-uc-02-kiểm-chứng-đề) và hiệu lực bằng chứng theo [MVP mục 7.5](mvp-specification.md#75-kết-quả-kiểm-chứng). |
+| Sai schema, input chưa sạch, test fail hoặc chưa xác nhận được hiệu lực bằng chứng | S02/S03 báo lỗi; xử lý ngoại lệ theo [UC-01](../erd-usecase/use-case.md#21-uc-01-kiểm-tra-và-kiểm-chứng-đề) và hiệu lực bằng chứng theo [MVP mục 7.5](mvp-specification.md#75-kết-quả-kiểm-chứng). |
 | Không có nội dung do API/kết nối, timeout hoặc rỗng | S04 thử lại tối đa ba lần sau lần đầu, cùng lượt và cấu hình. Hết bốn lần gửi ghi `no_response`; S05 sinh FN cho mỗi lỗi High/Medium, tính lượt hỏng và tiếp tục lượt sau nếu còn quota. |
 | Có nội dung nhưng sai định dạng cả lượt | S05 ghi `invalid_format`, giữ nguyên bản gốc, chấm như không có cảnh báo và sinh FN. Không hỏi AI sửa JSON hoặc chạy bù. Phần tử thiếu trường xử lý theo quy trình parser, không mặc nhiên làm hỏng cả lượt. |
 | Hết quota/ngân sách | S04 dừng gửi, ghi phần chưa chạy và đợt `incomplete`; không đổi model/tài khoản/billing. Lượt đã thực hiện vẫn chấm; lượt chưa gửi không sinh FN/`no_response`, không tính là lượt hỏng. |
@@ -150,7 +150,7 @@ Các quyết định chính và tài liệu tham chiếu:
 | Lựa chọn | Mục đích | Tham chiếu |
 | --- | --- | --- |
 | Sáu module logic, CLI và lưu file | Phù hợp giai đoạn script, đủ đầu vào/đầu ra mà chưa đưa hạ tầng web vào MVP. | Component, đặc tả MVP, góp ý giảng viên. |
-| Tách trạng thái review và bằng chứng kiểm chứng | Reviewer quyết định trạng thái; người chạy xác nhận hiệu lực bằng chứng theo MVP mục 7.5. | MVP UC-02 và mục 7.5; ERD. |
+| Tách trạng thái review và bằng chứng kiểm chứng | Reviewer quyết định trạng thái; người chạy xác nhận hiệu lực bằng chứng theo MVP mục 7.5. | [UC-01](../erd-usecase/use-case.md#21-uc-01-kiểm-tra-và-kiểm-chứng-đề), MVP mục 7.5; ERD. |
 | Tách input AI khỏi đáp án | Đáp án chỉ phục vụ chấm/review; giữ tính công bằng của thí nghiệm. | MVP mục 8–9; checklist không lộ đề. |
 | Lưu output gốc riêng với findings/kết quả chấm | Cho phép xem lại parser, review và chấm lại mà không mất bằng chứng hay gọi lại AI. | Quy trình chạy; luật chấm. |
 | Cùng snapshot, cùng prompt, lượt độc lập và metadata có phiên bản | Truy vết điều kiện đánh giá và kiểm tra lại việc so sánh. | Quy trình chạy; mẫu metadata. |
