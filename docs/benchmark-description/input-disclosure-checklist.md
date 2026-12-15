@@ -1,6 +1,8 @@
 # Checklist đầu vào AI: không lộ đề
 
-Phiên bản: v1 dự thảo — chờ nhóm review và duyệt. Áp dụng cho [SCRUM-18](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-18), theo [phân công ngày 22/11](../../meeting/22-11-2026/phan_cong.md) và [quy ước của Khang](../benchmark-conventions/naming-and-folder-structure.md).
+Phiên bản: v1 — nhóm đã chốt. Áp dụng cho [SCRUM-18](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-18), theo [phân công ngày 22/11](../../meeting/22-11-2026/phan_cong.md) và [quy ước của Khang](../benchmark-conventions/naming-and-folder-structure.md).
+
+Nhóm chốt tài liệu theo xác nhận của Thanh ngày 15/12/2026.
 
 Người soạn tự kiểm tra, sau đó người review kiểm tra lại **đúng nội dung và file AI thực sự được nhận**. Checklist là tài liệu nội bộ, không đính kèm đầu vào AI. Các ô dưới đây chưa được đánh dấu vì chưa review một package cụ thể.
 

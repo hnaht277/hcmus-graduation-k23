@@ -1,7 +1,9 @@
 # Prompt đánh giá smart contract
 
-Phiên bản: `scrum-19-prompt-0.1.0` — dự thảo, chưa được nhóm duyệt.
+Phiên bản: `scrum-19-prompt-0.1.0` — nhóm đã chốt.
 Ticket: [SCRUM-19](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-19).
+
+Nhóm chốt tài liệu theo xác nhận của Thanh ngày 15/12/2026.
 
 ## Cách sử dụng
 

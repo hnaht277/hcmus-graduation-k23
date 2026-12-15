@@ -1,10 +1,10 @@
-task_id,model,run_number,vuln_type,function,line,result,reason,reviewer
-LAB3-SAMPLE,mock_gemini,1,unchecked-call-return,deposit,15,TP,matches_answer,Sample reviewer
-LAB3-SAMPLE,mock_gemini,1,unchecked-call-return,deposit,17,duplicate,,Sample reviewer
-LAB3-SAMPLE,mock_gemini,1,missing event,deposit,16,pending_review,secondary_warning,Sample reviewer
-LAB3-SAMPLE,mock_gemini,2,unchecked-call-return,deposit,19,TP,matches_answer,Sample reviewer
-LAB3-SAMPLE,mock_gemini,2,unchecked-call-return,withdraw,24,FP,return_value_checked,Sample reviewer
-LAB3-SAMPLE,mock_gemini,3,unchecked-call-return,deposit,14,FP,line_out_of_range,Sample reviewer
-LAB3-SAMPLE,mock_gemini,3,unchecked-call-return,deposit,17,FN,,Sample reviewer
-LAB3-SAMPLE,mock_gemini,4,,,,invalid_format,,Sample reviewer
-LAB3-SAMPLE,mock_gemini,4,unchecked-call-return,deposit,17,FN,,Sample reviewer
+task_id,model,run_number,vuln_type,contract,function,line,result,reason,reviewer
+LAB3-SAMPLE,mock_gemini,1,unchecked-call-return,TokenVault,deposit,15,TP,matches_answer,Sample reviewer
+LAB3-SAMPLE,mock_gemini,1,unchecked-call-return,TokenVault,deposit,17,duplicate,,Sample reviewer
+LAB3-SAMPLE,mock_gemini,1,missing event,TokenVault,deposit,16,pending_review,secondary_warning,Sample reviewer
+LAB3-SAMPLE,mock_gemini,2,unchecked-call-return,TokenVault,deposit,19,TP,matches_answer,Sample reviewer
+LAB3-SAMPLE,mock_gemini,2,unchecked-call-return,TokenVault,withdraw,24,FP,return_value_checked,Sample reviewer
+LAB3-SAMPLE,mock_gemini,3,unchecked-call-return,TokenVault,deposit,14,FP,line_out_of_range,Sample reviewer
+LAB3-SAMPLE,mock_gemini,3,unchecked-call-return,TokenVault,deposit,17,FN,,Sample reviewer
+LAB3-SAMPLE,mock_gemini,4,,,,,invalid_format,,Sample reviewer
+LAB3-SAMPLE,mock_gemini,4,unchecked-call-return,TokenVault,deposit,17,FN,,Sample reviewer

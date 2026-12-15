@@ -1,6 +1,8 @@
 # Ví dụ điền template mô tả
 
-Phiên bản: v1 dự thảo — chờ nhóm review và duyệt. Tài liệu nội bộ cho [SCRUM-18](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-18).
+Phiên bản: v1 — nhóm đã chốt. Tài liệu nội bộ cho [SCRUM-18](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-18).
+
+Nhóm chốt tài liệu theo xác nhận của Thanh ngày 15/12/2026.
 
 ## Nội dung để đặt vào `description.md`
 

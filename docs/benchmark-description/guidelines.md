@@ -1,6 +1,8 @@
 # Hướng dẫn viết mô tả chức năng benchmark
 
-Phiên bản: v1 dự thảo — chờ nhóm review và duyệt. Ticket: [SCRUM-18](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-18).
+Phiên bản: v1 — nhóm đã chốt. Ticket: [SCRUM-18](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-18).
+
+Nhóm chốt tài liệu theo xác nhận của Thanh ngày 15/12/2026.
 
 ## Mục đích và phạm vi
 
@@ -41,7 +43,7 @@ Sao chép [template](template.md) vào `description.md` của đề, rồi đi�
 1. Đọc bản code dự kiến đưa cho AI; điền khuôn thành `description.md` cạnh `task.sol` theo quy ước kho đề.
 2. Đối chiếu với [ví dụ hoàn chỉnh](example.md) và thực hiện [checklist đầu vào](input-disclosure-checklist.md).
 3. Người review kiểm tra tính đúng nghiệp vụ, độ dài và nguy cơ lộ đề. Ghi người review, ngày review, phiên bản tài liệu và kết luận trong PR hoặc Jira.
-4. Cả nhóm duyệt bốn tài liệu (hướng dẫn, template, ví dụ và checklist) của SCRUM-18 để chốt v1; lưu link minh chứng vào ticket. Chưa coi trạng thái dự thảo là đã được nhóm duyệt.
+4. Bộ tài liệu SCRUM-18 v1 đã được nhóm chốt. Khi thay đổi quy ước, cập nhật các tài liệu liên quan và review lại.
 
 ## Tham chiếu
 

@@ -1,59 +1,53 @@
 # Báo cáo nghiệm thu sprint — Benchmark Dataset and Initial Evaluation
 
 | Thông tin | Nội dung |
-| --- | --- |
+| -------------------------- | -------------------------------------------------------------------------------------------------- |
 | Đề tài | Nền tảng đánh giá AI kiểm định bảo mật Smart Contract theo thang độ khó |
 | Nhóm | My, Khang, Quang, Thanh |
 | Ticket | [SCRUM-42 — Báo cáo nghiệm thu sprint](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-42) |
-| Trạng thái báo cáo | **Dự thảo — Thanh đã điền phần của mình; chờ các thành viên bổ sung và nhóm review** |
+| Trạng thái báo cáo | Thanh, My và Quang đã điền; Khang bổ sung phần được giao     |
 | Kỳ kế hoạch gốc | 23/11–06/12/2026; biểu mẫu dự kiến trước 04/12, báo cáo dự kiến trước 06/12 |
 | Kỳ tổng hợp theo dàn ý mới | 23/11–13/12/2026; My xác nhận kỳ chính thức trước khi trình bày |
-| Ngày cập nhật bản nháp | 13/12/2026 |
-| Ngày họp với thầy | **[My điền: lịch thầy xác nhận]** |
+| Ngày cập nhật | 15/12/2026 |
 | Người tạo biểu mẫu | Thanh |
 | Người điền nội dung | Mỗi thành viên điền phần được giao bên dưới |
-| Người soạn nội dung trình bày và báo cáo với thầy | My, theo [phân công mục 5](phan_cong.md#5-sau-khi-hoàn-thành-2-tuần--họp-với-thầy) |
+| Người trình bày | Ai phụ trách phần nào thì trình bày phần đó |
 
-## Hướng dẫn điền và nguồn đối chiếu
+## Phạm vi báo cáo
 
-Biểu mẫu dựa trên [dàn ý report.md](report.md), [phân công](phan_cong.md), [biên bản 22/11](Meeting_22_11_2026.md) và yêu cầu báo cáo nghiệm thu sprint. Bổ sung minh chứng GitHub/Jira và kế hoạch Gemini ở cuối báo cáo. Theo góp ý review PR, Gemini chưa triển khai trong kỳ này nên được ghi là mục tiêu giai đoạn kế tiếp; yêu cầu ban đầu và phần chưa đạt vẫn được giữ để đối chiếu. Đây là mẫu nhóm, chưa xác nhận có biểu mẫu bắt buộc của khoa/thầy; **My kiểm tra trước khi chốt**.
+Báo cáo tổng hợp quy ước benchmark, kho 13 đề, kiến trúc MVP và kế hoạch chạy Gemini theo [phân công](phan_cong.md) và [dàn ý](report_outline.md). Thanh phụ trách kiến trúc/component (SCRUM-36), Khang phụ trách đặc tả MVP/input/output (SCRUM-35).
 
-**Quy trình chốt biểu mẫu:** cả nhóm review cấu trúc, phân công và nội dung cần điền trong PR template. Sau khi thống nhất và merge vào `documentation`, mỗi thành viên lấy bản mới rồi bổ sung phần còn thiếu của mình qua các PR tiếp theo. Thanh bổ sung tổng hợp tiến độ kỳ này; kết quả Gemini được cập nhật ở báo cáo giai đoạn tiếp theo sau khi thực hiện. Việc merge template chưa đồng nghĩa báo cáo đã hoàn chỉnh hoặc công việc báo cáo nghiệm thu đã hoàn tất.
-
-- Thay các ô **[Tên điền: …]** bằng nội dung và minh chứng thực tế. Không có kết quả thì ghi rõ chưa thực hiện/chưa có dữ liệu, nguyên nhân và bước tiếp theo; không điền số 0 thay cho dữ liệu chưa được xác minh.
-- Phân biệt: đã có tài liệu, đã triển khai, đã kiểm thử và đã được duyệt. Jira Done được ghi theo Jira, không tự thay thế bản ghi duyệt tài liệu.
-- Gắn link repo/PR/commit, review và log phù hợp. Nguồn khác branch dùng link GitHub; trước khi họp, chốt commit dùng để báo cáo.
-- Phần Thanh được điền từ tài liệu và Jira đọc ngày 13/12/2026. Kết quả test dưới đây là **trích hồ sơ đã ghi**, không phải lượt test mới khi lập báo cáo.
-
-| Nguồn đã đối chiếu | Phiên bản |
-| --- | --- |
-| Tài liệu chung, branch `documentation` | [`12930a6`](https://github.com/hnaht277/hcmus-graduation-k23/tree/12930a61f5fc88b5440f9e067fedc9f1189e9b31) |
-| Kho đề, branch `dev` có sẵn tại máy | [`723634a`](https://github.com/hnaht277/hcmus-graduation-k23/tree/723634a039513d4f92b60f0c1f29aed8ef58662c/benchmark) |
-| Kiến trúc, branch `docs/SCRUM-36-initial-system-architecture` | [`0ab2df2`](https://github.com/hnaht277/hcmus-graduation-k23/tree/0ab2df2ecdf27632b7eaf828f952391a44dcb90d/docs/architecture) |
-
-Các commit trên là snapshot local đã đọc, chưa xác nhận đồng bộ mới nhất với remote. Phân công kiến trúc trong báo cáo đã được cập nhật theo xác nhận của Thanh ngày 13/12/2026: Thanh phụ trách tổng quan/component (SCRUM-36), Khang phụ trách đặc tả MVP/input/output (SCRUM-35). Phân công này thay cho hai tên bị đảo ở mục 3 của `report.md`; không thay đổi nội dung file nguồn hoặc phân công Jira.
+Số liệu kho đề lấy tại [`dev` `723634a`](https://github.com/hnaht277/hcmus-graduation-k23/tree/723634a039513d4f92b60f0c1f29aed8ef58662c/benchmark); kết quả test trích từ hồ sơ từng đề. Tài liệu kiến trúc theo [PR #28](https://github.com/hnaht277/hcmus-graduation-k23/pull/28), đã merge vào `documentation`. Trạng thái Jira được cập nhật ngày 15/12/2026.
 
 ## 0. Mục tiêu và kết quả tổng quan
 
-**Phụ trách tổng hợp: My.** Các thành viên cung cấp kết quả và minh chứng ở phần tương ứng.
-
-| Mục tiêu theo phân công | Kết quả kỳ vọng | Kết quả thực tế và minh chứng | Kết luận |
-| --- | --- | --- | --- |
-| Chuẩn hóa quy ước bộ đề | Schema đáp án, severity, đặt tên, luật chấm, template mô tả | **[My tổng hợp mục 1]** | **[My điền]** |
-| Chuyển bài cũ | 5 lab + 4 bài cuối → 9 đề | **[Cả nhóm điền mục 2; My tổng hợp]** | **[My điền]** |
-| Đặc tả kiến trúc sơ khởi | Component, ERD/use case, luồng đánh giá, input/output | **[My tổng hợp mục 3]** | **[My điền]** |
-| Soạn đề mới Mức 1–2 | 4–8 đề mới, tối thiểu 1 đề Mức 2/người; tổng kho 13–17 đề | **[Cả nhóm điền mục 2; My tổng hợp]** | **[My điền]** |
-| Chạy thử Gemini và chấm | Theo pilot: 3 lượt/đề; kế hoạch 13 đề tương ứng 39 lượt | Chưa triển khai benchmark trong kỳ này, theo xác nhận của Quang tại review PR; kế hoạch thực hiện ở mục 8. Việc thử API trên mẫu riêng ở mục 3.5 không tính là benchmark. | Chưa đạt trong kỳ; chuyển mục tiêu sang giai đoạn kế tiếp |
-| Chuẩn bị nghiệm thu | Biểu mẫu, nội dung đã điền và trình bày với thầy | Có bản nháp biểu mẫu này, phần Thanh đã điền; chờ phần các thành viên và lịch họp | Chưa hoàn tất báo cáo nhóm |
-| Quản lý dự án | GitHub và Jira có minh chứng đóng góp từng thành viên | **[Cả nhóm điền mục 6; Thanh tổng hợp tiến độ]** | **[Thanh bổ sung sau khi đủ minh chứng]** |
+| Mục tiêu theo phân công | Kết quả kỳ vọng | Kết quả |
+| ------------------------ | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chuẩn hóa quy ước bộ đề | Schema đáp án, severity, đặt tên, luật chấm, template mô tả | **Đạt.** Đủ 4 nhóm tài liệu (mục 1.1–1.4). |
+| Soạn đề mức 1-2 | 5 lab + 4 bài cuối → 9 đề mức 1; 4 đề mức 2 | **Đạt.** 13 đề `official`: 5 lab (L1-002, L1-003, L1-005, L1-007, L1-008) + 4 bài cuối (L1-001, L1-004, L1-006, L2-001) + 4 đề mới (L2-002, L2-003, L2-004, L2-005). |
+| Đặc tả kiến trúc sơ khởi | Component, ERD/use case, luồng đánh giá, input/output | **Đạt phần kiến trúc/component.** SCRUM-36 hoàn tất; đặc tả MVP của Khang (SCRUM-35) đang review. |
+| Chạy thử Gemini và chấm | Theo pilot: 3 lượt/đề; kế hoạch 13 đề tương ứng 39 lượt | **Chưa đạt** Chưa chạy benchmark; Vấn đề: chưa xác nhận được ranh giới của mức 2 (câu hỏi “Ranh giới Mức 2” ở mục 5) |
 
 ## 1. Quy ước benchmark v1
 
-### 1.1. Schema đáp án và ma trận nghiêm trọng — My
+### 1.1. Schema đáp án và ma trận nghiêm trọng
 
-**[My điền: cấu trúc `answer_key.json`, các trường bắt buộc, trạng thái đề, cách tính impact × likelihood, ví dụ và kết quả review/duyệt v1.]**
+Mỗi đề có một file `answer_key.json` gồm 2 entity lồng nhau: **Task** (1 file = 1 đề) chứa 1..N **Vulnerability**. Kiểm tra tự động bằng JSON Schema; các ràng buộc schema không diễn tả được thì kiểm tay khi review (mục 3.5).
 
-Nguồn: [schema và ma trận](../../docs/benchmark-conventions/answer-schema-and-severity-matrix.md), [JSON Schema](../../docs/benchmark-conventions/schema/answer_key.schema.json).
+| Entity | Attribute |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Task | `schema_version`, `task_id` (`L<mức>-<số>`), `difficulty` (1–4), `origin_task_id`, `transformations`, `task_severity`, `source`, `author`, `reviewer`, `status`, `created_at`, `task_files`, `vulnerabilities` |
+| Vulnerability | `id` (`V1`, `V2`…), `vuln_type` (17 mã, ánh xạ SWC + OWASP SC Top 10), `accepted_alt_types`, `file`, `contract`, `function`, `line_start`, `line_end`, `impact`, `likelihood`, `severity`, `description`, `exploit_test`, `found_by` |
+
+- **Vị trí lỗi:** tính trên `task.sol` đã bỏ comment, chỉ bao câu lệnh gây lỗi, tối đa 5 dòng; chấm đúng hàm chứa lỗi và dòng lệch ±2.
+- **Trạng thái đề:** `draft` → `reviewed` (đạt checklist review chéo) → `official` (mọi `exploit_test` pass bằng Foundry trong Docker); không đạt thì `changes_requested`. Chỉ đề `official` được cho AI chạy.
+- **Ma trận nghiêm trọng:** `severity` = `impact` × `likelihood`. Impact là mức trần; likelihood chỉ hạ 1 bậc khi là Low (vd chỉ role tin cậy khai thác được). `task_severity` = mức cao nhất trong các lỗi; lỗi làm đáp án phải từ Low trở lên.
+
+| Likelihood \ Impact | High | Medium | Low |
+| ------------------- | ------ | ------ | ------------- |
+| High | High | Medium | Low |
+| Medium | High | Medium | Low |
+| Low | Medium | Low | Informational |
 
 ### 1.2. Đặt tên và cấu trúc kho đề — Khang
 
@@ -63,7 +57,26 @@ Nguồn: [quy ước đặt tên](../../docs/benchmark-conventions/naming-and-fo
 
 ### 1.3. Luật chấm, mã chấm và ví dụ — Quang
 
-**[Quang điền: điều kiện TP/FP/FN, vị trí ±2 dòng, phạm vi High/Medium, Low/Informational và manual review, cách tính chỉ số, ví dụ Lab 3, kết quả review/duyệt.]**
+Đã soạn luật chấm, bảng mã `result`/`reason` và ví dụ Lab 3. Điểm chính xét lỗi đáp án và cảnh báo AI/Slither ở mức **High/Medium**. Cảnh báo Low/Informational được lưu riêng và rà soát thủ công; nếu AI chỉ báo lỗi đáp án High/Medium ở mức này, lỗi đáp án vẫn là `FN` trong điểm chính.
+
+| Mã kết quả       | Điều kiện / cách xử lý                                                                                    |
+| ---------------- | --------------------------------------------------------------------------------------------------------- |
+| `TP`             | Một cảnh báo High/Medium ghép được với một lỗi đáp án High/Medium; hai mức nghiêm trọng có thể khác nhau. |
+| `FP`             | Cảnh báo High/Medium không ghép được, đã được rà soát và xác nhận là báo sai.                             |
+| `FN`             | Một lỗi đáp án High/Medium chưa có `TP` trong lượt; lấy vị trí từ đáp án.                                 |
+| `duplicate`      | Cảnh báo lặp lại lỗi đã được ghép; không cộng vào điểm chính.                                             |
+| `pending_review` | Cảnh báo cần rà soát, kể cả cảnh báo phụ; chỉ chốt điểm sau khi xử lý hết.                                |
+| `excluded`       | Đã rà soát và xác nhận ngoài điểm chính; ghi `secondary_warning` hoặc `severity_overrated`.               |
+
+**Khớp vị trí:** đúng mã `vuln_type` hoặc `accepted_alt_types`, đúng `contract` và `function` trên file tương ứng, đồng thời `line_start − 2 ≤ line ≤ line_end + 2` (kể cả hai đầu). Ghép một-một phát hiện với lỗi đáp án; cảnh báo chưa khớp phải review trước khi kết luận FP. Khi xác nhận lỗi thật chưa có trong đáp án, bổ sung đáp án, gán severity theo ma trận và chấm lại mọi phản hồi của đề theo cùng phiên bản đáp án.
+
+**Chỉ số:** Recall = `Σ TP / Σ (TP + FN)`; Precision = `Σ TP / Σ (TP + FP)`, cộng số đếm rồi chia, không lấy trung bình Precision từng lượt. Mẫu số bằng 0 ghi `N/A`. Tỷ lệ lượt hỏng = `(số lượt invalid_format + số lượt no_response) / tổng số lượt đã thực hiện`, đếm mỗi lượt một lần. Lượt hỏng sinh một `FN` cho mỗi lỗi High/Medium và vẫn tính vào Recall, độ ổn định. Độ ổn định từng lỗi = số lượt lỗi đó có `TP` / tổng lượt đã thực hiện; theo đề, một lượt tìm được đề khi mọi lỗi High/Medium đều có `TP`, phân nhóm `N/N`, `1–(N−1)/N`, `0/N` trên số đề có lỗi High/Medium đã chạy đủ cùng `N` lượt. Đề chưa đủ lượt hoặc không có lỗi High/Medium báo riêng.
+
+**Ví dụ Lab 3 — TokenVault (dữ liệu giả lập):** qua 4 lượt, số đếm TP/FP/FN lần lượt là `1/0/0`, `1/1/0`, `0/1/1`, `0/0/1`; lượt 4 là `invalid_format`. Tổng `TP = 2`, `FP = 2`, `FN = 2`; Recall 2/4 lỗi (50%), Precision 2/4 cảnh báo (50%), báo nhầm trung bình 2/1 đề, độ ổn định lỗi 2/4 lượt (50%), lượt hỏng 1/4 (25%). Nhóm tìm được đề đủ 4/4, một phần 1–3/4, không lượt nào 0/4 lần lượt là 0/1, 1/1, 0/1 đề. Còn một cảnh báo Low ở lượt 1 chờ review; đây là minh họa cách tính, chưa phải kết quả Gemini benchmark hay điểm chính thức.
+
+**Lịch sử và review:** các bản luật chấm của Quang gồm [`7c26268`](https://github.com/hnaht277/hcmus-graduation-k23/commit/7c26268), [`8b83fa0`](https://github.com/hnaht277/hcmus-graduation-k23/commit/8b83fa0), [`634c5a2`](https://github.com/hnaht277/hcmus-graduation-k23/commit/634c5a2), [`44b6e98`](https://github.com/hnaht277/hcmus-graduation-k23/commit/44b6e98); bổ sung luồng chấm tại [`0ac560d`](https://github.com/hnaht277/hcmus-graduation-k23/commit/0ac560d8886d058cbf59d6d1b01074baf76513e3). [PR #27](https://github.com/hnaht277/hcmus-graduation-k23/pull/27) (`a38c5f2`, sửa theo góp ý giảng viên) đã merge ngày 12/12; [PR #34](https://github.com/hnaht277/hcmus-graduation-k23/pull/34) (`d5d3063`, thêm `contract` trước `function` trong CSV) đã merge ngày 14/12.
+
+**Trạng thái:** [SCRUM-17 — Luật chấm điểm](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-17) là **Done**. Luật chấm, bảng mã, ví dụ Lab 3 và luồng chấm đã được các thành viên duyệt; đã gỡ nhãn dự thảo và các ký hiệu đề xuất/bắt buộc khỏi tài liệu.
 
 Nguồn: [luật chấm](../../docs/evaluation/scoring-rules.md), [mã chấm](../../docs/evaluation/scoring-codes.md), [ví dụ Lab 3](../../docs/evaluation/examples/lab-3-scoring-example.md), [CSV mẫu](../../docs/evaluation/examples/sample-scoring.csv).
 
@@ -75,67 +88,71 @@ Mỗi đề dùng 2–3 câu tiếng Anh: đối tượng và mục đích quả
 
 Checklist bao quát nội dung được gửi, tên file/code đã làm sạch, số dòng trên bản cuối cùng và cách chuyển input. Người soạn tự kiểm tra, reviewer kiểm tra đúng package AI thực sự nhận và ghi kết luận theo phiên bản. Việc một package đạt checklist và việc duyệt bộ template chung là hai bước riêng.
 
-**Trạng thái:** [SCRUM-18 — Template mô tả đề](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-18) là **Done** tại thời điểm đọc; tài liệu vẫn ghi “v1 dự thảo — chờ nhóm review và duyệt”. Cần bổ sung link/kết luận duyệt và đồng bộ nhãn tài liệu trước khi trình bày là “v1 đã chốt”.
+Bộ template mô tả đề v1 đã được nhóm thống nhất sử dụng.
 
 ## 2. Kho đề và kiểm chứng
 
 ### 2.1. Thống kê toàn kho — Cả nhóm; Quang rà severity, My tổng hợp
 
-**[Mỗi tác giả xác nhận số đề và trạng thái của mình tại cùng một commit `dev`; My tổng hợp bảng dưới, Quang đối chiếu severity.]**
+**[Mỗi tác giả xác nhận số đề và trạng thái của mình tại cùng một commit `dev`; My tổng hợp bảng dưới, Quang đối chiếu severity.]** My tổng hợp từ `answer_key.json` và `reference/notes.md` tại `dev` `723634a`.
 
 | Chỉ tiêu | Số lượng thực tế | Minh chứng / ghi chú |
-| --- | --- | --- |
-| Tổng đề đã đưa vào kho | **[My điền sau khi cả nhóm xác nhận]** | **[Commit kho đề và danh sách mã đề]** |
-| Theo difficulty: Mức 1 / 2 / 3 / 4 | **[My điền]** | **[Ghi cả mức chưa có đề]** |
-| Theo task severity: High / Medium / Low / Informational | **[Quang điền]** | **[Phân biệt severity của đề với severity từng lỗi]** |
-| Theo trạng thái: draft / reviewed / official | **[My điền]** | **[Đối chiếu đáp án và hồ sơ review]** |
-| Đã đủ bằng chứng Docker đúng phiên bản | **[Cả nhóm xác nhận; My tổng hợp]** | **[Link notes/log; ghi riêng trường hợp thiếu hoặc cần xác nhận lại]** |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tổng đề đã đưa vào kho | 13 | L1-001 đến L1-008, L2-001 đến L2-005; danh sách tại [`benchmark/README.md`](https://github.com/hnaht277/hcmus-graduation-k23/blob/723634a039513d4f92b60f0c1f29aed8ef58662c/benchmark/README.md). Nguồn: 9 đề chuyển (5 `lab`, 4 `final_lab`), 4 đề Mức 2 mới (3 biến thể có `origin_task_id`, L2-005 là `new_task`) |
+| Theo difficulty: Mức 1 / 2 / 3 / 4 | 8 / 5 / 0 / 0 | Chưa có đề Mức 3, Mức 4 (ngoài phạm vi kỳ này) |
+| Theo task severity: High / Medium / Low / Informational | 9 / 4 / 0 / 0                                                                  | Severity của đề (`task_severity`) = mức cao nhất trong các lỗi của đề. Theo từng lỗi: 18 lỗi, High 9 / Medium 7 / Low 2 / Informational 0; 2 lỗi Low thuộc L2-001. Đề High: L1-001, L1-002, L1-003, L1-005, L1-007, L1-008, L2-001, L2-004, L2-005; đề Medium: L1-004, L1-006, L2-002, L2-003. Quang đối chiếu từ `answer_key.json` tại `dev` `723634a`. |
+| Theo trạng thái: draft / reviewed / official | 0 / 0 / 13 | Mỗi đề có `reviewer` khác `author`; kết quả review ghi trong `reference/notes.md` |
+| Đã đủ bằng chứng Docker đúng phiên bản | 13/13 có dòng ghi chạy Docker `ghcr.io/foundry-rs/foundry:v1.9.0`, solc 0.8.24 | Trích notes, không chạy lại. |
 
-Nguồn: [kho đề tại snapshot `dev`](https://github.com/hnaht277/hcmus-graduation-k23/tree/723634a039513d4f92b60f0c1f29aed8ef58662c/benchmark), đặc biệt `README.md`, `answer_key.json` và `reference/notes.md` từng đề. Không suy ra nghiệm thu chỉ từ số thư mục hoặc trường `official`.
+Nguồn: [kho đề tại snapshot `dev`](https://github.com/hnaht277/hcmus-graduation-k23/tree/723634a039513d4f92b60f0c1f29aed8ef58662c/benchmark), đặc biệt `README.md`, `answer_key.json` và `reference/notes.md` từng đề.
 
 ### 2.2. Đóng góp soạn/chuyển đề — Mỗi người điền phần mình
 
 | Thành viên | Mã đề / nguồn | Kết quả và trạng thái | Minh chứng |
-| --- | --- | --- | --- |
-| My | **[My điền]** | **[My điền]** | **[PR, notes, test]** |
+| ---------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| My | L1-002 — Bank, chuyển Lab 1 | Mức 1, task severity High (reentrancy, High × High), `official`; Thanh review. Hồ sơ ngày 06/12 ghi Docker chuẩn 3/3 test đề pass. | [SCRUM-20 — Chuyển đề Reentrancy Lab](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-20), [PR #5](https://github.com/hnaht277/hcmus-graduation-k23/pull/5), [notes L1-002](https://github.com/hnaht277/hcmus-graduation-k23/blob/723634a039513d4f92b60f0c1f29aed8ef58662c/benchmark/level-1/L1-002/reference/notes.md) |
+| My | L1-004 — TeamWallet, chuyển bài cuối | Mức 1, task severity Medium (vượt hạn mức chi, High × Low vì chỉ treasurer khai thác được), `official`; Thanh review. Hồ sơ ngày 06/12 ghi Docker chuẩn 3/3 test đề pass. | [SCRUM-26 — Chuyển đề TeamWallet](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-26), [PR #6](https://github.com/hnaht277/hcmus-graduation-k23/pull/6), [notes L1-004](https://github.com/hnaht277/hcmus-graduation-k23/blob/723634a039513d4f92b60f0c1f29aed8ef58662c/benchmark/level-1/L1-004/reference/notes.md) |
+| My | L2-002 — MaintenanceFund, biến thể từ L1-004 | Mức 2, task severity Medium, `official`; Khang review ngày 11/12. Biến đổi `rename`, `change_context`, `extract_internal`, `other`; ngày 09/12 sửa lại để giữ nguyên logic nghiệp vụ của L1-004. Hồ sơ ghi Docker chuẩn 3/3 pass ngày 11/12, 4/4 pass ngày 12/12 sau khi thêm test luồng hợp lệ theo góp ý của Khang. | [SCRUM-32 — Soạn đề Mức 2](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-32), [PR #17](https://github.com/hnaht277/hcmus-graduation-k23/pull/17), [PR #25 (sửa giữ logic)](https://github.com/hnaht277/hcmus-graduation-k23/pull/25), [notes L2-002](https://github.com/hnaht277/hcmus-graduation-k23/blob/723634a039513d4f92b60f0c1f29aed8ef58662c/benchmark/level-2/L2-002/reference/notes.md) |
 | Khang | **[Khang điền]** | **[Khang điền]** | **[PR, notes, test]** |
-| Quang | **[Quang điền]** | **[Quang điền]** | **[PR, notes, test]** |
-| Thanh | L1-005 — RewardPool, chuyển Lab 4 | Mức 1, task severity High, `official`; Quang review. Hồ sơ ngày 06/12 ghi Docker 15/15 test đề pass, gồm 256 fuzz cases. | [SCRUM-23 — Chuyển đề RewardPool](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-23), [notes L1-005](https://github.com/hnaht277/hcmus-graduation-k23/blob/723634a039513d4f92b60f0c1f29aed8ef58662c/benchmark/level-1/L1-005/reference/notes.md) |
-| Thanh | L1-006 — EventTickets, chuyển bài cuối | Mức 1, task severity Medium, `official`; Quang review. Hồ sơ ngày 05/12 ghi Docker chuẩn 8/8 test đề pass. | [SCRUM-28 — Chuyển đề EventTickets](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-28), [notes L1-006](https://github.com/hnaht277/hcmus-graduation-k23/blob/723634a039513d4f92b60f0c1f29aed8ef58662c/benchmark/level-1/L1-006/reference/notes.md) |
-| Thanh | L2-003 — CredentialRegistry, biến thể từ EventTickets | Mức 2, task severity Medium, `official`; My review. Hồ sơ ngày 09/12 ghi Docker chuẩn 15/15 test đề pass. Nguồn ghi rõ có Codex hỗ trợ triển khai/kiểm thử; giữ nguyên khai báo hỗ trợ này khi nghiệm thu. | [SCRUM-30 — Soạn đề CredentialRegistry Mức 2](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-30), [PR #20 và review](https://github.com/hnaht277/hcmus-graduation-k23/pull/20#issuecomment-7545503361), [notes L2-003](https://github.com/hnaht277/hcmus-graduation-k23/blob/723634a039513d4f92b60f0c1f29aed8ef58662c/benchmark/level-2/L2-003/reference/notes.md) |
+| Quang      | L1-003 — TokenVault, chuyển Lab 3                     | Mức 1, `unchecked-call-return`, High × Medium → task severity High; `official`, Khang review và review lại sau khi bổ sung exploit test. Hồ sơ ngày 07/12 ghi Docker `ghcr.io/foundry-rs/foundry:v1.9.0`, solc 0.8.24: 12/12 pass.                                                                                                                                           | [SCRUM-22 — L1-003](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-22), [notes L1-003](https://github.com/hnaht277/hcmus-graduation-k23/blob/723634a039513d4f92b60f0c1f29aed8ef58662c/benchmark/level-1/L1-003/reference/notes.md)                                                                                                                                                                |
+| Quang      | L2-001 — EquipmentRental, chuyển bài cuối             | Mức 2, `source: final_lab`, `origin_task_id: null`; 5 lỗi: 1 High, 2 Medium, 2 Low (V2 và V4 chỉ ảnh hưởng báo giá), task severity High; `official`, Khang review ngày 05/12. Hồ sơ cùng ngày ghi Docker chuẩn, solc 0.8.24: 16/16 pass.                                                                                                                                     | [Commit chuyển đề `5260a31`](https://github.com/hnaht277/hcmus-graduation-k23/commit/5260a31), [notes L2-001](https://github.com/hnaht277/hcmus-graduation-k23/blob/723634a039513d4f92b60f0c1f29aed8ef58662c/benchmark/level-2/L2-001/reference/notes.md)                                                                                                                                                  |
+| Quang      | L2-005 — QuestBoard, đề mới                           | Mức 2, `new_task`, `origin_task_id: null`; lỗi `input-validation` (chấp nhận `business-logic`), High × High → task severity High; `official`, Thanh review. Hồ sơ ghi Docker chuẩn 4/4 pass ngày 09/12; sau bổ sung test biên và làm rõ giả định nạp đủ quỹ ngày 10/12, tác giả báo 11/11 pass trên `62b1a40`. Review đã hoàn tất/merge theo xác nhận của Thanh tại mục 2.3. | [SCRUM-31 — Đề L2-005](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-31), [PR #22](https://github.com/hnaht277/hcmus-graduation-k23/pull/22), [notes L2-005](https://github.com/hnaht277/hcmus-graduation-k23/blob/723634a039513d4f92b60f0c1f29aed8ef58662c/benchmark/level-2/L2-005/reference/notes.md)                                                                                         |
+| Thanh | L1-005 — RewardPool, chuyển Lab 4 | Mức 1, task severity High, `official`; Quang review. Hồ sơ ngày 06/12 ghi Docker 15/15 test đề pass, gồm 256 fuzz cases. | [SCRUM-23 — Chuyển đề RewardPool](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-23), [PR #7](https://github.com/hnaht277/hcmus-graduation-k23/pull/7), [PR #16 sửa theo review](https://github.com/hnaht277/hcmus-graduation-k23/pull/16), [notes L1-005](https://github.com/hnaht277/hcmus-graduation-k23/blob/723634a039513d4f92b60f0c1f29aed8ef58662c/benchmark/level-1/L1-005/reference/notes.md) |
+| Thanh | L1-006 — EventTickets, chuyển bài cuối | Mức 1, task severity Medium, `official`; Quang review. Hồ sơ ngày 05/12 ghi Docker chuẩn 8/8 test đề pass. | [SCRUM-28 — Chuyển đề EventTickets](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-28), [PR #8](https://github.com/hnaht277/hcmus-graduation-k23/pull/8), [notes L1-006](https://github.com/hnaht277/hcmus-graduation-k23/blob/723634a039513d4f92b60f0c1f29aed8ef58662c/benchmark/level-1/L1-006/reference/notes.md) |
+| Thanh | L2-003 — CredentialRegistry, biến thể từ EventTickets | Mức 2, task severity Medium, `official`; My review. Hồ sơ ngày 09/12 ghi Docker chuẩn 15/15 test đề pass. Có Codex hỗ trợ triển khai/kiểm thử. | [SCRUM-30 — Soạn đề CredentialRegistry Mức 2](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-30), [PR #20 và review](https://github.com/hnaht277/hcmus-graduation-k23/pull/20#issuecomment-7545503361), [notes L2-003](https://github.com/hnaht277/hcmus-graduation-k23/blob/723634a039513d4f92b60f0c1f29aed8ef58662c/benchmark/level-2/L2-003/reference/notes.md) |
 
 ### 2.3. Review chéo và quy trình nghiệm thu — Cả nhóm
 
 Mỗi reviewer điền kết quả, phiên bản đã review và bằng chứng kiểm chứng. Tác giả khác reviewer; kiểm tra package, đáp án/số dòng, difficulty/severity, input trung tính và test trên bản đề/bản sửa. Điều kiện `official` theo quy ước gồm kiểm chứng Foundry trong Docker chuẩn và ghi hồ sơ.
 
 | Reviewer | Phần được review | Kết quả / việc còn lại | Minh chứng |
-| --- | --- | --- | --- |
-| My | **[My điền]** | **[My điền]** | **[My điền]** |
+| -------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| My | L1-001 (ClubFund), L1-007 (Lab 2), L1-008 (Lab 5) của Khang | Đạt review, chuyển `official`. Hồ sơ ghi Docker chuẩn ngày 02/12: 4/4 test mỗi đề pass. Trong PR review có thêm hướng dẫn chạy Docker vào `benchmark/README.md`. | [SCRUM-45 — Review Lab 2, Lab 5, ClubFund — Done](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-45), [PR #12](https://github.com/hnaht277/hcmus-graduation-k23/pull/12), [notes L1-001](https://github.com/hnaht277/hcmus-graduation-k23/blob/723634a039513d4f92b60f0c1f29aed8ef58662c/benchmark/level-1/L1-001/reference/notes.md), [notes L1-007](https://github.com/hnaht277/hcmus-graduation-k23/blob/723634a039513d4f92b60f0c1f29aed8ef58662c/benchmark/level-1/L1-007/reference/notes.md), [notes L1-008](https://github.com/hnaht277/hcmus-graduation-k23/blob/723634a039513d4f92b60f0c1f29aed8ef58662c/benchmark/level-1/L1-008/reference/notes.md) |
+| My | L2-003 (CredentialRegistry) của Thanh | Yêu cầu sửa trong PR review (`source`, mã `transformations`), Thanh đã sửa; chấp nhận ngày 09/12, chuyển `official`. Hồ sơ ghi Docker chuẩn 15/15 pass ngày 09/12. | [SCRUM-49 — Review đề Mức 2 của Thanh — Done](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-49), [PR #20 và review](https://github.com/hnaht277/hcmus-graduation-k23/pull/20#issuecomment-7545503361), [notes L2-003](https://github.com/hnaht277/hcmus-graduation-k23/blob/723634a039513d4f92b60f0c1f29aed8ef58662c/benchmark/level-2/L2-003/reference/notes.md) |
 | Khang | **[Khang điền]** | **[Khang điền]** | **[Khang điền]** |
-| Quang | **[Quang điền]** | **[Quang điền]** | **[Quang điền]** |
+| Quang    | L1-005 (RewardPool), L1-006 (EventTickets) của Thanh        | L1-006 đạt review ngày 05/12, Mức 1, Medium (Medium × High), `official`, Docker chuẩn 8/8 pass. L1-005 ban đầu `changes_requested` do test V2 chưa chứng minh vượt trần gas và bản sửa tạo DoS do giới hạn số staker; sau sửa A1–A4 và nhóm chọn phương án A cho A3, Quang review lại ngày 06/12, giữ Mức 1, V1 High/V2 Medium, chuyển `official`. Hồ sơ ghi Docker chuẩn 15/15 test đề pass, gồm 256 fuzz cases. | [SCRUM-33 — Review đề Thanh](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-33), [PR #14](https://github.com/hnaht277/hcmus-graduation-k23/pull/14), [PR #16](https://github.com/hnaht277/hcmus-graduation-k23/pull/16), [commit `6ec4ed6`](https://github.com/hnaht277/hcmus-graduation-k23/commit/6ec4ed68c5909ead6edc49985c08254cd5ba5c61), [commit `c158cf9`](https://github.com/hnaht277/hcmus-graduation-k23/commit/c158cf9eb18e1a605e60f2c8d622c65a313771aa), [notes L1-005](https://github.com/hnaht277/hcmus-graduation-k23/blob/723634a039513d4f92b60f0c1f29aed8ef58662c/benchmark/level-1/L1-005/reference/notes.md), [notes L1-006](https://github.com/hnaht277/hcmus-graduation-k23/blob/723634a039513d4f92b60f0c1f29aed8ef58662c/benchmark/level-1/L1-006/reference/notes.md) |
+| Quang    | L2-004 (PawnDesk) của Khang                                 | Review ngày 11/12/2026 theo hướng dẫn review chéo; một yêu cầu sửa câu trong notes phân loại sẵn cảnh báo phụ, trái luật chấm, đã được sửa. Docker `ghcr.io/foundry-rs/foundry:v1.9.0` (forge 1.9.0, solc 0.8.24, `--force`): 4/4 pass; chuyển `official`.                                                                                                                                                        | [PR #24](https://github.com/hnaht277/hcmus-graduation-k23/pull/24), [notes L2-004](https://github.com/hnaht277/hcmus-graduation-k23/blob/723634a039513d4f92b60f0c1f29aed8ef58662c/benchmark/level-2/L2-004/reference/notes.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | Thanh | L1-002 (Lab 1) và L1-004 (TeamWallet) của My | Hồ sơ ngày 06/12 ghi đạt review, Docker chuẩn 3/3 test mỗi đề pass; reviewer Thanh, trạng thái `official`. | [SCRUM-48 — Review Lab 1 và TeamWallet — Done](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-48), [notes L1-002](https://github.com/hnaht277/hcmus-graduation-k23/blob/723634a039513d4f92b60f0c1f29aed8ef58662c/benchmark/level-1/L1-002/reference/notes.md), [notes L1-004](https://github.com/hnaht277/hcmus-graduation-k23/blob/723634a039513d4f92b60f0c1f29aed8ef58662c/benchmark/level-1/L1-004/reference/notes.md) |
-| Thanh | L2-005 (QuestBoard) của Quang | Đã hoàn tất review và đã merge, theo xác nhận của Thanh ngày 13/12/2026. Hồ sơ ghi Docker 4/4 pass ngày 09/12; sau cập nhật ngày 10/12, tác giả báo 11/11 pass. Dòng “chờ reviewer xác nhận lại” trong snapshot notes là ghi chú cũ chưa được cập nhật, không còn là việc chờ review. | [SCRUM-52 — Review QuestBoard — Done](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-52), [notes L2-005](https://github.com/hnaht277/hcmus-graduation-k23/blob/723634a039513d4f92b60f0c1f29aed8ef58662c/benchmark/level-2/L2-005/reference/notes.md) |
+| Thanh | L2-005 (QuestBoard) của Quang | Đã review và merge. Hồ sơ ghi Docker 4/4 pass ngày 09/12; sau cập nhật ngày 10/12, tác giả báo 11/11 pass. | [SCRUM-52 — Review QuestBoard — Done](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-52), [notes L2-005](https://github.com/hnaht277/hcmus-graduation-k23/blob/723634a039513d4f92b60f0c1f29aed8ef58662c/benchmark/level-2/L2-005/reference/notes.md) |
 
 ## 3. Đặc tả kiến trúc sơ khởi
 
 ### 3.1. Tổng quan và component — Thanh
 
-Đã soạn [kiến trúc hệ thống sơ khởi](https://github.com/hnaht277/hcmus-graduation-k23/blob/0ab2df2ecdf27632b7eaf828f952391a44dcb90d/docs/architecture/initial-system-architecture.md) và [sơ đồ component](https://github.com/hnaht277/hcmus-graduation-k23/blob/0ab2df2ecdf27632b7eaf828f952391a44dcb90d/docs/architecture/component-diagram.md) cho [SCRUM-36 — Kiến trúc hệ thống](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-36). Tài liệu tổng hợp phạm vi MVP, kiến trúc thành phần, mô hình dữ liệu, luồng xử lý, lưu trữ/phiên bản, ranh giới dữ liệu gửi AI và các câu hỏi thiết kế cần review.
+Đã hoàn thành [kiến trúc hệ thống sơ khởi](../../docs/architecture/initial-system-architecture.md) và [sơ đồ component](../../docs/architecture/component-diagram.md) cho SCRUM-36. Bộ tài liệu bao quát phạm vi MVP, thành phần, mô hình dữ liệu, luồng xử lý, lưu trữ và ranh giới dữ liệu gửi AI; đã được nhóm thống nhất và merge qua [PR #28](https://github.com/hnaht277/hcmus-graduation-k23/pull/28).
 
 Thiết kế gồm **6 component logic: một CLI và năm component nghiệp vụ**, có thể tổ chức bằng hàm/lớp trong cùng chương trình; không yêu cầu sáu dịch vụ riêng. MVP lưu đề trên Git, lưu kết quả bằng JSON/log/CSV, gọi API AI và chạy Foundry/Slither trong Docker.
 
 | Component | Trách nhiệm | Đầu vào → đầu ra chính |
-| --- | --- | --- |
+| ----------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
 | S01 — CLI | Nhận lệnh, điều phối và hiển thị kết quả/lỗi. | Lệnh và tham số → kết quả, tiến độ, đường dẫn artifact. |
-| S02 — Kho đề | Đọc, kiểm tra, lọc và cấp dữ liệu đề theo đúng nơi sử dụng. | Package và revision trên Git → code/mô tả cho bộ chạy; code/đáp án cho bộ chấm. |
+| S02 — Kho đề | Đọc, kiểm tra, lọc và cấp dữ liệu đề theo đúng nơi sử dụng. | Package và revision trên Git → code/mô tả và metadata chỉ gồm `task_id`, `status`, `task_commit` cho S04; đáp án cấp riêng cho S05. |
 | S03 — Bộ kiểm chứng | Gọi Foundry trong Docker, ghi kết quả từng test và phiên bản đề/môi trường. | Package và test → `result.json`, `forge.log`; reviewer quyết định trạng thái đề. |
-| S04 — Bộ chạy đánh giá | Kiểm tra điều kiện chạy, đóng gói input, điều phối AI/Slither, số lượt, retry/quota. | Code/mô tả, kiểm chứng, prompt và cấu hình → snapshot/hash, output gốc, metadata/attempts và log. |
+| S04 — Bộ chạy đánh giá | Kiểm tra điều kiện chạy, đóng gói input, điều phối AI/Slither, số lượt, retry/quota. | Code/mô tả, metadata được phép, xác nhận `input_review_evidence`, prompt/cấu hình → snapshot/hash, output gốc, metadata/attempts và log. |
 | S05 — Bộ chấm và review | Đọc output, đối chiếu đáp án, ghi kết quả chấm và kết luận của người review. | Output, trạng thái lượt, code/đáp án theo revision → findings, TP/FP/FN, danh sách chờ review và lịch sử chấm. |
 | S06 — Báo cáo | Tổng hợp kết quả đã lưu, xem chi tiết, so AI với Slither. | Kết quả chấm/review và metadata → bảng terminal/CSV và các chỉ số theo mức khó/loại lỗi/severity. |
 
-Luồng chính: CLI → kho đề → kiểm chứng → chạy AI/Slither → chấm/review → báo cáo. S04 chỉ nhận phần dữ liệu được phép; đáp án cấp riêng cho S05. Chỉ chạy đề đủ trạng thái và bằng chứng kiểm chứng đúng phiên bản, giữ snapshot đầu vào/output gốc để truy vết và chấm lại. Kiến trúc đối chiếu ERD của My, đặc tả MVP của Khang và activity/sequence của Quang để thống nhất luồng dữ liệu; không coi sơ đồ là bằng chứng các chức năng đã triển khai.
-
-**Trạng thái:** [SCRUM-36 — Kiến trúc hệ thống](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-36) hiện **In Review**; tài liệu trên branch `docs/SCRUM-36-initial-system-architecture` vẫn là dự thảo. Các câu hỏi còn mở được dẫn tại mục 5 của báo cáo để nhóm và thầy xác nhận.
+Luồng chính: CLI → kho đề → kiểm chứng → chạy AI/Slither → chấm/review → báo cáo. S04 chỉ nhận phần dữ liệu được phép; đáp án cấp riêng cho S05. Chỉ chạy đề `official` có bằng chứng pass được người chạy xác nhận còn hiệu lực theo [MVP mục 7.5](../../docs/architecture/mvp-specification.md#75-kết-quả-kiểm-chứng), giữ snapshot đầu vào/output gốc để truy vết và chấm lại. Kiến trúc đối chiếu ERD của My, đặc tả MVP của Khang và activity/sequence của Quang để thống nhất luồng dữ liệu; không coi sơ đồ là bằng chứng các chức năng đã triển khai.
 
 ### 3.2. Phạm vi MVP, actor, use case và input/output — Khang
 
@@ -145,109 +162,124 @@ Nguồn: [đặc tả MVP](../../docs/architecture/mvp-specification.md), [SCRUM
 
 ### 3.3. ERD và use case theo actor — My
 
-**[My điền: entity/quan hệ chính, ánh xạ quy ước v1, use case theo actor, phạm vi conceptual và các điểm còn mở.]**
+**ERD** vẽ ở mức **conceptual** (crow's foot): entity, attribute, chỉ PK, chưa có FK (để bước logical design). Gồm 13 entity, chia 4 cụm theo luồng **Đề → Lượt chạy → Cảnh báo → Dòng chấm**:
+
+| Cụm | Entity | Quan hệ chính |
+| -------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1. Kho đề | `Task`, `TaskFile`, `Vulnerability`, `VulnType` | `Task` gồm 1..N `TaskFile` và 1..N `Vulnerability`; mỗi `Vulnerability` thuộc 1 `VulnType`; đề gốc có 0..N biến thể (`Task` – `Task`) |
+| 1b. Kiểm chứng | `Verification`, `VerificationTest` | `Task` có 0..N `Verification`, mỗi lần chạy là bản ghi mới gắn với `task_commit`; mỗi test ứng với `exploit_test` của 1 lỗi |
+| 2. Chạy | `Evaluator`, `EvaluationJob`, `Run`, `RunStep` | `Evaluator` (model AI hoặc Slither) tham gia 0..N đợt; mỗi đợt gồm 1..N `Run`, mỗi `Run` giải 1 `Task`; `RunStep` chỉ cho chế độ agent |
+| 3. Chấm | `Finding`, `MatchResult`, `ManualReview` | `Run` đọc ra 0..N `Finding`; `MatchResult` là một dòng chấm TP/FP/FN đối chiếu `Finding` với `Vulnerability`; mỗi `Finding` có tối đa 1 `ManualReview` |
+
+**Ánh xạ quy ước v1 và góp ý của thầy:**
+
+- attribute của `Task`, `Vulnerability` lấy từ `answer_key.json`; `VulnType` là bảng 17 mã loại lỗi; `status` theo mục 3.6 của schema.
+- Các entity tối thiểu thầy yêu cầu đều có: Đề → `Task` (+ `TaskFile`), Đáp án → `Vulnerability`, Model → `Evaluator`, Lần chạy → `Run`, Câu trả lời của AI → `Run.raw_output` + `Finding`, Kết quả chấm → `MatchResult`.
+
+**Use case** là use case hệ thống, bao gồm 3 actor: người ra đề , nghiên cứu viên, đội audit.
+
+| Use case | Người ra đề | Nghiên cứu viên | Đội audit | MVP |
+| ---------------------------------------- | :---------: | :-------------: | :-------: | --------------------- |
+| Kiểm tra và kiểm chứng đề | ✓ |  |  | Có |
+| Review thủ công kết quả | ✓ | ✓ |  | Có |
+| Xem đề và kết quả kiểm chứng | ✓ | ✓ | ✓ | Có |
+| Chạy AI và Slither giải đề, chấm điểm |  | ✓ |  | Có (chế độ agent: T5) |
+| Xem báo cáo, so sánh model, xuất CSV/PDF |  | ✓ | ✓ | Có (PDF: T5) |
+| Cấy lỗi theo mẫu | ✓ |  |  | Sau MVP (T3) |
+| Nhập API key / thêm model riêng |  | ✓ | ✓ | Sau MVP |
+
+Luồng phụ (hết ngân sách/quota, sai định dạng, không phản hồi) ghi trong mô tả use case, không vẽ thành use case riêng. Hệ thống không tự đổi `status` của đề: bản ghi kiểm chứng do máy tạo, `status` do người review đổi trên Git.
+
+**Điểm còn mở:** `RunStep` chờ xác nhận (O6, chế độ agent); FK và cách lưu attribute `json` chốt ở bước logical design.
 
 Nguồn: [ERD](../../docs/erd-usecase/ERD-diagram.md), [hình ERD](../../docs/erd-usecase/ERD.png), [use case](../../docs/erd-usecase/use-case.md), [hình use case](../../docs/erd-usecase/useCase.png).
 
 ### 3.4. Luồng đánh giá và chấm — Quang
 
-**[Quang điền: activity/sequence nhận đề → chạy AI/Slither → parser → chấm/review → báo cáo; các nhánh lỗi, retry, quota và chấm lại.]**
+Đã soạn [activity diagram](../../docs/evaluation/scoring-workflow.md#1-sơ-đồ-hoạt-động-activity-diagram), [sequence diagram](../../docs/evaluation/scoring-workflow.md#2-sơ-đồ-tuần-tự-sequence-diagram) và mô tả năm bước bàn giao; đối chiếu với [quy trình chạy](../../docs/evaluation/execution-protocol.md). Đây là tài liệu thiết kế, chưa phải bằng chứng runner/parser/bộ chấm đã được triển khai.
 
-Nguồn: [luồng chấm trên documentation](../../docs/evaluation/scoring-workflow.md), [bản trên branch kiến trúc](https://github.com/hnaht277/hcmus-graduation-k23/blob/0ab2df2ecdf27632b7eaf828f952391a44dcb90d/docs/evaluation/scoring-workflow.md). Chọn phiên bản thống nhất với sơ đồ component trước khi trình bày.
+| Bước                               | Bàn giao chính                                                                                                                                                            |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Kiểm chứng và xác nhận hiệu lực | Người chạy xem bằng chứng pass, đối chiếu thay đổi theo MVP mục 7.5; kiểm chứng lại khi cần. Reviewer quyết định `status` trên Git.                                       |
+| 2. Kiểm tra đề sạch                | Chỉ đề `official`, đủ bằng chứng còn hiệu lực và đạt checklist không lộ đề được đóng gói snapshot, prompt, mô tả, hash và ghi nhận kiểm tra đầu vào.                      |
+| 3. Chạy AI và Slither              | Hai nhánh dùng cùng snapshot; lưu output gốc, metadata, phiên bản và nhật ký. Pilot AI có 3 lượt độc lập/đề, Slither một lượt/đề.                                         |
+| 4. Parser                          | Giữ nguyên phản hồi gốc, lưu `findings` chuẩn hóa riêng và trạng thái định dạng trước khi chuyển sang bộ chấm.                                                            |
+| 5. Chấm, review, báo cáo           | Đối chiếu đáp án, chuyển `pending_review` cho người rà soát, cập nhật kết quả và xuất CSV/chỉ số; sửa đáp án thì chấm lại mọi phản hồi đã lưu của đề theo cùng phiên bản. |
+
+Activity diagram thể hiện vòng lượt chạy, nhánh `invalid_format` (có nội dung nhưng sai định dạng) và `no_response` sau tối đa 3 lần thử lại bằng request mới, cùng `run_number` và cấu hình; cả hai sinh `FN` cho lỗi High/Medium và tính lượt hỏng. Hết ngân sách/quota thì dừng gửi, ghi đề/lượt chưa chạy vào `batch-log.md`, đánh dấu đợt `incomplete`; không sinh kết quả chấm cho lượt chưa gửi.
+
+Sequence diagram thể hiện AI chạy song song Slither, lưu output → parser → chấm → manual review → CSV. Slither lỗi biên dịch/thực thi hoặc output không đọc được thì lưu lỗi và để phần kết quả chưa hoàn tất, không thay bằng findings rỗng hoặc `FN`. Bằng chứng kiểm chứng và quy trình xác nhận trước đợt chạy theo [MVP mục 7.5](../../docs/architecture/mvp-specification.md#75-kết-quả-kiểm-chứng).
+
+**Trạng thái:** bản đầu do Quang bổ sung tại [`0ac560d`](https://github.com/hnaht277/hcmus-graduation-k23/commit/0ac560d8886d058cbf59d6d1b01074baf76513e3); bản trên `origin/documentation` `1d689d2` đã có cập nhật kiến trúc/quy trình trong [PR #28](https://github.com/hnaht277/hcmus-graduation-k23/pull/28), merge ngày 15/12/2026 (giờ Việt Nam). Luồng chấm đã được các thành viên duyệt cùng luật chấm; đây vẫn là thiết kế, chưa phải bằng chứng đã triển khai.
+
+Nguồn: [activity/sequence diagram](../../docs/evaluation/scoring-workflow.md).
 
 ### 3.5. Ràng buộc không lộ đề và prompt chuẩn hóa — Thanh
 
 Theo [checklist](../../docs/benchmark-description/input-disclosure-checklist.md) và mục 8–9 của đặc tả MVP, AI chỉ nhận prompt chung, code đã làm sạch và 2–3 câu mô tả chức năng. Không gửi đáp án, test, bản sửa, comment, tên/đường dẫn gợi ý lỗi, difficulty/severity, báo cáo Slither hoặc phản hồi các lượt trước. Mỗi lượt là request mới; cùng đề dùng cùng snapshot, lưu hash để đối chiếu. Đáp án chỉ phục vụ bộ chấm/review, API key không xuất hiện trong payload nghiệp vụ hay hồ sơ lưu.
 
-Đã chuẩn bị [prompt tiếng Anh](../../docs/evaluation/evaluation-prompt.md) phiên bản `scrum-19-prompt-0.1.0`, [quy trình pilot](../../docs/evaluation/execution-protocol.md) hiện phiên bản `scrum-19-protocol-0.3.0`, [mẫu metadata](../../docs/evaluation/run-metadata-template.json) và [checklist bàn giao](../../docs/evaluation/evaluation-readiness-checklist.md). Prompt yêu cầu một JSON có mảng `findings`, mỗi phát hiện nêu loại lỗi, contract, hàm, dòng, severity và mô tả; không đưa đáp án hay tiêu chí ghép ±2 dòng vào prompt.
+Đã chuẩn bị [prompt tiếng Anh](../../docs/evaluation/evaluation-prompt.md) phiên bản `scrum-19-prompt-0.1.0`, [quy trình pilot](../../docs/evaluation/execution-protocol.md) hiện phiên bản `scrum-19-protocol-0.4.0`, [mẫu metadata](../../docs/evaluation/run-metadata-template.json) và [checklist bàn giao](../../docs/evaluation/evaluation-readiness-checklist.md). Prompt yêu cầu một JSON có mảng `findings`, mỗi phát hiện nêu loại lỗi, contract, hàm, dòng, severity và mô tả; không đưa đáp án hay tiêu chí ghép ±2 dòng vào prompt.
 
-Quy trình hiện mô tả `gemini-3.8-flash`, thinking MEDIUM, tối đa 8192 output token, timeout 120 giây, 3 lượt độc lập/đề, chỉ Free Tier. Cần nhóm xác nhận cấu hình và phiên bản thực sự dùng khi bàn giao kết quả; không dùng tên model trong phân công cũ thay cho metadata lượt chạy.
+Quy trình quy định cách xác nhận bằng chứng kiểm chứng, lưu output Slither gốc và findings chuẩn hóa, xử lý lỗi và ghi trạng thái từng lượt.
 
-**Kết quả thử đường đi API:** checklist ghi Thanh thử ngày 05/12/2026 trên mẫu Counter riêng, nhận `{"findings":[]}`, tổng 840 token; một lần thử trước trả 503. Lần thử thuộc protocol `0.2.0`, chỉ kiểm tra gọi API và JSON rỗng, **không phải kết quả benchmark và không chứng minh độ chính xác hay độ ổn định**.
+Cấu hình pilot: `gemini-3.8-flash`, thinking MEDIUM, tối đa 8192 output token, timeout 120 giây, 3 lượt độc lập/đề, chỉ Free Tier. Người chạy kiểm tra quyền truy cập/quota và ghi phiên bản, cấu hình thực tế trong metadata.
 
-**Trạng thái:** [SCRUM-19 — Prompt và quy trình Gemini](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-19) là **Done** trên Jira; prompt/quy trình/checklist vẫn ghi dự thảo và chưa có kết luận nhóm duyệt trong bảng review. Cần bổ sung minh chứng duyệt và đồng bộ phiên bản checklist (còn ghi `0.2.0`) với protocol hiện tại trước khi chốt điều kiện pilot.
+**Thử API:** ngày 05/12/2026, Thanh chạy trên mẫu Counter riêng theo protocol `0.2.0`, nhận `{"findings":[]}`, tổng 840 token; một lần thử trước trả 503. Đã kiểm tra đường đi API và JSON rỗng, chưa chạy benchmark.
+
+Nhóm đã chốt prompt `0.1.0`, protocol `0.4.0`, mẫu metadata và checklist bàn giao.
 
 ## 4. Khó khăn và đề xuất tiếp theo
 
 | Thành viên | Khó khăn / ảnh hưởng | Đề xuất / bước tiếp theo |
-| --- | --- | --- |
-| My | **[My điền]** | **[My điền]** |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Khang | **[Khang điền]** | **[Khang điền]** |
-| Quang | **[Quang điền]** | **[Quang điền]** |
+| Quang      | Quy tắc xác định khi nào bằng chứng kiểm chứng còn hiệu lực chưa rõ từ đầu: chưa phân biệt thay đổi ảnh hưởng test (code, test, cấu hình, thư viện) với thay đổi chỉ ở ghi chú/trạng thái sau review, nên dễ chạy lại Docker không cần thiết hoặc dùng nhầm bằng chứng cũ. | Trước mỗi đợt đánh giá, người chạy đối chiếu bản đã kiểm chứng với bản hiện tại, ghi kết luận và chỉ chạy lại khi có thay đổi ảnh hưởng hoặc chưa đủ bằng chứng để xác nhận hiệu lực. |
+| Quang      | CSV chấm thiếu cột `contract`, nên đề nhiều contract (Mức 3–4) không phân biệt được các hàm trùng tên.                                                                                                                                                                     | Đã bổ sung cột `contract`; rà lại luật khớp vị trí khi có đề Mức 3–4.                                                                                                                 |
 | Thanh | Hồ sơ chuẩn bị prompt/quy trình Gemini ghi rào cản Paid với Neon và lỗi 503 với Hydrogen; lần thử API trên mẫu riêng chưa đủ đại diện cho bộ đề. | Dùng cấu hình được nhóm duyệt, kiểm tra quota/quyền truy cập trên từng project; ghi lỗi và phiên bản thực chạy, không thay kết quả benchmark bằng smoke test. |
-| Thanh | Các việc tạo template mô tả đề và chuẩn bị prompt/quy trình Gemini đã Done trên Jira nhưng nhãn dự thảo, bảng review và phiên bản checklist chưa đồng bộ. | Bổ sung nguồn duyệt thực tế rồi đồng bộ tài liệu; nếu thiếu duyệt, ghi rõ phần còn mở trong báo cáo. |
-| Thanh | Tài liệu kiến trúc hệ thống còn In Review; kiến trúc cần thống nhất với đặc tả MVP của Khang, ERD của My và luồng đánh giá của Quang. | Hoàn tất review kiến trúc và ghi kết luận theo đúng phiên bản trước khi nghiệm thu. |
-| Thanh | Kỳ báo cáo trong dàn ý mới khác kỳ kế hoạch Jira; mốc gốc 04–06/12 đã qua. | My và nhóm xác nhận kỳ báo cáo, lịch họp và mốc bổ sung thực tế; ghi đúng ngày, không ghi lùi ngày hoàn thành. |
+| Thanh | Một số chi tiết lưu findings, lịch sử chấm và trạng thái đợt cần cụ thể hóa khi triển khai. | Dùng bộ kiến trúc đã chốt làm cơ sở, bổ sung hợp đồng dữ liệu khi viết runner/parser. |
 
 ## 5. Câu hỏi cần thầy xác nhận
 
-**Phụ trách tổng hợp và trình bày: My.** Các câu hỏi dưới đây chưa có kết luận trong báo cáo này.
-
-| Nội dung | Người chuẩn bị | Câu hỏi / nguồn | Kết luận của thầy và việc tiếp theo |
-| --- | --- | --- | --- |
-| Ma trận nghiêm trọng | My | **[My điền: xác nhận cách hiểu “mức lỗi” là likelihood và nguồn liên quan.]** | **[My ghi sau buổi họp]** |
-| Ranh giới Mức 2 | My tổng hợp ý kiến cả nhóm | [Tài liệu A/B](level-2-boundary.md): giữ nguyên logic nghiệp vụ hay được đổi logic miễn cùng loại lỗi? | **[My ghi sau buổi họp]** |
-| Q1–Q3 kiến trúc | My tổng hợp với Khang, Thanh, Quang | [Mục 10 kiến trúc](https://github.com/hnaht277/hcmus-graduation-k23/blob/0ab2df2ecdf27632b7eaf828f952391a44dcb90d/docs/architecture/initial-system-architecture.md): hiệu lực kiểm chứng khi chỉ sửa metadata; giới hạn MVP; định nghĩa độ ổn định/chi phí. | **[My ghi sau buổi họp]** |
-| Câu hỏi bổ sung của từng thành viên | Cả nhóm | **[Mỗi người bổ sung câu hỏi và ảnh hưởng; My chốt danh sách.]** | **[My ghi sau buổi họp]** |
+| Câu hỏi | Kết luận từ câu trả lời của giảng viên |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
+| **Ranh giới Mức 2:** giữ nguyên logic nghiệp vụ hay được đổi logic miễn cùng loại lỗi? ( `level-2-boundary.md`) |  |
+| **Lưu trữ sau MVP:** hiện MVP lưu đề trên Git và dùng commit để truy vết. Đổi `status` hoặc squash/rebase không tự làm mất hiệu lực kiểm chứng; người chạy xác nhận bằng chứng còn áp dụng theo [MVP mục 7.5](../../docs/architecture/mvp-specification.md#75-kết-quả-kiểm-chứng), không xác minh được thì chạy lại. Sau MVP, có nên giữ quy trình soạn/review trên Git và nhập đề `official` vào DB với phiên bản tăng khi nội dung đổi? |  |
+| **[Câu hỏi bổ sung của từng thành viên]** |  |
 
 ## 6. Minh chứng GitHub/Jira và tiến độ
 
-**Thanh tổng hợp tiến độ; mỗi thành viên tự bổ sung minh chứng đóng góp của mình.** Trạng thái Jira dưới đây đọc ngày 13/12/2026, không phải kết luận nghiệm thu của thầy.
+Trạng thái Jira ngày 15/12/2026; minh chứng đóng góp theo từng thành viên:
 
 | Thành viên | Phạm vi / ticket | Trạng thái và minh chứng |
-| --- | --- | --- |
-| My | **[My điền ticket phụ trách]** | **[PR/commit, review, test/kết quả chạy; ngày cập nhật Jira]** |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| My | [SCRUM-15 — Schema đáp án và ma trận nghiêm trọng](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-15) | Done; nội dung tại mục 1.1. Commit trực tiếp trên `documentation`, [`20b969f`](https://github.com/hnaht277/hcmus-graduation-k23/commit/20b969f) (điều kiện chuyển trạng thái). |
+| My | [SCRUM-20 — Chuyển Lab 1](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-20), [SCRUM-26 — Chuyển TeamWallet](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-26), [SCRUM-32 — Soạn đề Mức 2](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-32) | Done; PR #5, #6, #17, #25; notes, review và kiểm chứng từng đề tại mục 2.2. |
+| My | [SCRUM-45 — Review Lab 2, Lab 5, ClubFund](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-45), [SCRUM-49 — Review đề Mức 2 của Thanh](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-49) | Done; PR #12, review PR #20; kết quả tại mục 2.3. Review hoàn tất ngày 09/12. |
+| My | [SCRUM-43 — ERD và use case](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-43) | Done; PR #23, nội dung tại mục 3.3. |
+| My | [SCRUM-44 — Nội dung báo cáo thầy và phần của My trong biểu mẫu](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-44) | Done; nội dung báo cáo của My tại [`12930a6`](https://github.com/hnaht277/hcmus-graduation-k23/commit/12930a6). |
+| My | [SCRUM-40 — Chạy và chấm Gemini](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-40) | To Do; chưa triển khai trong kỳ này, kế hoạch tại mục 7. |
 | Khang | **[Khang điền ticket phụ trách]** | **[PR/commit, review, test/kết quả chạy; ngày cập nhật Jira]** |
-| Quang | **[Quang điền ticket phụ trách]** | **[PR/commit, review, test/kết quả chạy; ngày cập nhật Jira]** |
-| Thanh | [SCRUM-18 — Template mô tả đề](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-18), [SCRUM-19 — Prompt và quy trình Gemini](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-19) | Done; tài liệu và phần còn cần đồng bộ duyệt tại mục 1.4, 3.5. [Commit prompt/protocol](https://github.com/hnaht277/hcmus-graduation-k23/commit/793d0b6), [bổ sung benchmark revision](https://github.com/hnaht277/hcmus-graduation-k23/commit/aea0e7c). |
+| Quang      | [SCRUM-17 — Luật chấm](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-17)                                                                                                                                                                                                                        | **Done**; nội dung tại mục 1.3, 3.4. Commit `0ac560d` (luồng chấm), [PR #27](https://github.com/hnaht277/hcmus-graduation-k23/pull/27), [PR #34](https://github.com/hnaht277/hcmus-graduation-k23/pull/34).                                              |
+| Quang      | [SCRUM-22 — L1-003](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-22), [SCRUM-31 — Đề L2-005](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-31)                                                                                                                                       | **Done**; commit `5260a31` (L2-001), [PR #22](https://github.com/hnaht277/hcmus-graduation-k23/pull/22); notes, review và kiểm chứng từng đề tại mục 2.2.                                                                                                |
+| Quang      | [SCRUM-33 — Review đề Thanh](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-33)                                                                                                                                                                                                                  | **Done**; [PR #14](https://github.com/hnaht277/hcmus-graduation-k23/pull/14), [PR #16](https://github.com/hnaht277/hcmus-graduation-k23/pull/16); kết quả review L1-005, L1-006 tại mục 2.3.                                                             |
+| Quang      | Review L2-004 thuộc [SCRUM-29 — Đề L2-004 của Khang](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-29) (Quang là reviewer)                                                                                                                                                                      | [PR #24](https://github.com/hnaht277/hcmus-graduation-k23/pull/24); kết quả review tại mục 2.3.                                                                                                                                                          |
+| Quang      | [SCRUM-39 — Chạy và chấm Gemini](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-39)                                                                                                                                                                                                              | To Do; chưa triển khai trong kỳ này, kế hoạch tại mục 7.                                                                                                                                                                                                 |
+| Quang      | [SCRUM-41 — Chia đề và tổng hợp Gemini](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-41)                                                                                                                                                                                                       | To Do; chưa triển khai trong kỳ này, kế hoạch tại mục 7.                                                                                                                                                                                                 |
+| Thanh | [SCRUM-18 — Template mô tả đề](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-18), [SCRUM-19 — Prompt và quy trình Gemini](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-19) | Done; bộ template, prompt và quy trình đã được nhóm chốt. [Commit prompt/protocol](https://github.com/hnaht277/hcmus-graduation-k23/commit/793d0b6), [bổ sung revision](https://github.com/hnaht277/hcmus-graduation-k23/commit/aea0e7c); nội dung tại mục 1.4, 3.5. |
 | Thanh | [SCRUM-23 — Chuyển đề RewardPool](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-23), [SCRUM-28 — Chuyển đề EventTickets](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-28), [SCRUM-30 — Soạn đề CredentialRegistry Mức 2](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-30) | Done; notes, review và kiểm chứng từng đề tại mục 2.2. |
 | Thanh | [SCRUM-48 — Review Lab 1 và TeamWallet](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-48), [SCRUM-52 — Review QuestBoard](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-52) | Done; kết quả review tại mục 2.3. Thanh xác nhận review L2-005 đã hoàn tất và đã merge. |
-| Thanh | [SCRUM-36 — Kiến trúc hệ thống](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-36) | In Review; tài liệu trên branch kiến trúc, xem mục 3. |
-| Thanh | [SCRUM-38 — Chạy và chấm Gemini](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-38) | In Progress theo Jira; chưa triển khai benchmark trong kỳ này, chuyển kế hoạch sang mục 8. |
-| Thanh | [SCRUM-42 — Báo cáo nghiệm thu sprint](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-42) | In Progress; đã chuẩn bị biểu mẫu và nội dung Thanh có minh chứng, chờ nhóm chốt template qua PR; sau khi merge, từng thành viên bổ sung phần còn thiếu trước buổi trình bày. |
+| Thanh | [SCRUM-36 — Kiến trúc hệ thống](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-36) | Done; [PR #28](https://github.com/hnaht277/hcmus-graduation-k23/pull/28) đã merge, nội dung tại mục 3.1. |
+| Thanh | [SCRUM-38 — Chạy và chấm Gemini](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-38) | To Do; chưa triển khai benchmark trong kỳ này, kế hoạch tại mục 7. |
+| Thanh | [SCRUM-42 — Báo cáo nghiệm thu sprint](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-42) | Done; [PR #29](https://github.com/hnaht277/hcmus-graduation-k23/pull/29) bổ sung biểu mẫu và phần Thanh. Khang, Quang tiếp tục điền phần được giao trước buổi trình bày. |
 
-**[Thanh bổ sung sau khi cả nhóm điền: link bảng Jira/bản xuất tiến độ, thời điểm chốt số liệu, số việc theo trạng thái và các chênh lệch giữa ticket cha/subtask/hồ sơ repo.]** Không đóng ticket chỉ để khớp số liệu báo cáo.
+**Tiến độ phần Thanh:** 10 ticket gồm **9 Done và 1 To Do (SCRUM-38)**, trong đó có 8 task và 2 subtask review.
 
-## 7. Ghi chú trình bày và xác nhận hoàn tất
+Nguồn: [danh sách ticket của Thanh trên Jira](https://hcmus-graduation-k23.atlassian.net/issues/?jql=key%20in%20%28SCRUM-18%2CSCRUM-19%2CSCRUM-23%2CSCRUM-28%2CSCRUM-30%2CSCRUM-36%2CSCRUM-38%2CSCRUM-42%2CSCRUM-48%2CSCRUM-52%29).
 
-**My soạn lời trình bày cuối cùng.** Thứ tự gợi ý: mục tiêu → quy ước → kho đề → kiến trúc → khó khăn/đề xuất → câu hỏi → kế hoạch Gemini giai đoạn kế tiếp. Dùng các link nguồn trong từng mục để mở minh chứng.
+**[Thanh bổ sung tiến độ toàn nhóm sau khi Khang và Quang điền: số task/subtask theo trạng thái và bản xuất Jira tại thời điểm chốt báo cáo.]**
 
-**Ghi chú phần Thanh:** giải thích template 2–3 câu và lý do giữ input trung tính; trình bày tổng quan, sáu component và luồng dữ liệu, cùng ràng buộc không lộ đề; phần đặc tả MVP/input/output do Khang trình bày; nêu ba đề đã đóng góp cùng review đã thực hiện. Khi nói về prompt, tách kết quả thử API khỏi benchmark và nêu rõ Gemini là mục tiêu giai đoạn kế tiếp. Đọc đúng trạng thái review hiện tại.
+## 7. Mục tiêu giai đoạn kế tiếp — Chạy và chấm Gemini pilot
 
-**[My điền: thời lượng, người trình bày từng phần, demo/minh chứng cần mở và lời chuyển giữa các phần.]**
-
-- [x] Tạo biểu mẫu báo cáo nhóm dựa trên `report.md` và ghi rõ phần Gemini chưa đạt và kế hoạch tiếp theo, kèm minh chứng theo yêu cầu báo cáo.
-- [x] Điền phần Thanh từ các nguồn hiện có, ghi rõ thiếu sót và trạng thái chờ xác nhận.
-- [ ] Nhóm thống nhất cấu trúc/phân công và merge PR template vào `documentation` để làm bản chung.
-- [ ] My, Khang, Quang đã điền phần mình và gắn minh chứng.
-- [ ] Thanh bổ sung bản tổng hợp tiến độ kỳ này; Quang cùng nhóm chốt phân công và mốc Gemini giai đoạn kế tiếp.
-- [ ] Nhóm xác nhận số đề, review/kiểm chứng và phiên bản quy ước/kiến trúc; ghi nhận Gemini chưa thực hiện trong kỳ, lý do và kế hoạch tiếp theo.
-- [ ] Xử lý hoặc ghi nhận chênh lệch Jira/tài liệu; xác nhận kỳ báo cáo và lịch họp thực tế.
-- [ ] My hoàn thiện ghi chú trình bày; cả nhóm review báo cáo, ghi ngày và link kết luận.
-- [ ] Đã trình bày tại buổi họp do thầy hẹn; My ghi nhận góp ý và việc tiếp theo.
-
-| Xác nhận | Nội dung |
-| --- | --- |
-| Nhóm review báo cáo | **[Cả nhóm điền: ngày, người review, kết luận, link minh chứng]** |
-| Buổi trình bày với thầy | **[My điền: ngày thực tế, kết luận, link biên bản]** |
-| Việc còn lại sau nghiệm thu | **[My tổng hợp: việc, người phụ trách, thời hạn được thống nhất]** |
-
-## 8. Mục tiêu giai đoạn kế tiếp — Chạy và chấm Gemini pilot
-
-**Tình trạng kỳ này:** chưa triển khai chạy/chấm benchmark Gemini, theo [góp ý của Quang trên PR #29](https://github.com/hnaht277/hcmus-graduation-k23/pull/29#issuecomment-7675633387). Phần chuẩn bị prompt/quy trình và lần thử API ở mục 3.5 là kết quả chuẩn bị, không phải kết quả đánh giá trên kho đề. Không có số liệu Precision/Recall hay độ ổn định benchmark để nghiệm thu trong kỳ này.
-
-**Phụ trách:** cả nhóm chạy/chấm phần được phân; Quang phân chia đề và tổng hợp kết quả qua [SCRUM-41 — Tổng hợp kết quả Gemini](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-41).
-
-| Bước / mục tiêu | Người phụ trách | Đầu ra cần có | Mốc dự kiến |
-| --- | --- | --- | --- |
-| Chốt tập đề và điều kiện chạy | Cả nhóm; Quang tổng hợp | Danh sách đề `official` trên `dev`, commit được chọn, bằng chứng kiểm chứng và cấu hình/prompt được thống nhất. | **[Nhóm thống nhất]** |
-| Chia đề cân bằng mức khó | Quang cùng cả nhóm | Danh sách mã đề cho từng người, không chạy/chấm đề mình soạn hoặc chuyển. Kế hoạch gốc là 13 đề × 3 lượt = 39 lượt; giải thích nếu đổi tập đề. | **[Quang điền]** |
-| Chạy/chấm phần Khang | Khang — [SCRUM-37 — Chạy và chấm Gemini](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-37) | **[Khang bổ sung danh sách được phân và kế hoạch bàn giao]** | **[Khang điền]** |
-| Chạy/chấm phần Thanh | Thanh — [SCRUM-38 — Chạy và chấm Gemini](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-38) | Chưa thấy phân bổ mã đề cụ thể trong Jira/tài liệu đã đọc. Thanh chờ chốt danh sách với Quang; loại L1-005, L1-006 và L2-003 do Thanh soạn/chuyển. | **[Thanh điền sau khi nhóm chốt]** |
-| Chạy/chấm phần Quang | Quang — [SCRUM-39 — Chạy và chấm Gemini](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-39) | **[Quang bổ sung danh sách được phân và kế hoạch bàn giao]** | **[Quang điền]** |
-| Chạy/chấm phần My | My — [SCRUM-40 — Chạy và chấm Gemini](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-40) | **[My bổ sung danh sách được phân và kế hoạch bàn giao]** | **[My điền]** |
-| Tổng hợp và rà soát | Quang; cả nhóm cung cấp dữ liệu | Kết quả theo lượt/đề, difficulty/severity, TP/FP/FN, Precision/Recall, độ ổn định, lượt hỏng, token/chi phí; danh sách manual review và phần chưa chạy. | **[Quang điền]** |
-
-Mỗi người lưu đúng snapshot đầu vào, phản hồi gốc, metadata, log lỗi/thử lại và bảng chấm theo [quy trình pilot](../../docs/evaluation/execution-protocol.md). Dùng cùng model/cấu hình/prompt, ba request độc lập cho mỗi đề được nhận. Giữ riêng cảnh báo Low/Informational và kết luận manual review. Cộng dồn TP/FP/FN rồi tính tỷ lệ theo luật chấm; lượt chưa chạy không được coi là FN. Kết quả Slither được bổ sung để đối sánh khi đã thực hiện trên cùng snapshot.
-
-Chuyển mục tiêu trong báo cáo không tự thay đổi acceptance criteria, deadline hay trạng thái Jira. Yêu cầu kết quả Gemini trong [SCRUM-42 — Báo cáo nghiệm thu sprint](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-42) vẫn chưa hoàn thành; nhóm cần thống nhất cách ghi nhận phần chuyển kỳ và cập nhật kế hoạch khi được phân công.
+- **Tình trạng:** chưa chạy/chấm benchmark Gemini trong kỳ này; lý do ở mục 0. Lần thử API ở mục 3.5 chỉ là chuẩn bị, không phải kết quả benchmark.
+- **Kế hoạch:** 13 đề `official` chia cho 4 người (3–4 đề/người), không chạy/chấm đề mình soạn hoặc chuyển; mỗi đề 3 lượt, tổng 39 lượt; chạy theo [quy trình pilot](../../docs/evaluation/execution-protocol.md).
+- **Phụ trách:** mỗi người chạy/chấm phần được phân (SCRUM-37 đến SCRUM-40); Quang chia đề và tổng hợp kết quả ([SCRUM-41](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-41)).

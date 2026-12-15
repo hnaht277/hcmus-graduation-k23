@@ -1,6 +1,6 @@
 # Bảng mã chấm điểm
 
-Bản dự thảo dùng cho hai cột `result` và `reason` trong [bảng chấm CSV](examples/sample-scoring.csv). Mã loại lỗ hổng của cột `vuln_type` tra theo [quy ước đáp án](../benchmark-conventions/answer-schema-and-severity-matrix.md).
+Bảng mã dùng cho hai cột `result` và `reason` trong [bảng chấm CSV](examples/sample-scoring.csv). Mã loại lỗ hổng của cột `vuln_type` tra theo [quy ước đáp án](../benchmark-conventions/answer-schema-and-severity-matrix.md).
 
 ## Mã kết quả (`result`)
 

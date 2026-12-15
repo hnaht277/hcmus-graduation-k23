@@ -13,7 +13,7 @@ erDiagram
         string reviewer "Người review chéo"
         enum status "draft / changes_requested / reviewed / official; người review đổi trên Git"
         date created_at "Ngày tạo"
-        string task_commit "Commit gần nhất có sửa thư mục đề, lưu khi nhập đề"
+        string task_commit "Commit nguồn khi nhập đề, không phải bằng chứng đã test"
     }
     TaskFile {
         string file_name PK "Partial key; đường dẫn file, vd: task.sol"
@@ -35,7 +35,7 @@ erDiagram
     }
     Verification {
         string verification_id PK "Mã lần kiểm chứng"
-        string task_commit "Commit gần nhất có sửa thư mục đề"
+        string task_commit "Commit nguồn thực sự dùng trong lần kiểm chứng"
         enum result "pass khi mọi exploit_test pass, ngược lại fail"
         string foundry_version "Phiên bản Foundry"
         string solc_version "Phiên bản solc"
@@ -160,7 +160,7 @@ Luồng dữ liệu: **Đề → Lượt chạy → Cảnh báo → Dòng chấm
 | Cụm              | Quan hệ                                                                                                                                                                                                                                                                                                                           |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1. Kho đề        | `Task` gồm 1..N `TaskFile` (file `.sol`) và 1..N `Vulnerability` (lỗi trong đáp án). Mỗi `Vulnerability` nằm trong đúng 1 `TaskFile` và thuộc 1 `VulnType`. Đề gốc biến đổi thành 0..N biến thể (`Task` – `Task`) |
-| 1b. Kiểm chứng   | `Task` có 0..N `Verification`; mỗi lần chạy là một bản ghi mới, gắn với `task_commit`, không ghi đè lần trước. Mỗi `Verification` gồm 1..N `VerificationTest`, mỗi test ứng với `exploit_test` của 1 `Vulnerability`. `status` do người review đổi, lưu riêng với bản ghi kiểm chứng. Đề chỉ được chạy khi `status = official` **và** `Verification` gần nhất ở commit hiện tại của thư mục đề là `pass` (`mvp-specification.md:151`) |
+| 1b. Kiểm chứng | `Task` có 0..N `Verification`, mỗi bản ghi có các `VerificationTest`. `Task.task_commit` truy vết nguồn lúc nhập, `Verification.task_commit` truy vết nguồn đã test. Điều kiện đánh giá: đề `official` và bằng chứng còn hiệu lực theo [MVP mục 7.5](../architecture/mvp-specification.md#75-kết-quả-kiểm-chứng), gồm quy tắc chuyển tiếp cho bằng chứng cũ. |
 | 2. Chạy đánh giá | `Evaluator` (model AI hoặc Slither) tham gia 0..N `EvaluationJob` (đợt đánh giá). Mỗi đợt gồm 1..N `Run`, mỗi `Run` giải đúng 1 `Task`. Chế độ agent có thêm 0..N `RunStep`                                                                                                                                                       |
 | 3. Chấm          | `Run` đọc ra 0..N `Finding` (cảnh báo của AI); `Finding` quy đổi sang `VulnType` nếu khớp. `MatchResult` là một dòng chấm của 1 `Run`: `TP` có cả `Finding` lẫn `Vulnerability`, `FP` chỉ có `Finding`, `FN` chỉ có `Vulnerability`. Mỗi `Finding` có tối đa 1 `ManualReview`                                                     |
 
@@ -185,3 +185,7 @@ ERD ở mức conceptual, chưa gắn với cách lưu.
 | Lần chạy           | `Run` (thuộc `EvaluationJob`)                                  |
 | Câu trả lời của AI | `Run.raw_output` (nguyên văn) + `Finding` (cảnh báo đã đọc ra) |
 | Kết quả chấm       | `MatchResult`                                                  |
+
+## Ánh xạ trạng thái lượt chạy
+
+`Run.status` là trạng thái tổng hợp, không phải TP/FP/FN. Bảng ánh xạ sang `execution_result` và `format_check` cùng các trạng thái trung gian nằm tại [quy trình chạy](../evaluation/execution-protocol.md#ánh-xạ-trạng-thái-lượt-chạy). Lỗi thực thi Slither ghi trong metadata/log, không ép thành lỗi phản hồi AI.
