@@ -49,4 +49,4 @@ cd benchmark
 forge test --match-path "level-1/L1-010/*" -vv
 ```
 
-Chưa chạy. Ghi kết quả: `Chạy ngày <dd/mm/yyyy> trong Docker (ghcr.io/foundry-rs/foundry:v1.9.0, solc 0.8.24): 11/11 pass.`
+Tác giả chạy ngày 23/12/2026 trong Docker (ghcr.io/foundry-rs/foundry:v1.9.0, solc 0.8.24, `forge test --force --match-path 'level-1/L1-010/*'`): 11/11 pass. Chạy toàn bộ `forge test --force` (forge trên máy) cùng ngày: 15 suite, 114/114 pass. Người review chạy lại trong Docker trước khi chuyển `official`.
