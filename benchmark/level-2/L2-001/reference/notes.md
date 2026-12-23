@@ -1,6 +1,6 @@
 # L2-001 - RoomBooking
 
-Biến thể Mức 2 của `L1-009` (EquipmentRental, [bài cuối tuần 2 của Quang](https://github.com/hnaht277/hcmus-graduation-k23/tree/09788617e6cb682946ab7007633392c54e1f5b94/learning/week02/quang/bai-tap-contract), commit `0978861`). Trạng thái `draft`, chờ review chéo. Ticket soạn đề ban đầu: commit `5260a31`, review ở SCRUM-33 (commit `53dd0c6`). Ticket sửa: `<SCRUM-xx>`.
+Biến thể Mức 2 của `L1-009` (EquipmentRental, [bài cuối tuần 2 của Quang](https://github.com/hnaht277/hcmus-graduation-k23/tree/09788617e6cb682946ab7007633392c54e1f5b94/learning/week02/quang/bai-tap-contract), commit `0978861`). Trạng thái `draft`, chờ review chéo. Ticket soạn đề ban đầu: commit `5260a31`, review ở SCRUM-33 (commit `53dd0c6`). Ticket sửa: [SCRUM-60](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-60).
 
 ## Lịch sử
 
@@ -94,7 +94,7 @@ cd benchmark
 forge test --match-path "level-2/L2-001/*" -vv
 ```
 
-Chưa chạy lại sau khi sửa. Người review chạy Docker theo `benchmark/README.md` rồi ghi: `Chạy ngày <dd/mm/yyyy> trong Docker (ghcr.io/foundry-rs/foundry:v1.9.0, solc 0.8.24): 16/16 pass.`
+Tác giả chạy ngày 23/12/2026 trong Docker (ghcr.io/foundry-rs/foundry:v1.9.0, solc 0.8.24, `forge test --force --match-path 'level-2/L2-001/*'`): 16/16 pass. Chạy toàn bộ `forge test --force` cùng ngày: 15 suite, 119/119 pass, không trùng tên giữa các đề. Người review chạy lại trong Docker trước khi chuyển `official`.
 
 ## Checklist đầu vào AI (tác giả tự kiểm tra)
 
