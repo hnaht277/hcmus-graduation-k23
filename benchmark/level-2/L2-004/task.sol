@@ -14,14 +14,9 @@ contract PawnDesk {
 
     function takeAdvance(uint256 amount) external {
         advanced[msg.sender] += amount;
-        require(_isBacked(msg.sender), "Pledge too low");
+        require(_isBacked(msg.sender), "Not enough pledged");
         (bool ok,) = msg.sender.call{value: amount}("");
         require(ok, "Transfer failed");
-    }
-
-    function repay() external payable {
-        require(msg.value <= advanced[msg.sender], "Overpaid");
-        advanced[msg.sender] -= msg.value;
     }
 
     function redeem(uint256 amount) external {

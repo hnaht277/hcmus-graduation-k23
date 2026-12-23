@@ -9,7 +9,7 @@
   "source": "lab",
   "author": "Khang",
   "reviewer": "Quang",
-  "status": "official",
+  "status": "draft",
   "created_at": "2026-12-09",
   "task_files": ["task.sol"],
   "vulnerabilities": [
@@ -18,12 +18,12 @@
       "vuln_type": "business-logic",
       "contract": "PawnDesk",
       "function": "_release",
-      "line_start": 35,
-      "line_end": 36,
+      "line_start": 30,
+      "line_end": 31,
       "impact": "High",
       "likelihood": "High",
       "severity": "High",
-      "description": "_release checks _isBacked (line 35) before subtracting the amount from pledged (line 36), so the check still uses the old pledge. A customer can pledge ETH, take the maximum advance, then redeem the whole pledge while keeping the advance, taking ETH from the desk's funds.",
+      "description": "_release checks _isBacked (line 30) before subtracting the amount from pledged (line 31), so the check still uses the old pledge. A customer can pledge ETH, take the maximum advance, then redeem the whole pledge while keeping the advance, taking ETH from the desk's funds.",
       "exploit_test": "reference/PawnDesk.t.sol",
       "found_by": "author"
     }
