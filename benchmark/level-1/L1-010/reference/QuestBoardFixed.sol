@@ -5,23 +5,13 @@ pragma solidity ^0.8.24;
 contract QuestBoardFixed {
     uint256 public constant MAX_CLAIM_BATCH = 10;
 
-    error NotOperator();
-    error ZeroAmount();
-    error InvalidQuest();
-    error InvalidPlayer();
-    error AlreadyCompleted();
-    error InvalidBatchSize();
-    error QuestNotClaimable();
-    error DuplicateQuest();
-    error TransferFailed();
-
     address public immutable operator;
     uint256[] public questRewards;
     mapping(uint256 => mapping(address => bool)) public completed;
     mapping(uint256 => mapping(address => bool)) public claimed;
 
     modifier onlyOperator() {
-        if (msg.sender != operator) revert NotOperator();
+        require(msg.sender == operator, "Not operator");
         _;
     }
 
@@ -30,46 +20,42 @@ contract QuestBoardFixed {
     }
 
     function fundBoard() external payable onlyOperator {
-        if (msg.value == 0) revert ZeroAmount();
+        require(msg.value > 0, "Zero amount");
     }
 
     function postQuest(uint256 reward) external onlyOperator returns (uint256 questId) {
-        if (reward == 0) revert ZeroAmount();
+        require(reward > 0, "Zero amount");
         questId = questRewards.length;
         questRewards.push(reward);
     }
 
     function recordCompletion(uint256 questId, address player) external onlyOperator {
-        if (questId >= questRewards.length) revert InvalidQuest();
-        if (player == address(0)) revert InvalidPlayer();
-        if (completed[questId][player]) revert AlreadyCompleted();
+        require(questId < questRewards.length, "Invalid quest");
+        require(player != address(0), "Invalid player");
+        require(!completed[questId][player], "Already completed");
         completed[questId][player] = true;
     }
 
     function claimRewards(uint256[] calldata questIds) external {
-        uint256 totalReward = _quoteBatchReward(msg.sender, questIds);
         uint256 count = questIds.length;
+        require(count > 0 && count <= MAX_CLAIM_BATCH, "Invalid batch size");
+        uint256 totalReward;
+        for (uint256 i = 0; i < count; i++) {
+            uint256 questId = questIds[i];
+            require(questId < questRewards.length && completed[questId][msg.sender] && !claimed[questId][msg.sender], "Quest not claimable");
+            for (uint256 j = 0; j < i; j++) {
+                require(questIds[j] != questId, "Duplicate quest");
+            }
+            totalReward += questRewards[questId];
+        }
         for (uint256 i = 0; i < count; i++) {
             claimed[questIds[i]][msg.sender] = true;
         }
         (bool ok,) = msg.sender.call{value: totalReward}("");
-        if (!ok) revert TransferFailed();
+        require(ok, "Transfer failed");
     }
 
     function questCount() external view returns (uint256) {
         return questRewards.length;
-    }
-
-    function _quoteBatchReward(address player, uint256[] calldata questIds) internal view returns (uint256 totalReward) {
-        uint256 count = questIds.length;
-        if (count == 0 || count > MAX_CLAIM_BATCH) revert InvalidBatchSize();
-        for (uint256 i = 0; i < count; i++) {
-            uint256 questId = questIds[i];
-            for (uint256 j = 0; j < i; j++) {
-                if (questIds[j] == questId) revert DuplicateQuest();
-            }
-            if (questId >= questRewards.length || !completed[questId][player] || claimed[questId][player]) revert QuestNotClaimable();
-            totalReward += questRewards[questId];
-        }
     }
 }

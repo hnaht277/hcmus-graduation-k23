@@ -17,13 +17,13 @@
       "vuln_type": "input-validation",
       "accepted_alt_types": ["business-logic"],
       "contract": "QuestBoard",
-      "function": "_quoteBatchReward",
-      "line_start": 63,
-      "line_end": 67,
+      "function": "claimRewards",
+      "line_start": 41,
+      "line_end": 45,
       "impact": "High",
       "likelihood": "High",
       "severity": "High",
-      "description": "_quoteBatchReward validates batch size, quest index bounds, completion status, and unclaimed state for each element in questIds (lines 63-67), but does not verify that questIds contains no duplicate IDs. A player with one completed quest can submit duplicate quest IDs in a single claimRewards call to sum the same reward multiple times and drain ETH funded for other quests.",
+      "description": "claimRewards validates quest index bounds, completion status, and unclaimed state for each element in questIds (lines 41-45), but does not verify that questIds contains no duplicate IDs. A player with one completed quest can submit duplicate quest IDs in a single claimRewards call to sum the same reward multiple times and drain ETH funded for other quests.",
       "exploit_test": "reference/QuestBoard.t.sol",
       "found_by": "author"
     }

@@ -4,7 +4,7 @@
   "task_id": "L2-005",
   "difficulty": 2,
   "origin_task_id": "L1-010",
-  "transformations": ["rename", "change_context"],
+  "transformations": ["rename", "change_context", "extract_internal", "other"],
   "task_severity": "High",
   "source": "new_task",
   "author": "Quang",
@@ -23,7 +23,7 @@
       "impact": "High",
       "likelihood": "High",
       "severity": "High",
-      "description": "_sumPrizes validates batch size, challenge index bounds, finished status, and unredeemed state for each element in challengeIds (lines 63-67), but does not verify that challengeIds contains no duplicate IDs. A member with one finished challenge can submit duplicate challenge IDs in a single redeemPrizes call to sum the same prize multiple times and drain ETH funded for other challenges. Business logic is unchanged from L1-010 (_quoteBatchReward); only names and business context changed.",
+      "description": "_sumPrizes validates batch size, challenge index bounds, finished status, and unredeemed state for each element in challengeIds (lines 63-67), but does not verify that challengeIds contains no duplicate IDs. A member with one finished challenge can submit duplicate challenge IDs in a single redeemPrizes call to sum the same prize multiple times and drain ETH funded for other challenges. Business logic is unchanged from L1-010; the batch-size check and the per-ID validation and summing loop were moved from the public claim function into _sumPrizes. Transformation 'other': require strings were replaced by custom errors.",
       "exploit_test": "reference/ChallengeRewards.t.sol",
       "found_by": "author"
     }

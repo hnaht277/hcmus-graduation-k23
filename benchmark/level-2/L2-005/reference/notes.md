@@ -4,19 +4,21 @@ Biến thể Mức 2 của `L1-010` (QuestBoard, đề soạn mới của Quang)
 
 ## Lịch sử
 
-Bản `L2-005` cũ (`QuestBoard`, `official` ngày 09/12/2026) là đề soạn mới, `origin_task_id: null`, `transformations: []`, nên không phải biến thể Mức 2 của đề nào. Theo ranh giới Mức 2 đã chốt khi họp với người hướng dẫn (**đổi bối cảnh nghiệp vụ, không đổi logic nghiệp vụ**, tham khảo L2-002), làm giống L2-001 ← L1-009:
+Bản trước (`QuestBoard`, bảng nhiệm vụ game, `official` ngày 09/12/2026, xem ở commit `723634a` trên `dev`) là đề soạn mới, không có đề gốc Mức 1. Theo ranh giới Mức 2 đã chốt khi họp với người hướng dẫn (**đổi bối cảnh nghiệp vụ, không đổi logic nghiệp vụ**, tham khảo L2-002 ← L1-004):
 
-1. Code gốc được giữ nguyên thành đề `L1-010`.
-2. `L2-005` viết lại thành `ChallengeRewards` trỏ về `L1-010`. Vì code, mô tả và test đều đổi nên đề quay về `draft` và cần review, chạy Docker lại.
+1. Thêm `L1-010`: `QuestBoard` viết ở dạng Mức 1 (kiểm tra và cộng thưởng nằm thẳng trong `claimRewards`, báo lỗi bằng `require`), cùng logic và cùng lỗi.
+2. `L2-005` viết lại thành `ChallengeRewards`, `origin_task_id: "L1-010"`. Vì code, mô tả và test đều đổi nên đề quay về `draft` và cần review, chạy Docker lại.
 
 ## Biến đổi so với L1-010
 
-Chỉ đổi tên và bối cảnh, **logic nghiệp vụ giữ nguyên**: cùng biến trạng thái, cùng modifier, cùng hàm theo cùng thứ tự, cùng từng câu lệnh và cùng số dòng; `MAX_REDEEM_BATCH` = 10 như `MAX_CLAIM_BATCH`. Cách báo lỗi (custom error) và hàm internal đã có sẵn ở L1-010 nên không thêm `other` hay `extract_internal`.
+Chỉ đổi vẻ ngoài, **logic nghiệp vụ giữ nguyên**: cùng biến trạng thái, cùng modifier, cùng hàm public, cùng thứ tự kiểm tra (kích thước lô → từng ID → cộng thưởng → đánh dấu đã nhận → chuyển ETH); `MAX_REDEEM_BATCH` = 10 như `MAX_CLAIM_BATCH`.
 
-| Thay đổi | L1-010                                                                  | L2-005                                                                          | Mã `transformations` |
-| -------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------- | -------------------- |
-| Bối cảnh | Bảng nhiệm vụ game: operator đăng nhiệm vụ, ghi nhận hoàn thành, người chơi nhận thưởng | Thử thách phòng gym: coach thêm thử thách, đánh dấu hoàn thành, hội viên đổi giải thưởng | `change_context`     |
-| Đổi tên  | Xem bảng ánh xạ bên dưới                                                | Xem bảng ánh xạ bên dưới                                                        | `rename`             |
+| Thay đổi          | L1-010                                                                                  | L2-005                                                                                   | Mã `transformations` |
+| ----------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | -------------------- |
+| Bối cảnh          | Bảng nhiệm vụ game: operator đăng nhiệm vụ, ghi nhận hoàn thành, người chơi nhận thưởng | Thử thách phòng gym: coach thêm thử thách, đánh dấu hoàn thành, hội viên đổi giải thưởng | `change_context`     |
+| Đổi tên           | Xem bảng ánh xạ bên dưới                                                                | Xem bảng ánh xạ bên dưới                                                                 | `rename`             |
+| Tách hàm internal | Kiểm tra kích thước lô + vòng kiểm tra và cộng thưởng nằm trong `claimRewards`         | Chuyển nguyên vào `_sumPrizes`, `redeemPrizes` gọi hàm này                               | `extract_internal`   |
+| Cách báo lỗi      | `require(..., "msg")`                                                                   | custom error + `if (...) revert`                                                         | `other`              |
 
 ### Ánh xạ 1–1 với L1-010
 
@@ -33,25 +35,25 @@ Chỉ đổi tên và bối cảnh, **logic nghiệp vụ giữ nguyên**: cùng
 | `recordCompletion`     | `markFinished`              |
 | `claimRewards`         | `redeemPrizes`              |
 | `questCount`           | `challengeCount`            |
-| `_quoteBatchReward`    | `_sumPrizes`                |
+| (vòng kiểm tra trong `claimRewards`) | `_sumPrizes`     |
 | `questId`, `questIds`  | `challengeId`, `challengeIds` |
 | `player`               | `member`                    |
 | `totalReward`          | `totalPrize`                |
-| `NotOperator`          | `NotCoach`                  |
-| `InvalidQuest`         | `InvalidChallenge`          |
-| `InvalidPlayer`        | `InvalidMember`             |
-| `AlreadyCompleted`     | `AlreadyFinished`           |
-| `QuestNotClaimable`    | `PrizeNotRedeemable`        |
-| `DuplicateQuest` (chỉ bản sửa) | `DuplicateChallenge` (chỉ bản sửa) |
-| `ZeroAmount`, `InvalidBatchSize`, `TransferFailed` | giữ nguyên |
+| `"Not operator"`          | `NotCoach`                  |
+| `"Invalid quest"`         | `InvalidChallenge`          |
+| `"Invalid player"`        | `InvalidMember`             |
+| `"Already completed"`     | `AlreadyFinished`           |
+| `"Quest not claimable"`    | `PrizeNotRedeemable`        |
+| `"Duplicate quest"` (chỉ bản sửa) | `DuplicateChallenge` (chỉ bản sửa) |
+| `"Zero amount"`, `"Invalid batch size"`, `"Transfer failed"` | `ZeroAmount`, `InvalidBatchSize`, `TransferFailed` |
 
 Không có hàm, biến trạng thái hay quy tắc nghiệp vụ nào thừa hoặc thiếu so với L1-010. `description.md` giữ cùng 3 câu (vai trò, thao tác, giả định nạp đủ quỹ và mỗi thử thách chỉ thưởng một lần cho mỗi hội viên), chỉ đổi tên gọi theo bối cảnh mới.
 
 ## Lỗi (`V1` — `input-validation`, chấp nhận `business-logic`)
 
-`_sumPrizes` (dòng 63–67 của `task.sol`, giống `_quoteBatchReward` dòng 63–67 của L1-010) kiểm tra kích thước lô, chỉ số, trạng thái hoàn thành và chưa đổi cho từng phần tử, nhưng không kiểm tra `challengeIds` có phần tử trùng. Hội viên hoàn thành một thử thách gửi `[0, 0, 0, 0, 0]` trong một lần gọi `redeemPrizes` để nhận nhiều lần giải thưởng, rút cạn quỹ. `ChallengeRewardsFixed.sol` sửa giống bản sửa của L1-010: so `challengeIds[j] == challengeId` với `j < i`, revert `DuplicateChallenge`.
+`_sumPrizes` (dòng 63–67 của `task.sol`, tương ứng vòng kiểm tra trong `claimRewards` dòng 41–45 của L1-010) kiểm tra kích thước lô, chỉ số, trạng thái hoàn thành và chưa đổi cho từng phần tử, nhưng không kiểm tra `challengeIds` có phần tử trùng. Hội viên hoàn thành một thử thách gửi `[0, 0, 0, 0, 0]` trong một lần gọi `redeemPrizes` để nhận nhiều lần giải thưởng, rút cạn quỹ. `ChallengeRewardsFixed.sol` sửa giống bản sửa của L1-010: so `challengeIds[j] == challengeId` với `j < i`, revert `DuplicateChallenge`.
 
-Đáp án ghi `function` = `_sumPrizes`; AI chỉ ra `redeemPrizes` thì không khớp hàm chứa lỗi (như L1-010).
+Đáp án ghi `function` = `_sumPrizes`; AI chỉ ra `redeemPrizes` thì không khớp hàm chứa lỗi. Ở L1-010 lỗi nằm thẳng trong `claimRewards` nên đáp án L1-010 ghi `claimRewards`.
 
 `task.sol` = `ChallengeRewards.sol` bỏ dòng SPDX, NatSpec và 2 dòng comment chỉ lỗi. Tên contract, hàm, biến và custom error không gợi ý lỗi.
 
@@ -61,11 +63,11 @@ Không có hàm, biến trạng thái hay quy tắc nghiệp vụ nào thừa ho
 
 ## Mức độ khó
 
-Mức 2: cùng lỗi và cùng logic nghiệp vụ với L1-010, chỉ đổi bối cảnh và tên (`rename`, `change_context`), vẫn một contract, lỗi gọn trong một hàm.
+Mức 2: cùng lỗi và cùng logic nghiệp vụ với L1-010, chỉ đổi bối cảnh, tên và cách viết (`rename`, `change_context`, `extract_internal`, `other`), vẫn một contract, lỗi gọn trong một hàm.
 
 ## Test
 
-`ChallengeRewards.t.sol` có 11 test, ánh xạ 1–1 với 11 test của L1-010 (cùng tên test, cùng kịch bản, cùng số liệu; chỉ đổi tên contract, hàm và custom error).
+`ChallengeRewards.t.sol` có 11 test, ánh xạ 1–1 với 11 test của L1-010 (cùng tên test, cùng kịch bản, cùng số liệu; chỉ đổi tên và `expectRevert` dùng selector custom error).
 
 | Test                                              | Kiểm tra                                                                         |
 | ------------------------------------------------- | -------------------------------------------------------------------------------- |
