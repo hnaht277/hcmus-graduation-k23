@@ -57,7 +57,8 @@ Khi soạn đề mới, thêm một dòng với số kế tiếp của mức nga
 | `L1-006`  | Thanh      | final_lab | Quản lý vé tham dự sự kiện             |
 | `L1-007`  | Khang      | lab       | Kho ETH do một owner quản lý           |
 | `L1-008`  | Khang      | lab       | Quỹ cho vay ETH có thế chấp            |
-| `L2-001`  | Quang      | final_lab | Quản lý tiền cọc và lượt thuê thiết bị |
+| `L1-009`  | Quang      | final_lab | Quản lý tiền cọc và lượt thuê thiết bị |
+| `L2-001`  | Quang      | final_lab | Tiền bảo đảm và lượt đặt phòng họp     |
 | `L2-002`  | My         | final_lab | Quỹ bảo trì chung cư có hạn mức chi    |
 | `L2-003`  | Thanh      | final_lab | Quản lý chứng nhận đào tạo             |
 | `L2-004`  | Khang      | lab       | Tiệm cầm đồ ETH                        |
