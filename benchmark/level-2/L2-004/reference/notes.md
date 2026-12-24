@@ -1,6 +1,6 @@
 # L2-004 - PawnDesk
 
-Biến thể Mức 2 của `L1-008` (MiniLending, chuyển từ Lab 5). Trạng thái `draft`: đề đã sửa ở [SCRUM-62](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-62), chờ Quang review lại ở [SCRUM-66](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-66). Bản đầu soạn ở [SCRUM-29](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-29).
+Biến thể Mức 2 của `L1-008` (MiniLending, chuyển từ Lab 5). Trạng thái `official`: đề đã sửa ở [SCRUM-62](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-62), Quang đã review lại ở [SCRUM-66](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-66). Bản đầu soạn ở [SCRUM-29](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-29).
 
 Đề gốc: [`benchmark/level-1/L1-008/task.sol`](../../../level-1/L1-008/task.sol), commit `f2b7fe5` ([SCRUM-24](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-24)).
 
@@ -39,7 +39,7 @@ Không có hàm public, biến trạng thái hay quy tắc nghiệp vụ nào th
 - `description.md` bỏ phần trả tiền ứng và ghi rõ tiền ứng là ETH.
 - Lỗi vẫn nằm trong `_release`, số dòng trong đáp án đổi từ 35-36 thành 30-31. Loại lỗi, mức nghiêm trọng và kịch bản khai thác không đổi.
 
-L2-001 (EquipmentRental) cũng có lỗi kiểm tra trước khi trừ ở `withdrawPartial` trong bối cảnh tiền cọc thuê thiết bị. Mình chọn bối cảnh cầm đồ để hai đề không trùng nhau.
+EquipmentRental (`L2-001`, chuyển thành `L1-009` ở PR #38) cũng có lỗi kiểm tra trước khi trừ ở `withdrawPartial` trong bối cảnh tiền cọc thuê thiết bị. Mình chọn bối cảnh cầm đồ để hai đề không trùng nhau.
 
 ## Lỗi
 
@@ -60,7 +60,7 @@ L2-001 (EquipmentRental) cũng có lỗi kiểm tra trước khi trừ ở `with
 
 ## Mức độ khó
 
-**Mức 2** (chờ Quang xác nhận lại khi review): cùng lỗi và cùng logic nghiệp vụ với L1-008, chỉ đổi bối cảnh, đổi tên và tách hàm (`change_context`, `rename`, `extract_internal`), vẫn một contract, lỗi gọn trong một hàm. Hai lệnh gọi trước `redeem` chỉ để tạo trạng thái, lý do giống phần mức độ khó trong notes của L1-008.
+**Mức 2** (đã chốt lại khi review chéo bản sửa SCRUM-62): cùng lỗi và cùng logic nghiệp vụ với L1-008, chỉ đổi bối cảnh, đổi tên và tách hàm (`change_context`, `rename`, `extract_internal`), vẫn một contract, lỗi gọn trong một hàm. Hai lệnh gọi trước `redeem` chỉ để tạo trạng thái, lý do giống phần mức độ khó trong notes của L1-008.
 
 ## Lỗi phụ có thể có
 
@@ -87,7 +87,11 @@ forge test --match-path "level-2/L2-004/*" -vv
 | `test_RedeemWorksOnFixed`      | Bản sửa vẫn cho chuộc phần vượt 150%                                                         |
 | `testFuzz_SameBehaviorAsL1008` | Cùng chuỗi cầm, ứng, chuộc trên `task.sol` của L1-008 và L2-004 cho cùng kết quả và số dư    |
 
-Bản sửa SCRUM-62, chạy ngày 23/12/2026 trong Docker (ghcr.io/foundry-rs/foundry:v1.9.0, forge 1.9.0, solc 0.8.24, `forge test --force --match-path 'level-2/L2-004/*' -vv`): 5/5 pass. Đây là lần chạy của người soạn, chưa thay cho lần chạy của người review để lên `official`.
+Bản sửa SCRUM-62, chạy ngày 23/12/2026 trong Docker (ghcr.io/foundry-rs/foundry:v1.9.0, forge 1.9.0, solc 0.8.24, `forge test --force --match-path 'level-2/L2-004/*' -vv`): 5/5 pass. Đây là lần chạy của người soạn.
+
+Review lại (Quang) ngày 24/12/2026: đạt checklist mục 3.6 và đủ các test ở mục 5.1. Chạy trong Docker (ghcr.io/foundry-rs/foundry:v1.9.0, solc 0.8.24, `forge test --force --match-path 'level-2/L2-004/*' -vv`, commit đề 1d7ff26): 5/5 pass. Forge local (1.9.0) cũng 5/5 pass.
+
+`PawnDesk.t.sol` import `L1-008/task.sol` để so hành vi, nên khi L1-008 đổi code hoặc đổi mã thì phải chạy lại test của L2-004.
 
 Kết quả của bản cũ (còn hàm `repay`), không còn hiệu lực cho bản hiện tại:
 
