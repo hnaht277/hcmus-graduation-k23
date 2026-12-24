@@ -8,7 +8,8 @@
   "task_severity": "High",
   "source": "final_lab",
   "author": "Quang",
-  "status": "draft",
+  "reviewer": "Khang",
+  "status": "official",
   "created_at": "2026-12-23",
   "task_files": ["task.sol"],
   "vulnerabilities": [
