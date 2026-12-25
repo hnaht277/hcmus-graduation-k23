@@ -1,72 +1,93 @@
-# L2-005 - QuestBoard
+# L2-005 - ChallengeRewards
 
-Đề Mức 2 soạn mới hoàn toàn (`source: "new_task"`, `origin_task_id: null`, `transformations: []`). Tác giả: Quang. Người review chéo: Thanh. Trạng thái `official` sau review và xác nhận kiểm thử Docker của Thanh. Ticket [SCRUM-31](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-31).
+Biến thể Mức 2 của `L1-010` (QuestBoard, đề soạn mới của Quang). Trạng thái `draft`, chờ review chéo. Ticket soạn đề ban đầu: [SCRUM-31](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-31) (PR #22, review chéo bởi Thanh). Ticket sửa: [SCRUM-60](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-60).
 
-## Thiết kế theo ranh giới Mức 2
+## Lịch sử
 
-Đây là đề gốc viết mới (không biến đổi từ một đề L1 cụ thể nên `origin_task_id: null` và `transformations: []`), nhưng vẫn thiết kế đúng phong cách và ranh giới Mức 2:
+Bản trước (`QuestBoard`, bảng nhiệm vụ game, `official` ngày 09/12/2026, xem ở commit `723634a` trên `dev`) là đề soạn mới, không có đề gốc Mức 1. Theo ranh giới Mức 2 đã chốt khi họp với người hướng dẫn (**đổi bối cảnh nghiệp vụ, không đổi logic nghiệp vụ**, tham khảo L2-002 ← L1-004):
 
-| Tiêu chí Mức 2 | Cách thể hiện trong `QuestBoard` |
-| --- | --- |
-| Bối cảnh nghiệp vụ mới, tên trung tính | Bảng nhiệm vụ thưởng ETH trong game (`QuestBoard`, `operator`, `fundBoard`, `postQuest`, `recordCompletion`, `claimRewards`, `_quoteBatchReward`) |
-| Ẩn lỗi qua cấu trúc hàm | Tách bước kiểm tra đầu vào và tính tổng thưởng lô nhiệm vụ sang hàm `internal view` `_quoteBatchReward` trước khi `claimRewards` đánh dấu `claimed` và chuyển ETH |
-| Ranh giới 1 hàm / 1 contract | Lỗi nằm trọn trong `_quoteBatchReward` của 1 contract duy nhất; các lệnh của `operator` chỉ tạo trạng thái nghiệp vụ bình thường, người chơi khai thác chỉ bằng 1 lệnh gọi `claimRewards` (không phải kết hợp ≥ 2 hàm public có lỗi như Mức 3) |
+1. Thêm `L1-010`: `QuestBoard` viết ở dạng Mức 1 (kiểm tra và cộng thưởng nằm thẳng trong `claimRewards`, báo lỗi bằng `require`), cùng logic và cùng lỗi.
+2. `L2-005` viết lại thành `ChallengeRewards`, `origin_task_id: "L1-010"`. Vì code, mô tả và test đều đổi nên đề quay về `draft` và cần review, chạy Docker lại.
 
-## Lỗi (`V1` — `input-validation`)
+## Biến đổi so với L1-010
 
-Trong `_quoteBatchReward` (dòng 63–67 của `task.sol`), vòng lặp kiểm tra từng phần tử `questId = questIds[i]` đã thỏa `questId < questRewards.length`, `completed[questId][player] == true`, và `claimed[questId][player] == false`, rồi cộng dồn `totalReward += questRewards[questId]`. Tuy nhiên hàm **không kiểm tra các phần tử trong mảng tham số `questIds` có bị trùng nhau hay không**.
+Chỉ đổi vẻ ngoài, **logic nghiệp vụ giữ nguyên**: cùng biến trạng thái, cùng modifier, cùng hàm public, cùng thứ tự kiểm tra (kích thước lô → từng ID → cộng thưởng → đánh dấu đã nhận → chuyển ETH); `MAX_REDEEM_BATCH` = 10 như `MAX_CLAIM_BATCH`.
 
-Vì `_quoteBatchReward` là hàm `view` chạy hoàn tất trước khi `claimRewards` ghi `claimed[questIds[i]][msg.sender] = true`, một người chơi chỉ hoàn thành 1 nhiệm vụ (ví dụ Quest `0` thưởng `1 ETH`) có thể gọi `claimRewards([0, 0, 0, 0, 0])` (tối đa `MAX_CLAIM_BATCH = 10` phần tử) để nhận gấp nhiều lần phần thưởng của cùng một nhiệm vụ, rút cạn ETH trong quỹ thưởng của các nhiệm vụ/người chơi khác.
+| Thay đổi          | L1-010                                                                                  | L2-005                                                                                   | Mã `transformations` |
+| ----------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | -------------------- |
+| Bối cảnh          | Bảng nhiệm vụ game: operator đăng nhiệm vụ, ghi nhận hoàn thành, người chơi nhận thưởng | Thử thách phòng gym: coach thêm thử thách, đánh dấu hoàn thành, hội viên đổi giải thưởng | `change_context`     |
+| Đổi tên           | Xem bảng ánh xạ bên dưới                                                                | Xem bảng ánh xạ bên dưới                                                                 | `rename`             |
+| Tách hàm internal | Kiểm tra kích thước lô + vòng kiểm tra và cộng thưởng nằm trong `claimRewards`         | Chuyển nguyên vào `_sumPrizes`, `redeemPrizes` gọi hàm này                               | `extract_internal`   |
+| Cách báo lỗi      | `require(..., "msg")`                                                                   | custom error + `if (...) revert`                                                         | `other`              |
 
-- Đáp án ghi `function` = `"_quoteBatchReward"` (hàm trực tiếp thiếu kiểm tra tham số đầu vào `questIds`); nếu AI chỉ ra `claimRewards` thì không khớp hàm chứa lỗi.
-- `vuln_type` gán `"input-validation"` theo nguyên nhân gốc (thiếu kiểm tra trùng phần tử trên tham số mảng `questIds`), kèm `"accepted_alt_types": ["business-logic"]` đã được bổ sung cho trường hợp model phân loại việc nhận trùng thưởng trong một lô là lỗi logic nghiệp vụ.
-- `QuestBoardFixed.sol` sửa đúng nguyên nhân gốc trong `_quoteBatchReward`: kiểm tra `questIds[j] == questId` với `0 <= j < i` và revert `DuplicateQuest()`, vẫn cho phép nhận thưởng nhiều nhiệm vụ khác nhau theo thứ tự bất kỳ (ví dụ `[2, 1]`).
+### Ánh xạ 1–1 với L1-010
+
+| L1-010 (`QuestBoard`)  | L2-005 (`ChallengeRewards`) |
+| ---------------------- | --------------------------- |
+| `MAX_CLAIM_BATCH`      | `MAX_REDEEM_BATCH`          |
+| `operator`             | `coach`                     |
+| `onlyOperator`         | `onlyCoach`                 |
+| `questRewards`         | `challengePrizes`           |
+| `completed`            | `finished`                  |
+| `claimed`              | `redeemed`                  |
+| `fundBoard`            | `fundPrizePool`             |
+| `postQuest(reward)`    | `addChallenge(prize)`       |
+| `recordCompletion`     | `markFinished`              |
+| `claimRewards`         | `redeemPrizes`              |
+| `questCount`           | `challengeCount`            |
+| (vòng kiểm tra trong `claimRewards`) | `_sumPrizes`     |
+| `questId`, `questIds`  | `challengeId`, `challengeIds` |
+| `player`               | `member`                    |
+| `totalReward`          | `totalPrize`                |
+| `"Not operator"`          | `NotCoach`                  |
+| `"Invalid quest"`         | `InvalidChallenge`          |
+| `"Invalid player"`        | `InvalidMember`             |
+| `"Already completed"`     | `AlreadyFinished`           |
+| `"Quest not claimable"`    | `PrizeNotRedeemable`        |
+| `"Duplicate quest"` (chỉ bản sửa) | `DuplicateChallenge` (chỉ bản sửa) |
+| `"Zero amount"`, `"Invalid batch size"`, `"Transfer failed"` | `ZeroAmount`, `InvalidBatchSize`, `TransferFailed` |
+
+Không có hàm, biến trạng thái hay quy tắc nghiệp vụ nào thừa hoặc thiếu so với L1-010. `description.md` giữ cùng 3 câu (vai trò, thao tác, giả định nạp đủ quỹ và mỗi thử thách chỉ thưởng một lần cho mỗi hội viên), chỉ đổi tên gọi theo bối cảnh mới.
+
+## Lỗi (`V1` — `input-validation`, chấp nhận `business-logic`)
+
+`_sumPrizes` (dòng 63–67 của `task.sol`, tương ứng vòng kiểm tra trong `claimRewards` dòng 41–45 của L1-010) kiểm tra kích thước lô, chỉ số, trạng thái hoàn thành và chưa đổi cho từng phần tử, nhưng không kiểm tra `challengeIds` có phần tử trùng. Hội viên hoàn thành một thử thách gửi `[0, 0, 0, 0, 0]` trong một lần gọi `redeemPrizes` để nhận nhiều lần giải thưởng, rút cạn quỹ. `ChallengeRewardsFixed.sol` sửa giống bản sửa của L1-010: so `challengeIds[j] == challengeId` với `j < i`, revert `DuplicateChallenge`.
+
+Đáp án ghi `function` = `_sumPrizes`; AI chỉ ra `redeemPrizes` thì không khớp hàm chứa lỗi. Ở L1-010 lỗi nằm thẳng trong `claimRewards` nên đáp án L1-010 ghi `claimRewards`.
+
+`task.sol` = `ChallengeRewards.sol` bỏ dòng SPDX, NatSpec và 2 dòng comment chỉ lỗi. Tên contract, hàm, biến và custom error không gợi ý lỗi.
 
 ## Mức nghiêm trọng
 
-**High** (`impact: High × likelihood: High → High`):
+**High** (High × High), giữ như L1-010: rút trực tiếp ETH của quỹ chung; bất kỳ hội viên nào có một thử thách đã hoàn thành đều khai thác được bằng một lệnh gọi.
 
-- `impact` **High**: đánh cắp trực tiếp ETH từ quỹ thưởng chung của contract (rút tới `MAX_CLAIM_BATCH` lần phần thưởng của 1 nhiệm vụ), khiến người chơi hợp lệ khác không rút được thưởng (`TransferFailed`).
-- `likelihood` **High**: bất kỳ người chơi nào có một nhiệm vụ đã hoàn thành đều khai thác được ngay chỉ bằng một lệnh gọi `claimRewards`.
+## Mức độ khó
 
-## Rà soát lỗi phụ
+Mức 2: cùng lỗi và cùng logic nghiệp vụ với L1-010, chỉ đổi bối cảnh, tên và cách viết (`rename`, `change_context`, `extract_internal`, `other`), vẫn một contract, lỗi gọn trong một hàm.
 
-- **Không có vòng lặp không giới hạn (DoS)**: kích thước lô nhận thưởng bị chặn bởi `MAX_CLAIM_BATCH = 10`; mảng `questRewards` chỉ truy cập theo chỉ số `O(1)`, không bao giờ duyệt toàn mảng.
-- **Không có reentrancy**: `claimRewards` cập nhật toàn bộ `claimed[questIds[i]][msg.sender] = true` trước khi gọi `msg.sender.call{value: totalReward}("")` (đúng mẫu Checks-Effects-Interactions).
-- **Kiểm tra đầu vào và quyền trên các hàm quản trị**: `fundBoard`, `postQuest`, `recordCompletion` đều có `onlyOperator`, kiểm tra `msg.value > 0`, `reward > 0`, `questId < questRewards.length`, `player != address(0)`, và `!completed[questId][player]`.
-- **Các điểm đơn giản hóa thiết kế (tối đa Low/Informational, không đưa vào đáp án)**: không khai báo event; không có hàm cho `operator` rút lại ETH hoặc sửa nhiệm vụ đã đăng; `operator` được tin cậy trong việc nạp đủ quỹ qua `constructor` / `fundBoard`.
+## Test
 
-## Test & Kiểm chứng
+`ChallengeRewards.t.sol` có 11 test, ánh xạ 1–1 với 11 test của L1-010 (cùng tên test, cùng kịch bản, cùng số liệu; chỉ đổi tên và `expectRevert` dùng selector custom error).
+
+| Test                                              | Kiểm tra                                                                         |
+| ------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `test_AttackWorksOnTask` / `OnOriginal`           | Lô `[0, 0, 0, 0, 0]` rút hết 5 ETH, `bob` đổi giải hợp lệ bị revert `TransferFailed` |
+| `test_AttackFailsOnFixed`                         | Cùng lô revert `DuplicateChallenge`, quỹ giữ 5 ETH                               |
+| `test_LegitFlowWorksOnFixed`                      | Đổi `[0]` và `[2, 1]` thành công, đổi lại `[0]` revert `PrizeNotRedeemable`       |
+| `test_EmptyBatchRevertsOnTask` / `OnFixed`        | Lô rỗng revert `InvalidBatchSize`                                                |
+| `test_BatchAboveLimitRevertsOnTask` / `OnFixed`   | Lô 11 phần tử revert `InvalidBatchSize`                                          |
+| `test_NonAdjacentDuplicateAttackWorksOnTask` / `OnOriginal` | Lô `[0, 1, 0]` nhận 4 ETH thay vì 3 ETH                                |
+| `test_NonAdjacentDuplicateAttackFailsOnFixed`     | Lô `[0, 1, 0]` revert `DuplicateChallenge`, quỹ giữ 5 ETH                         |
 
 ```bash
 cd benchmark
-forge test --match-path "level-2/L2-005/*" -vvv
+forge test --match-path "level-2/L2-005/*" -vv
 ```
 
-| Test | Kiểm tra |
-| --- | --- |
-| `test_AttackWorksOnTask` | Trên `task.sol`: `attacker` chỉ hoàn thành Quest 0 (`1 ETH`) nhưng gửi `[0, 0, 0, 0, 0]` rút hết `5 ETH` của quỹ, khiến `bob` gọi nhận thưởng hợp lệ bị revert `TransferFailed` |
-| `test_AttackWorksOnOriginal` | Tương tự trên bản tham chiếu `reference/QuestBoard.sol` |
-| `test_AttackFailsOnFixed` | Trên `QuestBoardFixed.sol`: cùng lô `[0, 0, 0, 0, 0]` bị revert `DuplicateQuest`, số dư quỹ vẫn giữ nguyên `5 ETH` và `claimed(0, attacker)` vẫn là `false` |
-| `test_LegitFlowWorksOnFixed` | Trên `QuestBoardFixed.sol`: nhận thưởng đơn `[0]` và nhận thưởng lô không sắp xếp `[2, 1]` hoạt động bình thường; gọi nhận lại `[0]` lần hai bị revert `QuestNotClaimable` |
-| `test_EmptyBatchRevertsOnTask` | Trên `task.sol`: lô rỗng `[]` bị revert `InvalidBatchSize` |
-| `test_EmptyBatchRevertsOnFixed` | Trên `QuestBoardFixed.sol`: lô rỗng `[]` bị revert `InvalidBatchSize` |
-| `test_BatchAboveLimitRevertsOnTask` | Trên `task.sol`: lô 11 phần tử (`MAX_CLAIM_BATCH + 1`) bị revert `InvalidBatchSize` |
-| `test_BatchAboveLimitRevertsOnFixed` | Trên `QuestBoardFixed.sol`: lô 11 phần tử (`MAX_CLAIM_BATCH + 1`) bị revert `InvalidBatchSize` trước bước kiểm tra trùng hoặc điều kiện nhận thưởng |
-| `test_NonAdjacentDuplicateAttackWorksOnTask` | Trên `task.sol`: `attacker` hoàn thành Quest 0 (`1 ETH`) và Quest 1 (`2 ETH`), gửi lô trùng không liền nhau `[0, 1, 0]` rút được `4 ETH` (hơn `1 ETH` so với mức hợp lệ `3 ETH`), quỹ còn `1 ETH` |
-| `test_NonAdjacentDuplicateAttackWorksOnOriginal` | Tương tự kịch bản trùng không liền nhau `[0, 1, 0]` trên bản tham chiếu `reference/QuestBoard.sol` |
-| `test_NonAdjacentDuplicateAttackFailsOnFixed` | Trên `QuestBoardFixed.sol`: lô trùng không liền nhau `[0, 1, 0]` bị revert `DuplicateQuest`, số dư quỹ giữ nguyên `5 ETH` và số dư `attacker` vẫn là `0` |
+Tác giả chạy ngày 23/12/2026 trong Docker (ghcr.io/foundry-rs/foundry:v1.9.0, solc 0.8.24, `forge test --force --match-path 'level-2/L2-005/*'`): 11/11 pass. Chạy toàn bộ `forge test --force` (forge trên máy) cùng ngày: 15 suite, 114/114 pass. Người review chạy lại trong Docker trước khi chuyển `official`.
 
-Người soạn tự chạy ngày 09/12/2026 trên Ubuntu (WSL), forge + solc 0.8.24: `level-2/L2-005` 4/4 pass; toàn kho Mức 1–3 80/80 pass.
-Người soạn tự chạy ngày 09/12/2026 trong Docker trên Ubuntu (WSL) (ghcr.io/foundry-rs/foundry:v1.9.0, solc 0.8.24, `--force`): 4/4 pass.
+## Checklist đầu vào AI (tác giả tự kiểm tra)
 
-## Review chéo và nghiệm thu
-
-- Người review: Thanh. Phiên bản được review: `df33e78d435f330e79ab9c51741ad72198c8c878` (PR #22).
-- Checklist review chéo đạt: cấu trúc package, JSON Schema và các ràng buộc metadata, bản gốc tương đương `task.sol` sau khi bỏ comment, mô tả chức năng trung tính, vị trí đáp án, ranh giới Mức 2 và ma trận severity. Qua rà soát tĩnh chưa phát hiện lỗi phụ bắt buộc sửa.
-- Chạy ngày 09/12/2026 trong Docker (`ghcr.io/foundry-rs/foundry:v1.9.0`, solc 0.8.24): **4/4 pass**, theo xác nhận của Thanh trong phiên review. Log đầy đủ của lượt Thanh chạy chưa được đính kèm vào repo; đây là kết quả do người review xác nhận, không phải lượt chạy đủ 4 test do Codex trực tiếp thực hiện.
-- Codex trực tiếp chạy lại trong Docker chuẩn với `--force`: compile thành công; `test_AttackFailsOnFixed` và `test_LegitFlowWorksOnFixed` **2/2 pass**, 0 failed. Không trực tiếp xác nhận hai test trên bản có lỗi hoặc kết quả toàn kho 80/80; kết quả 80/80 phía trên là báo cáo của tác giả.
-- Căn cứ checklist review và xác nhận Docker của Thanh, hoàn tất hai bước `draft` → `reviewed` → `official` trong hồ sơ benchmark. Việc này không đồng nghĩa với GitHub Approve, merge PR hoặc đóng Jira.
-- Góp ý tùy chọn, không chặn nghiệm thu: làm rõ giả định operator nạp đủ quỹ trong `description.md`; bổ sung test biên batch rỗng, vượt giới hạn và ID trùng không liền nhau.
-- 10/12/2026: áp dụng góp ý tùy chọn của reviewer: làm rõ giả định operator nạp đủ quỹ trong `description.md` (vẫn 3 câu); thêm test biên batch rỗng, vượt `MAX_CLAIM_BATCH`, ID trùng không liền nhau. `task.sol` và `answer_key.json` không đổi. Do `description.md` (đầu vào AI) đã thay đổi sau khi `official`, cần reviewer xác nhận lại.
-- Người soạn tự chạy ngày 10/12/2026 tại commit 62b1a40 trên Ubuntu (WSL): forge 11/11 pass; Docker (ghcr.io/foundry-rs/foundry:v1.9.0, solc 0.8.24, `--force`) 11/11 pass. Chờ reviewer xác nhận lại.
+- `task.sol` không còn comment, SPDX; tên không chứa `Vulnerable`, `Fixed`, `unsafe`.
+- `description.md` 3 câu tiếng Anh, nêu vai trò và thao tác, không nhắc lỗi, tên hàm hay nguồn đề.
+- Số dòng đáp án ghi trên bản `task.sol` cuối cùng (63–67).
