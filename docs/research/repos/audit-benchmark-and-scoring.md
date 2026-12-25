@@ -1,9 +1,9 @@
-# Repo đánh giá công cụ và AI kiểm định smart contract
+# Benchmark và cách chấm AI kiểm định smart contract
 
 ## 1. Thông tin mảng
 
 - **Trạng thái ghi chép:** Nháp, chờ review.
-- **Mảng / phạm vi:** Chưa chốt với nhóm. Tên tạm là "Đánh giá công cụ và AI kiểm định smart contract", gồm cách chạy, lưu và chấm kết quả của AI hoặc công cụ phân tích. Tên mảng và tên file sẽ đổi theo mảng được đăng ký ở SCRUM-59.
+- **Mảng / phạm vi:** Benchmark và cách chấm AI kiểm định smart contract. Phạm vi gồm bộ đề, cách chạy, cách chấm và chỉ số khi đánh giá AI hoặc công cụ phân tích. Phạm vi không gồm cách tạo, biến đổi đề và việc kiểm tra AI nhớ mẫu.
 - **Người khảo sát / ticket:** Khang, [SCRUM-59](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-59).
 - **Cách khảo sát:** Đọc tài liệu và code tại đúng commit ghi bên dưới. Chưa cài đặt hay chạy thử repo nào.
 

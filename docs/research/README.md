@@ -25,7 +25,7 @@ Tên mảng, người nhận, phạm vi và keyword bên dưới được để 
 | [SCRUM-56](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-56) | | | | |
 | [SCRUM-57](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-57) | | | | |
 | [SCRUM-58](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-58) | | | | |
-| [SCRUM-59](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-59) | | | | |
+| [SCRUM-59](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-59) | Khang | Benchmark và cách chấm AI kiểm định smart contract | Bộ đề, cách chạy, cách chấm và chỉ số khi đánh giá AI hoặc công cụ. Không gồm cách tạo, biến đổi đề và việc kiểm tra AI nhớ mẫu. | `smart contract vulnerability benchmark`, `benchmark LLM smart contract auditing`, `LLM judge smart contract audit`, `static analysis vs LLM Solidity` |
 
 Khi nhận task:
 
@@ -42,10 +42,16 @@ Các keyword thầy gợi ý là **điểm xuất phát để tìm mảng và t�
 
 ## 3. Bảng paper
 
-Bảng hiện chưa có dữ liệu. Mỗi paper một dòng và một file trong `papers/`; thêm dòng ngay khi ghi nhận nguồn. Khi chưa tóm tắt, để trống ô file, sau đó bổ sung link khi file có thật.
+Mỗi paper một dòng và một file trong `papers/`; thêm dòng ngay khi ghi nhận nguồn. Khi chưa tóm tắt, để trống ô file, sau đó bổ sung link khi file có thật.
 
 | Tên paper | Loại | Năm | Mảng | Người đọc | Link | File tóm tắt |
 | --- | --- | --- | --- | --- | --- | --- |
+| EVMbench: Evaluating AI Agents on Smart Contract Security | chủ chốt | 2026 | Benchmark và cách chấm AI kiểm định smart contract | Khang | [arXiv 2603.04915](https://arxiv.org/abs/2603.04915) | |
+| Re-Evaluating EVMBench: Are AI Agents Ready for Smart Contract Security? | liên quan | 2026 | Benchmark và cách chấm AI kiểm định smart contract | Khang | [arXiv 2603.10795](https://arxiv.org/abs/2603.10795) | |
+| CyberChainBench: Can AI Agents Secure Smart Contracts Against Real-World On-Chain Vulnerabilities? | liên quan | 2026 | Benchmark và cách chấm AI kiểm định smart contract | Khang | [arXiv 2606.26216](https://arxiv.org/abs/2606.26216) | |
+| Reentrancy Detection in the Age of LLMs | liên quan | 2026 | Benchmark và cách chấm AI kiểm định smart contract | Khang | [arXiv 2603.26497](https://arxiv.org/abs/2603.26497) | |
+| Benchmarking LLM-Based Static Analysis for Secure Smart Contract Development: Reliability, Limitations, and Potential Hybrid Solutions | liên quan | 2026 | Benchmark và cách chấm AI kiểm định smart contract | Khang | [arXiv 2605.11163](https://arxiv.org/abs/2605.11163) | |
+| FORGE: An LLM-driven Framework for Large-Scale Smart Contract Vulnerability Dataset Construction | liên quan | 2025 | Benchmark và cách chấm AI kiểm định smart contract | Khang | [arXiv 2506.18795](https://arxiv.org/abs/2506.18795) | |
 
 ### Cách chọn và ghi paper
 
@@ -62,8 +68,8 @@ Mỗi repo một dòng; một file trong `repos/` có thể được nhiều dò
 
 | Tên repo | Số sao | Commit gần nhất | Mảng | Người tìm | Link | File ghi chép |
 | --- | --- | --- | --- | --- | --- | --- |
-| evmbench | 475 | 18/09/2026 | Chờ thống nhất (SCRUM-59) | Khang | [GitHub](https://github.com/paradigmxyz/evmbench) | [Ghi chép](repos/smart-contract-audit-evaluation.md#2-evmbench) |
-| SmartBugs | 687 | 11/12/2026 | Chờ thống nhất (SCRUM-59) | Khang | [GitHub](https://github.com/smartbugs/smartbugs) | [Ghi chép](repos/smart-contract-audit-evaluation.md#3-smartbugs) |
+| evmbench | 475 | 18/09/2026 | Benchmark và cách chấm AI kiểm định smart contract | Khang | [GitHub](https://github.com/paradigmxyz/evmbench) | [Ghi chép](repos/audit-benchmark-and-scoring.md#2-evmbench) |
+| SmartBugs | 687 | 11/12/2026 | Benchmark và cách chấm AI kiểm định smart contract | Khang | [GitHub](https://github.com/smartbugs/smartbugs) | [Ghi chép](repos/audit-benchmark-and-scoring.md#3-smartbugs) |
 
 ### Cách chọn và ghi repo
 
