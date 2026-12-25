@@ -58,10 +58,12 @@ Bảng hiện chưa có dữ liệu. Mỗi paper một dòng và một file tron
 
 ## 4. Bảng repo
 
-Bảng hiện chưa có dữ liệu. Mỗi repo một dòng; một file trong `repos/` có thể được nhiều dòng tham chiếu vì chứa ghi chép của nhiều repo cùng mảng.
+Mỗi repo một dòng; một file trong `repos/` có thể được nhiều dòng tham chiếu vì chứa ghi chép của nhiều repo cùng mảng.
 
 | Tên repo | Số sao | Commit gần nhất | Mảng | Người tìm | Link | File ghi chép |
 | --- | --- | --- | --- | --- | --- | --- |
+| evmbench | 475 | 18/09/2026 | Chờ thống nhất (SCRUM-59) | Khang | [GitHub](https://github.com/paradigmxyz/evmbench) | [Ghi chép](repos/smart-contract-audit-evaluation.md#2-evmbench) |
+| SmartBugs | 687 | 11/12/2026 | Chờ thống nhất (SCRUM-59) | Khang | [GitHub](https://github.com/smartbugs/smartbugs) | [Ghi chép](repos/smart-contract-audit-evaluation.md#3-smartbugs) |
 
 ### Cách chọn và ghi repo
 
