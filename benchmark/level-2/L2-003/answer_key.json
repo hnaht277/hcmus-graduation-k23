@@ -9,7 +9,7 @@
   "source": "final_lab",
   "author": "Thanh",
   "reviewer": "My",
-  "status": "official",
+  "status": "draft",
   "created_at": "2026-12-08",
   "task_files": ["task.sol"],
   "vulnerabilities": [
@@ -18,12 +18,12 @@
       "vuln_type": "access-control",
       "contract": "CredentialRegistry",
       "function": "revoke",
-      "line_start": 38,
-      "line_end": 39,
+      "line_start": 25,
+      "line_end": 26,
       "impact": "Medium",
       "likelihood": "High",
       "severity": "Medium",
-      "description": "revoke validates that the credential is active but does not authenticate the caller, allowing any outsider to revoke another recipient's credential. Transformation 'other': the address-keyed boolean ticket mapping becomes an ID-keyed Credential struct with explicit Unset, Active and Revoked states; credential codes cannot be reused after revocation, and active-record lookup/state validation is extracted into the internal helper _requireActive, which is not vulnerable, while the missing authorization remains in revoke.",
+      "description": "revoke checks that the recipient's credential is active but does not authenticate the caller, allowing any outsider to revoke another recipient's credential. Transformation 'other': the active-state check is extracted into the internal helper _requireActive, which is not vulnerable; the missing authorization remains in revoke.",
       "exploit_test": "reference/CredentialRegistry.t.sol",
       "found_by": "author"
     }

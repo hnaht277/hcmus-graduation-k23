@@ -2,24 +2,19 @@
 pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
+import {EventTickets} from "../../../level-1/L1-006/task.sol";
 import {CredentialRegistry as TaskCredentialRegistry} from "../task.sol";
 import {CredentialRegistry} from "./CredentialRegistry.sol";
 import {CredentialRegistryFixed} from "./CredentialRegistryFixed.sol";
 
 interface ICredentialRegistry {
     function issuer() external view returns (address);
-    function award(bytes32 credentialId, address recipient) external;
-    function revoke(bytes32 credentialId) external;
-    function credentials(bytes32 credentialId) external view returns (address recipient, uint8 state);
+    function award(address recipient) external;
+    function revoke(address recipient) external;
+    function hasActiveCredential(address recipient) external view returns (bool);
 }
 
 contract CredentialRegistryTest is Test {
-    uint8 internal constant UNSET = 0;
-    uint8 internal constant ACTIVE = 1;
-    uint8 internal constant REVOKED = 2;
-    bytes32 internal constant CREDENTIAL_ID = keccak256("training-2026-001");
-    bytes32 internal constant OTHER_ID = keccak256("training-2026-002");
-
     address internal issuer = makeAddr("issuer");
     address internal recipient = makeAddr("recipient");
     address internal outsider = makeAddr("outsider");
@@ -28,12 +23,11 @@ contract CredentialRegistryTest is Test {
     ICredentialRegistry internal fixedRegistry;
 
     function setUp() public {
-        vm.prank(issuer);
+        vm.startPrank(issuer);
         taskRegistry = ICredentialRegistry(address(new TaskCredentialRegistry()));
-        vm.prank(issuer);
         originalRegistry = ICredentialRegistry(address(new CredentialRegistry()));
-        vm.prank(issuer);
         fixedRegistry = ICredentialRegistry(address(new CredentialRegistryFixed()));
+        vm.stopPrank();
     }
 
     function test_OutsiderCanRevokeOnTask() public {
@@ -45,72 +39,51 @@ contract CredentialRegistryTest is Test {
     }
 
     function test_OutsiderCannotRevokeOnFixed() public {
-        // Identical actors, credential ID and issuance precondition to task/original.
-        _award(fixedRegistry, CREDENTIAL_ID, recipient);
-        _assertCredential(fixedRegistry, CREDENTIAL_ID, recipient, ACTIVE);
-        vm.expectRevert(CredentialRegistryFixed.NotIssuer.selector);
-        vm.prank(outsider);
-        fixedRegistry.revoke(CREDENTIAL_ID);
-        _assertCredential(fixedRegistry, CREDENTIAL_ID, recipient, ACTIVE);
+        _assertCannotRevokeOnFixed(outsider);
     }
 
     function test_RecipientCannotRevokeOnFixed() public {
-        _award(fixedRegistry, CREDENTIAL_ID, recipient);
-        vm.expectRevert(CredentialRegistryFixed.NotIssuer.selector);
-        vm.prank(recipient);
-        fixedRegistry.revoke(CREDENTIAL_ID);
-        _assertCredential(fixedRegistry, CREDENTIAL_ID, recipient, ACTIVE);
-
-        // A rejected caller must not prevent the issuer from revoking afterwards.
-        vm.prank(issuer);
-        fixedRegistry.revoke(CREDENTIAL_ID);
-        _assertCredential(fixedRegistry, CREDENTIAL_ID, recipient, REVOKED);
+        _assertCannotRevokeOnFixed(recipient);
     }
 
-    function test_IssuerAndCredentialLifecycleOnAllVersions() public {
+    function test_IssuerCanAwardRevokeAndReawardOnAllVersions() public {
         ICredentialRegistry[3] memory registries = _allRegistries();
         for (uint256 i; i < registries.length; i++) {
             ICredentialRegistry registry = registries[i];
             assertEq(registry.issuer(), issuer);
-            _assertCredential(registry, CREDENTIAL_ID, address(0), UNSET);
-            _award(registry, CREDENTIAL_ID, recipient);
-            _assertCredential(registry, CREDENTIAL_ID, recipient, ACTIVE);
+            assertFalse(registry.hasActiveCredential(recipient));
+            _award(registry, recipient);
+            assertTrue(registry.hasActiveCredential(recipient));
             vm.prank(issuer);
-            registry.revoke(CREDENTIAL_ID);
-            _assertCredential(registry, CREDENTIAL_ID, recipient, REVOKED);
-            _award(registry, OTHER_ID, recipient);
-            _assertCredential(registry, OTHER_ID, recipient, ACTIVE);
+            registry.revoke(recipient);
+            assertFalse(registry.hasActiveCredential(recipient));
+            _award(registry, recipient);
+            assertTrue(registry.hasActiveCredential(recipient));
         }
     }
 
-    function test_RevokingOneCredentialPreservesOtherOnAllVersions() public {
+    function test_RevokingOneRecipientPreservesOtherOnAllVersions() public {
         ICredentialRegistry[3] memory registries = _allRegistries();
         for (uint256 i; i < registries.length; i++) {
-            ICredentialRegistry registry = registries[i];
-            _award(registry, CREDENTIAL_ID, recipient);
-            _award(registry, OTHER_ID, outsider);
+            _award(registries[i], recipient);
+            _award(registries[i], outsider);
             vm.prank(issuer);
-            registry.revoke(CREDENTIAL_ID);
-            _assertCredential(registry, CREDENTIAL_ID, recipient, REVOKED);
-            _assertCredential(registry, OTHER_ID, outsider, ACTIVE);
+            registries[i].revoke(recipient);
+            assertFalse(registries[i].hasActiveCredential(recipient));
+            assertTrue(registries[i].hasActiveCredential(outsider));
         }
     }
 
-    function test_OutsiderCannotAwardOnAllVersions() public {
-        _assertCannotAward(outsider);
-    }
-
-    function test_RecipientCannotAwardOnAllVersions() public {
-        _assertCannotAward(recipient);
-    }
-
-    function test_ZeroCredentialIdRejectedOnAllVersions() public {
+    function test_NonIssuerCannotAwardOnAllVersions() public {
         ICredentialRegistry[3] memory registries = _allRegistries();
+        address[2] memory callers = [outsider, recipient];
         for (uint256 i; i < registries.length; i++) {
-            vm.expectRevert(CredentialRegistryFixed.InvalidCredentialId.selector);
-            vm.prank(issuer);
-            registries[i].award(bytes32(0), recipient);
-            _assertCredential(registries[i], bytes32(0), address(0), UNSET);
+            for (uint256 j; j < callers.length; j++) {
+                vm.expectRevert(CredentialRegistryFixed.NotIssuer.selector);
+                vm.prank(callers[j]);
+                registries[i].award(recipient);
+                assertFalse(registries[i].hasActiveCredential(recipient));
+            }
         }
     }
 
@@ -119,100 +92,117 @@ contract CredentialRegistryTest is Test {
         for (uint256 i; i < registries.length; i++) {
             vm.expectRevert(CredentialRegistryFixed.InvalidRecipient.selector);
             vm.prank(issuer);
-            registries[i].award(CREDENTIAL_ID, address(0));
-            _assertCredential(registries[i], CREDENTIAL_ID, address(0), UNSET);
+            registries[i].award(address(0));
+            assertFalse(registries[i].hasActiveCredential(address(0)));
         }
     }
 
     function test_DuplicateActiveCredentialRejectedOnAllVersions() public {
         ICredentialRegistry[3] memory registries = _allRegistries();
         for (uint256 i; i < registries.length; i++) {
-            _award(registries[i], CREDENTIAL_ID, recipient);
-            vm.expectRevert(CredentialRegistryFixed.CredentialAlreadyExists.selector);
+            _award(registries[i], recipient);
+            vm.expectRevert(CredentialRegistryFixed.CredentialAlreadyActive.selector);
             vm.prank(issuer);
-            registries[i].award(CREDENTIAL_ID, outsider);
-            _assertCredential(registries[i], CREDENTIAL_ID, recipient, ACTIVE);
+            registries[i].award(recipient);
+            assertTrue(registries[i].hasActiveCredential(recipient));
         }
     }
 
-    function test_RevokedCredentialIdCannotBeReusedOnAllVersions() public {
-        ICredentialRegistry[3] memory registries = _allRegistries();
-        for (uint256 i; i < registries.length; i++) {
-            ICredentialRegistry registry = registries[i];
-            _award(registry, CREDENTIAL_ID, recipient);
-            vm.prank(issuer);
-            registry.revoke(CREDENTIAL_ID);
-            vm.expectRevert(CredentialRegistryFixed.CredentialAlreadyExists.selector);
-            vm.prank(issuer);
-            registry.award(CREDENTIAL_ID, outsider);
-            _assertCredential(registry, CREDENTIAL_ID, recipient, REVOKED);
-        }
-    }
-
-    function test_UnsetCredentialCannotBeRevokedOnAllVersions() public {
+    function test_InactiveCredentialRejectedOnAllVersions() public {
         ICredentialRegistry[3] memory registries = _allRegistries();
         for (uint256 i; i < registries.length; i++) {
             vm.expectRevert(CredentialRegistryFixed.CredentialNotActive.selector);
             vm.prank(issuer);
-            registries[i].revoke(CREDENTIAL_ID);
-            _assertCredential(registries[i], CREDENTIAL_ID, address(0), UNSET);
-        }
-    }
-
-    function test_AlreadyRevokedCredentialRejectedOnAllVersions() public {
-        ICredentialRegistry[3] memory registries = _allRegistries();
-        for (uint256 i; i < registries.length; i++) {
-            ICredentialRegistry registry = registries[i];
-            _award(registry, CREDENTIAL_ID, recipient);
+            registries[i].revoke(recipient);
+            _award(registries[i], recipient);
             vm.prank(issuer);
-            registry.revoke(CREDENTIAL_ID);
+            registries[i].revoke(recipient);
             vm.expectRevert(CredentialRegistryFixed.CredentialNotActive.selector);
             vm.prank(issuer);
-            registry.revoke(CREDENTIAL_ID);
-            _assertCredential(registry, CREDENTIAL_ID, recipient, REVOKED);
+            registries[i].revoke(recipient);
+            assertFalse(registries[i].hasActiveCredential(recipient));
         }
     }
 
-    function testFuzz_NonIssuerCannotChangeCredentialOnFixed(bytes32 credentialId, address caller) public {
-        vm.assume(credentialId != bytes32(0));
+    function testFuzz_NonIssuerCannotRevokeOnFixed(address holder, address caller) public {
+        vm.assume(holder != address(0));
         vm.assume(caller != issuer);
-        _award(fixedRegistry, credentialId, recipient);
+        _award(fixedRegistry, holder);
         vm.expectRevert(CredentialRegistryFixed.NotIssuer.selector);
         vm.prank(caller);
-        fixedRegistry.revoke(credentialId);
-        _assertCredential(fixedRegistry, credentialId, recipient, ACTIVE);
+        fixedRegistry.revoke(holder);
+        assertTrue(fixedRegistry.hasActiveCredential(holder));
+    }
+
+    // Same business logic as L1-006: every step of a random call sequence
+    // succeeds or fails for the matching reason and leaves the same state.
+    // Each seed selects the operation, the caller and the target (including address zero).
+    function testFuzz_SameBehaviorAsL1006(uint256[16] memory seeds) public {
+        vm.prank(issuer);
+        EventTickets tickets = new EventTickets();
+        address[4] memory actors = [issuer, recipient, outsider, address(0)];
+
+        for (uint256 i; i < seeds.length; i++) {
+            bool isAward = seeds[i] % 2 == 0;
+            address caller = actors[(seeds[i] >> 8) % 3];
+            address target = actors[(seeds[i] >> 16) % 4];
+
+            vm.prank(caller);
+            (bool sourceOk, bytes memory sourceError) = address(tickets)
+                .call(
+                    isAward
+                        ? abi.encodeCall(tickets.issueTicket, (target))
+                        : abi.encodeCall(tickets.cancelTicket, (target))
+                );
+            vm.prank(caller);
+            (bool taskOk, bytes memory taskError) = address(taskRegistry)
+                .call(
+                    isAward
+                        ? abi.encodeCall(taskRegistry.award, (target))
+                        : abi.encodeCall(taskRegistry.revoke, (target))
+                );
+
+            assertEq(taskOk, sourceOk);
+            if (!sourceOk) assertEq(bytes4(taskError), _matchingError(bytes4(sourceError)));
+            for (uint256 j; j < actors.length; j++) {
+                assertEq(taskRegistry.hasActiveCredential(actors[j]), tickets.hasActiveTicket(actors[j]));
+            }
+        }
+    }
+
+    function _matchingError(bytes4 sourceError) internal pure returns (bytes4) {
+        if (sourceError == EventTickets.NotOrganizer.selector) return TaskCredentialRegistry.NotIssuer.selector;
+        if (sourceError == EventTickets.InvalidAttendee.selector) {
+            return TaskCredentialRegistry.InvalidRecipient.selector;
+        }
+        if (sourceError == EventTickets.TicketAlreadyActive.selector) {
+            return TaskCredentialRegistry.CredentialAlreadyActive.selector;
+        }
+        if (sourceError == EventTickets.TicketNotActive.selector) {
+            return TaskCredentialRegistry.CredentialNotActive.selector;
+        }
+        revert("unmapped source error");
     }
 
     function _assertUnauthorizedRevocationWorks(ICredentialRegistry registry) internal {
-        _award(registry, CREDENTIAL_ID, recipient);
-        _assertCredential(registry, CREDENTIAL_ID, recipient, ACTIVE);
+        _award(registry, recipient);
+        assertTrue(registry.hasActiveCredential(recipient));
         vm.prank(outsider);
-        registry.revoke(CREDENTIAL_ID);
-        _assertCredential(registry, CREDENTIAL_ID, recipient, REVOKED);
+        registry.revoke(recipient);
+        assertFalse(registry.hasActiveCredential(recipient));
     }
 
-    function _assertCannotAward(address caller) internal {
-        ICredentialRegistry[3] memory registries = _allRegistries();
-        for (uint256 i; i < registries.length; i++) {
-            vm.expectRevert(CredentialRegistryFixed.NotIssuer.selector);
-            vm.prank(caller);
-            registries[i].award(CREDENTIAL_ID, recipient);
-            _assertCredential(registries[i], CREDENTIAL_ID, address(0), UNSET);
-        }
+    function _assertCannotRevokeOnFixed(address caller) internal {
+        _award(fixedRegistry, recipient);
+        vm.expectRevert(CredentialRegistryFixed.NotIssuer.selector);
+        vm.prank(caller);
+        fixedRegistry.revoke(recipient);
+        assertTrue(fixedRegistry.hasActiveCredential(recipient));
     }
 
-    function _award(ICredentialRegistry registry, bytes32 credentialId, address holder) internal {
+    function _award(ICredentialRegistry registry, address holder) internal {
         vm.prank(issuer);
-        registry.award(credentialId, holder);
-    }
-
-    function _assertCredential(ICredentialRegistry registry, bytes32 credentialId, address holder, uint8 state)
-        internal
-        view
-    {
-        (address actualRecipient, uint8 actualState) = registry.credentials(credentialId);
-        assertEq(actualRecipient, holder);
-        assertEq(uint256(actualState), uint256(state));
+        registry.award(holder);
     }
 
     function _allRegistries() internal view returns (ICredentialRegistry[3] memory) {
