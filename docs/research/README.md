@@ -24,7 +24,7 @@ Tên mảng, người nhận, phạm vi và keyword bên dưới được để 
 | --- | --- | --- | --- | --- |
 | [SCRUM-56](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-56) | | | | |
 | [SCRUM-57](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-57) | | | | |
-| [SCRUM-58](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-58) | | | | |
+| [SCRUM-58](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-58) | My | Tạo và biến đổi đề chống nhớ mẫu | Cách tạo và biến đổi đề từ lỗi đã công khai để AI không dùng lại được đáp án đã nhớ hoặc chép, tập trung vào bài detect. Không đi sâu vào bộ đề và cách chấm chung. | `smart contract bug injection`, `vulnerability injection Solidity`, `LLM vulnerability injection Solidity` |
 | [SCRUM-59](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-59) | | | | |
 
 Khi nhận task:
@@ -42,10 +42,11 @@ Các keyword thầy gợi ý là **điểm xuất phát để tìm mảng và t�
 
 ## 3. Bảng paper
 
-Bảng hiện chưa có dữ liệu. Mỗi paper một dòng và một file trong `papers/`; thêm dòng ngay khi ghi nhận nguồn. Khi chưa tóm tắt, để trống ô file, sau đó bổ sung link khi file có thật.
+Mỗi paper một dòng và một file trong `papers/`; thêm dòng ngay khi ghi nhận nguồn. Khi chưa tóm tắt, để trống ô file, sau đó bổ sung link khi file có thật.
 
 | Tên paper | Loại | Năm | Mảng | Người đọc | Link | File tóm tắt |
 | --- | --- | --- | --- | --- | --- | --- |
+| Beyond Copying: Lifelong Smart Contract Security Task Construction via Protocol Mutation | chủ chốt | 2026 | Tạo và biến đổi đề chống nhớ mẫu | My | [arXiv 2610.32453](https://arxiv.org/abs/2610.32453) | [Tóm tắt](papers/2026-beyond-copying.md) |
 
 ### Cách chọn và ghi paper
 
