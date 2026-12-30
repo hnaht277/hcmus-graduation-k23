@@ -47,6 +47,10 @@ Mỗi paper một dòng và một file trong `papers/`; thêm dòng ngay khi ghi
 | Tên paper | Loại | Năm | Mảng | Người đọc | Link | File tóm tắt |
 | --- | --- | --- | --- | --- | --- | --- |
 | Beyond Copying: Lifelong Smart Contract Security Task Construction via Protocol Mutation | chủ chốt | 2026 | Tạo và biến đổi đề chống nhớ mẫu | My | [arXiv 2610.32453](https://arxiv.org/abs/2610.32453) | [Tóm tắt](papers/2026-beyond-copying.md) |
+| Automated Vulnerability Injection in Solidity Smart Contracts: A Mutation-Based Approach for Benchmark Development | liên quan | 2025 | Tạo và biến đổi đề chống nhớ mẫu | My | [arXiv 2504.15948](https://arxiv.org/abs/2504.15948) | |
+| Logic Meets Magic: LLMs Cracking Smart Contract Vulnerabilities | liên quan | 2025 | Tạo và biến đổi đề chống nhớ mẫu | My | [arXiv 2501.07058](https://arxiv.org/abs/2501.07058) | |
+| VulnGym: Benchmarking Coding Agents for Repository-Level Vulnerability Detection | liên quan | 2026 | Tạo và biến đổi đề chống nhớ mẫu | My | [arXiv 2608.02001](https://arxiv.org/abs/2608.02001) | |
+| A Systematic Study of Code Obfuscation Against LLM-based Vulnerability Detection | liên quan | 2025 | Tạo và biến đổi đề chống nhớ mẫu | My | [arXiv 2512.16538](https://arxiv.org/abs/2512.16538) | |
 
 ### Cách chọn và ghi paper
 
