@@ -46,12 +46,12 @@ Mỗi paper một dòng và một file trong `papers/`; thêm dòng ngay khi ghi
 
 | Tên paper | Loại | Năm | Mảng | Người đọc | Link | File tóm tắt |
 | --- | --- | --- | --- | --- | --- | --- |
-| EVMbench: Evaluating AI Agents on Smart Contract Security | chủ chốt | 2026 | Benchmark và cách chấm AI kiểm định smart contract | Khang | [arXiv 2603.04915](https://arxiv.org/abs/2603.04915) | |
-| Re-Evaluating EVMBench: Are AI Agents Ready for Smart Contract Security? | liên quan | 2026 | Benchmark và cách chấm AI kiểm định smart contract | Khang | [arXiv 2603.10795](https://arxiv.org/abs/2603.10795) | |
-| CyberChainBench: Can AI Agents Secure Smart Contracts Against Real-World On-Chain Vulnerabilities? | liên quan | 2026 | Benchmark và cách chấm AI kiểm định smart contract | Khang | [arXiv 2606.26216](https://arxiv.org/abs/2606.26216) | |
-| Reentrancy Detection in the Age of LLMs | liên quan | 2026 | Benchmark và cách chấm AI kiểm định smart contract | Khang | [arXiv 2603.26497](https://arxiv.org/abs/2603.26497) | |
-| Benchmarking LLM-Based Static Analysis for Secure Smart Contract Development: Reliability, Limitations, and Potential Hybrid Solutions | liên quan | 2026 | Benchmark và cách chấm AI kiểm định smart contract | Khang | [arXiv 2605.11163](https://arxiv.org/abs/2605.11163) | |
-| FORGE: An LLM-driven Framework for Large-Scale Smart Contract Vulnerability Dataset Construction | liên quan | 2025 | Benchmark và cách chấm AI kiểm định smart contract | Khang | [arXiv 2506.18795](https://arxiv.org/abs/2506.18795) | |
+| EVMbench: Evaluating AI Agents on Smart Contract Security | chủ chốt | 2026 | Benchmark và cách chấm AI kiểm định smart contract | Khang | [arXiv 2603.04915](https://arxiv.org/abs/2603.04915) | [Tóm tắt](papers/2026-evmbench.md) |
+| Re-Evaluating EVMBench: Are AI Agents Ready for Smart Contract Security? | liên quan | 2026 | Benchmark và cách chấm AI kiểm định smart contract | Khang | [arXiv 2603.10795](https://arxiv.org/abs/2603.10795) | [Tóm tắt](papers/2026-re-evaluating-evmbench.md) |
+| CyberChainBench: Can AI Agents Secure Smart Contracts Against Real-World On-Chain Vulnerabilities? | liên quan | 2026 | Benchmark và cách chấm AI kiểm định smart contract | Khang | [arXiv 2606.26216](https://arxiv.org/abs/2606.26216) | [Tóm tắt](papers/2026-cyberchainbench.md) |
+| Reentrancy Detection in the Age of LLMs | liên quan | 2026 | Benchmark và cách chấm AI kiểm định smart contract | Khang | [arXiv 2603.26497](https://arxiv.org/abs/2603.26497) | [Tóm tắt](papers/2026-reentrancy-detection-llms.md) |
+| Benchmarking LLM-Based Static Analysis for Secure Smart Contract Development: Reliability, Limitations, and Potential Hybrid Solutions | liên quan | 2026 | Benchmark và cách chấm AI kiểm định smart contract | Khang | [arXiv 2605.11163](https://arxiv.org/abs/2605.11163) | [Tóm tắt](papers/2026-llm-static-analysis-benchmark.md) |
+| FORGE: An LLM-driven Framework for Large-Scale Smart Contract Vulnerability Dataset Construction | liên quan | 2025 | Benchmark và cách chấm AI kiểm định smart contract | Khang | [arXiv 2506.18795](https://arxiv.org/abs/2506.18795) | [Tóm tắt](papers/2025-forge.md) |
 
 ### Cách chọn và ghi paper
 
