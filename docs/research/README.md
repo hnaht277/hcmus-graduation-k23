@@ -8,10 +8,10 @@ Tìm hiểu các paper và ứng dụng GitHub gần với đề tài: họ làm
 
 Mỗi người chọn một mảng, đọc kỹ **1 paper chủ chốt**, tóm tắt **5 paper liên quan** và khảo sát **1–5 repo**. Toàn nhóm hướng tới 4 paper chủ chốt, 20 paper liên quan và 4–20 repo.
 
-| Hạn | Đầu ra |
-| --- | --- |
-| 27/12/2026 | Đủ danh sách paper và repo trong các bảng chung |
-| 30/12/2026 | Hoàn tất tóm tắt paper và ghi chép repo |
+| Hạn        | Đầu ra                                                     |
+| ---------- | ---------------------------------------------------------- |
+| 27/12/2026 | Đủ danh sách paper và repo trong các bảng chung            |
+| 30/12/2026 | Hoàn tất tóm tắt paper và ghi chép repo                    |
 | 03/01/2027 | Hoàn tất tổng hợp theo mảng và tích hợp nội dung đã review |
 
 Việc sửa/review đề Mức 2 được theo dõi ở các ticket riêng. Phần nghiên cứu ghi gợi ý cho Mức 2 nếu có, không tự thay đổi ranh giới đã được nhóm chốt.
@@ -20,12 +20,12 @@ Việc sửa/review đề Mức 2 được theo dõi ở các ticket riêng. Ph�
 
 Tên mảng, người nhận, phạm vi và keyword bên dưới được để trống có chủ đích. Thành viên điền khi nhận một trong bốn task; không xem mỗi dòng là một mảng đã được chỉ định.
 
-| Ticket | Người thực hiện | Tên mảng | Phạm vi / ranh giới với mảng khác | Keyword ban đầu |
-| --- | --- | --- | --- | --- |
-| [SCRUM-56](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-56) | | | | |
-| [SCRUM-57](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-57) | | | | |
-| [SCRUM-58](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-58) | | | | |
-| [SCRUM-59](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-59) | | | | |
+| Ticket                                                                 | Người thực hiện | Tên mảng           | Phạm vi / ranh giới với mảng khác                                                                                                                                          | Keyword ban đầu                                                                   |
+| ---------------------------------------------------------------------- | --------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| [SCRUM-56](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-56) |                 |                    |                                                                                                                                                                            |                                                                                   |
+| [SCRUM-57](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-57) | Quang           | Bộ đề và cách chấm | Bộ dữ liệu lỗ hổng, chỉ số và cách chấm khi đánh giá LLM kiểm định smart contract, gồm cả vấn đề nhiễm dữ liệu. Không đi sâu vào kỹ thuật cấy lỗi và cách phân mức độ khó. | `smart contract vulnerability benchmark`, `benchmark LLM smart contract auditing` |
+| [SCRUM-58](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-58) |                 |                    |                                                                                                                                                                            |                                                                                   |
+| [SCRUM-59](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-59) |                 |                    |                                                                                                                                                                            |                                                                                   |
 
 Khi nhận task:
 
@@ -42,10 +42,11 @@ Các keyword thầy gợi ý là **điểm xuất phát để tìm mảng và t�
 
 ## 3. Bảng paper
 
-Bảng hiện chưa có dữ liệu. Mỗi paper một dòng và một file trong `papers/`; thêm dòng ngay khi ghi nhận nguồn. Khi chưa tóm tắt, để trống ô file, sau đó bổ sung link khi file có thật.
+Mỗi paper một dòng và một file trong `papers/`; thêm dòng ngay khi ghi nhận nguồn. Khi chưa tóm tắt, để trống ô file, sau đó bổ sung link khi file có thật.
 
-| Tên paper | Loại | Năm | Mảng | Người đọc | Link | File tóm tắt |
-| --- | --- | --- | --- | --- | --- | --- |
+| Tên paper                                                                                  | Loại     | Năm  | Mảng               | Người đọc | Link                                                                 | File tóm tắt                                  |
+| ------------------------------------------------------------------------------------------ | -------- | ---- | ------------------ | --------- | -------------------------------------------------------------------- | --------------------------------------------- |
+| BlockBench: Contamination-Controlled Evaluation of Large Language Models for Code Analysis | chủ chốt | 2026 | Bộ đề và cách chấm | Quang     | [ACL Anthology](https://aclanthology.org/2026.findings-aacl.154.pdf) | [2026-blockbench.md](papers/2026-blockbench.md) |
 
 ### Cách chọn và ghi paper
 
@@ -58,10 +59,11 @@ Bảng hiện chưa có dữ liệu. Mỗi paper một dòng và một file tron
 
 ## 4. Bảng repo
 
-Bảng hiện chưa có dữ liệu. Mỗi repo một dòng; một file trong `repos/` có thể được nhiều dòng tham chiếu vì chứa ghi chép của nhiều repo cùng mảng.
+Mỗi repo một dòng; một file trong `repos/` có thể được nhiều dòng tham chiếu vì chứa ghi chép của nhiều repo cùng mảng.
 
-| Tên repo | Số sao | Commit gần nhất | Mảng | Người tìm | Link | File ghi chép |
-| --- | --- | --- | --- | --- | --- | --- |
+| Tên repo                        | Số sao | Commit gần nhất | Mảng               | Người tìm | Link                                                         | File ghi chép                                              |
+| ------------------------------- | ------ | --------------- | ------------------ | --------- | ------------------------------------------------------------ | ---------------------------------------------------------- |
+| Block-Bench/blockbench-artifact | 1      | 30/09/2026      | Bộ đề và cách chấm | Quang     | [GitHub](https://github.com/Block-Bench/blockbench-artifact) | [benchmark-and-scoring.md](repos/benchmark-and-scoring.md) |
 
 ### Cách chọn và ghi repo
 
