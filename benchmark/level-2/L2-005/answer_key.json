@@ -9,7 +9,7 @@
   "source": "new_task",
   "author": "Quang",
   "reviewer": "Thanh",
-  "status": "draft",
+  "status": "official",
   "created_at": "2026-12-09",
   "task_files": ["task.sol"],
   "vulnerabilities": [

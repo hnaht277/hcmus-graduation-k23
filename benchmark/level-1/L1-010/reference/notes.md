@@ -1,6 +1,6 @@
 # L1-010 - QuestBoard
 
-Đề gốc Mức 1 soạn mới (`source: "new_task"`, `origin_task_id: null`, `transformations: []`). Tác giả: Quang. Trạng thái `draft`, chờ review chéo. Ticket: [SCRUM-63](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-63). Ticket review: [SCRUM-67](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-67).
+Đề gốc Mức 1 soạn mới (`source: "new_task"`, `origin_task_id: null`, `transformations: []`). Tác giả: Quang. Trạng thái `official`, Thanh đã review chéo. Ticket: [SCRUM-63](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-63). Ticket review: [SCRUM-67](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-67).
 
 ## Lịch sử
 
@@ -49,4 +49,8 @@ cd benchmark
 forge test --match-path "level-1/L1-010/*" -vv
 ```
 
-Tác giả chạy ngày 23/12/2026 trong Docker (ghcr.io/foundry-rs/foundry:v1.9.0, solc 0.8.24, `forge test --force --match-path 'level-1/L1-010/*'`): 11/11 pass. Chạy toàn bộ `forge test --force` (forge trên máy) cùng ngày: 15 suite, 114/114 pass. Người review chạy lại trong Docker trước khi chuyển `official`.
+Tác giả chạy ngày 23/12/2026 trong Docker (ghcr.io/foundry-rs/foundry:v1.9.0, solc 0.8.24, `forge test --force --match-path 'level-1/L1-010/*'`): 11/11 pass. Chạy toàn bộ `forge test --force` (forge trên máy) cùng ngày: 15 suite, 114/114 pass.
+
+Review chéo (Thanh) ngày 25/12/2026, trên commit 806f962: đạt checklist mục 3.6 và đủ các test ở mục 5.1. Xác nhận Mức 1, High và dòng 41–45. `answer_key.json` đúng schema và các ràng buộc mục 3.5. Slither không báo V1, chỉ có cảnh báo low-level call và biến `totalReward` chưa khởi tạo (báo nhầm, mặc định là 0).
+
+Chạy ngày 25/12/2026 trong Docker (ghcr.io/foundry-rs/foundry:v1.9.0, solc 0.8.24, `forge test --force --match-path 'level-1/L1-010/*'`, commit đề 806f962): 11/11 pass. Sau đó code và test không đổi; ngày 31/12/2026, sau khi merge `dev` (commit d9f5363), chạy lại bằng forge trên máy: đề 11/11, cả kho 128/128 pass.
