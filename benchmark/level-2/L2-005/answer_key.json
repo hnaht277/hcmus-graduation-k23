@@ -8,6 +8,7 @@
   "task_severity": "High",
   "source": "new_task",
   "author": "Quang",
+  "reviewer": "Thanh",
   "status": "draft",
   "created_at": "2026-12-09",
   "task_files": ["task.sol"],

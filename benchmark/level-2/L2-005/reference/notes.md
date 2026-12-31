@@ -1,6 +1,6 @@
 # L2-005 - ChallengeRewards
 
-Biến thể Mức 2 của `L1-010` (QuestBoard, đề soạn mới của Quang). Trạng thái `draft`, chờ review chéo. Ticket soạn đề ban đầu: [SCRUM-31](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-31) (PR #22, review chéo bởi Thanh). Ticket sửa: [SCRUM-60](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-60).
+Biến thể Mức 2 của `L1-010` (QuestBoard, đề soạn mới của Quang). Trạng thái `draft`, chờ review chéo. Ticket soạn đề ban đầu: [SCRUM-31](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-31) (PR #22, review chéo bởi Thanh). Ticket sửa: [SCRUM-63](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-63). Ticket review: [SCRUM-67](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-67).
 
 ## Lịch sử
 

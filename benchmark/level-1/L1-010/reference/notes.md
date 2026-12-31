@@ -1,6 +1,6 @@
 # L1-010 - QuestBoard
 
-Đề gốc Mức 1 soạn mới (`source: "new_task"`, `origin_task_id: null`, `transformations: []`). Tác giả: Quang. Trạng thái `draft`, chờ review chéo. Ticket: [SCRUM-60](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-60).
+Đề gốc Mức 1 soạn mới (`source: "new_task"`, `origin_task_id: null`, `transformations: []`). Tác giả: Quang. Trạng thái `draft`, chờ review chéo. Ticket: [SCRUM-63](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-63). Ticket review: [SCRUM-67](https://hcmus-graduation-k23.atlassian.net/browse/SCRUM-67).
 
 ## Lịch sử
 
