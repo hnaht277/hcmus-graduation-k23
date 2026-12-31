@@ -47,10 +47,10 @@ Mỗi paper một dòng và một file trong `papers/`; thêm dòng ngay khi ghi
 | Tên paper | Loại | Năm | Mảng | Người đọc | Link | File tóm tắt |
 | --- | --- | --- | --- | --- | --- | --- |
 | Beyond Copying: Lifelong Smart Contract Security Task Construction via Protocol Mutation | chủ chốt | 2026 | Tạo và biến đổi đề chống nhớ mẫu | My | [arXiv 2610.32453](https://arxiv.org/abs/2610.32453) | [Tóm tắt](papers/2026-beyond-copying.md) |
-| Automated Vulnerability Injection in Solidity Smart Contracts: A Mutation-Based Approach for Benchmark Development | liên quan | 2025 | Cấy lỗi | My | [arXiv 2504.15948](https://arxiv.org/abs/2504.15948) | |
-| Logic Meets Magic: LLMs Cracking Smart Contract Vulnerabilities | liên quan | 2025 | Bộ đề và cách chấm | My | [arXiv 2501.07058](https://arxiv.org/abs/2501.07058) | |
-| VulnGym: Benchmarking Coding Agents for Repository-Level Vulnerability Detection | liên quan | 2026 | Mức đề | My | [arXiv 2608.02001](https://arxiv.org/abs/2608.02001) | |
-| A Systematic Study of Code Obfuscation Against LLM-based Vulnerability Detection | liên quan | 2025 | Mức đề | My | [arXiv 2512.16538](https://arxiv.org/abs/2512.16538) | |
+| Automated Vulnerability Injection in Solidity Smart Contracts: A Mutation-Based Approach for Benchmark Development | liên quan | 2025 | Cấy lỗi | My | [arXiv 2504.15948](https://arxiv.org/abs/2504.15948) | [Tóm tắt](papers/2025-muse-vulnerability-injection.md) |
+| Logic Meets Magic: LLMs Cracking Smart Contract Vulnerabilities | liên quan | 2025 | Bộ đề và cách chấm | My | [arXiv 2501.07058](https://arxiv.org/abs/2501.07058) | [Tóm tắt](papers/2025-logic-meets-magic.md) |
+| VulnGym: Benchmarking Coding Agents for Repository-Level Vulnerability Detection | liên quan | 2026 | Mức đề | My | [arXiv 2608.02001](https://arxiv.org/abs/2608.02001) | [Tóm tắt](papers/2026-vulngym.md) |
+| A Systematic Study of Code Obfuscation Against LLM-based Vulnerability Detection | liên quan | 2025 | Mức đề | My | [arXiv 2512.16538](https://arxiv.org/abs/2512.16538) | [Tóm tắt](papers/2025-code-obfuscation-llm-vuln-detection.md) |
 
 ### Cách chọn và ghi paper
 
@@ -63,10 +63,11 @@ Mỗi paper một dòng và một file trong `papers/`; thêm dòng ngay khi ghi
 
 ## 4. Bảng repo
 
-Bảng hiện chưa có dữ liệu. Mỗi repo một dòng; một file trong `repos/` có thể được nhiều dòng tham chiếu vì chứa ghi chép của nhiều repo cùng mảng.
+Mỗi repo một dòng; một file trong `repos/` có thể được nhiều dòng tham chiếu vì chứa ghi chép của nhiều repo cùng mảng.
 
 | Tên repo | Số sao | Commit gần nhất | Mảng | Người tìm | Link | File ghi chép |
 | --- | --- | --- | --- | --- | --- | --- |
+| Certora/gambit | 217 | 2025-05-07 | Tạo và biến đổi đề chống nhớ mẫu | My | [Certora/gambit](https://github.com/Certora/gambit) | [Ghi chép](repos/task-mutation.md) |
 
 ### Cách chọn và ghi repo
 
