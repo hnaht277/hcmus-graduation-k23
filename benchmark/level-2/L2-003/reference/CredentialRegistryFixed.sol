@@ -2,47 +2,33 @@
 pragma solidity ^0.8.24;
 
 contract CredentialRegistryFixed {
-    enum CredentialState {
-        Unset,
-        Active,
-        Revoked
-    }
-
-    struct Credential {
-        address recipient;
-        CredentialState state;
-    }
-
     error NotIssuer();
-    error InvalidCredentialId();
     error InvalidRecipient();
-    error CredentialAlreadyExists();
+    error CredentialAlreadyActive();
     error CredentialNotActive();
 
     address public immutable issuer;
-    mapping(bytes32 => Credential) public credentials;
+    mapping(address => bool) public hasActiveCredential;
 
     constructor() {
         issuer = msg.sender;
     }
 
-    function award(bytes32 credentialId, address recipient) external {
+    function award(address recipient) external {
         if (msg.sender != issuer) revert NotIssuer();
-        if (credentialId == bytes32(0)) revert InvalidCredentialId();
         if (recipient == address(0)) revert InvalidRecipient();
-        if (credentials[credentialId].state != CredentialState.Unset) revert CredentialAlreadyExists();
+        if (hasActiveCredential[recipient]) revert CredentialAlreadyActive();
 
-        credentials[credentialId] = Credential(recipient, CredentialState.Active);
+        hasActiveCredential[recipient] = true;
     }
 
-    function revoke(bytes32 credentialId) external {
+    function revoke(address recipient) external {
         if (msg.sender != issuer) revert NotIssuer();
-        Credential storage credential = _requireActive(credentialId);
-        credential.state = CredentialState.Revoked;
+        _requireActive(recipient);
+        hasActiveCredential[recipient] = false;
     }
 
-    function _requireActive(bytes32 credentialId) internal view returns (Credential storage credential) {
-        credential = credentials[credentialId];
-        if (credential.state != CredentialState.Active) revert CredentialNotActive();
+    function _requireActive(address recipient) internal view {
+        if (!hasActiveCredential[recipient]) revert CredentialNotActive();
     }
 }

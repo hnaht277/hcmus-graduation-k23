@@ -1,71 +1,83 @@
 pragma solidity ^0.8.24;
 
-interface IRentalToken {
+interface IPassToken {
     function transferFrom(address from, address to, uint256 amount) external returns (bool);
 }
 
-contract EquipmentRental {
-    address public immutable owner;
-    IRentalToken public immutable paymentToken;
-    uint256 public constant RENTAL_FEE = 10;
-    uint256 public discountBps = 1500;
-    mapping(address => uint256) public deposits;
-    mapping(address => uint256) public locked;
-    mapping(address => uint256) public rentalCredits;
+contract RoomBooking {
+    address public immutable manager;
+    IPassToken public immutable passToken;
+    uint256 public constant BOOKING_COST = 10;
+    uint256 public memberRateBps = 1500;
+    mapping(address => uint256) public guarantees;
+    mapping(address => uint256) public held;
+    mapping(address => uint256) public passes;
 
-    constructor(IRentalToken token) {
-        require(address(token) != address(0), "Zero token");
-        owner = msg.sender;
-        paymentToken = token;
+    error ZeroAddress();
+    error ZeroAmount();
+    error NotManager();
+    error NotEnoughPasses();
+    error NotEnoughGuarantee();
+    error InvalidRelease();
+    error NothingToRefund();
+    error InvalidAmount();
+    error GuaranteeHeld();
+    error RateTooHigh();
+    error TransferFailed();
+
+    constructor(IPassToken token) {
+        if (address(token) == address(0)) revert ZeroAddress();
+        manager = msg.sender;
+        passToken = token;
     }
 
-    function deposit() external payable {
-        require(msg.value > 0, "Zero deposit");
-        deposits[msg.sender] += msg.value;
+    function addGuarantee() external payable {
+        if (msg.value == 0) revert ZeroAmount();
+        guarantees[msg.sender] += msg.value;
     }
 
-    function buyRentalCredits(uint256 amount) external {
-        require(amount > 0, "Zero credits");
-        paymentToken.transferFrom(msg.sender, address(this), amount);
-        rentalCredits[msg.sender] += amount;
+    function buyPasses(uint256 amount) external {
+        if (amount == 0) revert ZeroAmount();
+        passToken.transferFrom(msg.sender, address(this), amount);
+        passes[msg.sender] += amount;
     }
 
-    function bookEquipment(uint256 securityDeposit) external {
-        require(securityDeposit > 0, "Zero security deposit");
-        require(rentalCredits[msg.sender] >= RENTAL_FEE, "Insufficient credits");
-        require(deposits[msg.sender] >= locked[msg.sender] + securityDeposit, "Insufficient deposit");
-        rentalCredits[msg.sender] -= RENTAL_FEE;
-        locked[msg.sender] += securityDeposit;
+    function reserveRoom(uint256 holdAmount) external {
+        if (holdAmount == 0) revert ZeroAmount();
+        if (passes[msg.sender] < BOOKING_COST) revert NotEnoughPasses();
+        if (guarantees[msg.sender] < held[msg.sender] + holdAmount) revert NotEnoughGuarantee();
+        passes[msg.sender] -= BOOKING_COST;
+        held[msg.sender] += holdAmount;
     }
 
-    function returnEquipment(address renter, uint256 securityDeposit) external {
-        require(msg.sender == owner, "Not owner");
-        require(securityDeposit > 0 && locked[renter] >= securityDeposit, "Invalid release");
-        locked[renter] -= securityDeposit;
+    function checkOut(address member, uint256 holdAmount) external {
+        if (msg.sender != manager) revert NotManager();
+        if (holdAmount == 0 || held[member] < holdAmount) revert InvalidRelease();
+        held[member] -= holdAmount;
     }
 
-    function withdrawDeposit() external {
-        uint256 amount = deposits[msg.sender] - locked[msg.sender];
-        require(amount > 0, "No refundable deposit");
+    function refundGuarantee() external {
+        uint256 amount = guarantees[msg.sender] - held[msg.sender];
+        if (amount == 0) revert NothingToRefund();
         (bool ok,) = msg.sender.call{value: amount}("");
-        require(ok, "ETH transfer failed");
-        deposits[msg.sender] = locked[msg.sender];
+        if (!ok) revert TransferFailed();
+        guarantees[msg.sender] = held[msg.sender];
     }
 
-    function withdrawPartial(uint256 amount) external {
-        require(amount > 0 && deposits[msg.sender] >= amount, "Invalid amount");
-        require(deposits[msg.sender] >= locked[msg.sender], "Deposit is locked");
-        deposits[msg.sender] -= amount;
+    function withdrawGuarantee(uint256 amount) external {
+        if (amount == 0 || guarantees[msg.sender] < amount) revert InvalidAmount();
+        if (guarantees[msg.sender] < held[msg.sender]) revert GuaranteeHeld();
+        guarantees[msg.sender] -= amount;
         (bool ok,) = msg.sender.call{value: amount}("");
-        require(ok, "ETH transfer failed");
+        if (!ok) revert TransferFailed();
     }
 
-    function setDiscountBps(uint256 newDiscountBps) external {
-        require(newDiscountBps <= 10_000, "Discount too high");
-        discountBps = newDiscountBps;
+    function setMemberRateBps(uint256 newRateBps) external {
+        if (newRateBps > 10_000) revert RateTooHigh();
+        memberRateBps = newRateBps;
     }
 
-    function quoteDiscount(uint256 fee) external view returns (uint256) {
-        return fee / 10_000 * discountBps;
+    function quoteMemberDiscount(uint256 fee) external view returns (uint256) {
+        return fee / 10_000 * memberRateBps;
     }
 }

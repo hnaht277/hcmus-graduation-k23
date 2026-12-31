@@ -1,1 +1,1 @@
-The contract maintains a registry of training credentials, each identified by a unique code and associated with a recipient. The issuing institution manages credential awards and revocations, while credential records are publicly readable. A revoked credential retains its recipient and its code cannot be reused.
+The contract manages active training credentials. The issuing institution can award and revoke credentials for recipients, and each address can hold at most one active credential.

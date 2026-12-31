@@ -1,1 +1,1 @@
-The contract runs an ETH pawn desk. Customers pledge ETH, take cash advances from the desk's funds, repay their advances, and redeem pledged ETH. Each customer's pledge is meant to stay at least 150% of their outstanding advance.
+The contract runs an ETH pawn desk. Customers pledge ETH, take ETH advances from the desk's funds, and redeem their pledged ETH. Each customer's pledge is meant to stay at least 150% of their outstanding advance.
