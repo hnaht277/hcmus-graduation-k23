@@ -1,0 +1,1 @@
+The contract manages deposits and rental credits for an equipment rental service. Renters can add ETH deposits, purchase rental credits with a payment token, book equipment, and withdraw available deposits. The owner can release deposits when equipment is returned and configure the discount rate used for quotes.
