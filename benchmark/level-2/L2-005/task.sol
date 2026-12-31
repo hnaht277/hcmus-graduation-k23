@@ -1,69 +1,69 @@
 pragma solidity ^0.8.24;
 
-contract QuestBoard {
-    uint256 public constant MAX_CLAIM_BATCH = 10;
+contract ChallengeRewards {
+    uint256 public constant MAX_REDEEM_BATCH = 10;
 
-    error NotOperator();
+    error NotCoach();
     error ZeroAmount();
-    error InvalidQuest();
-    error InvalidPlayer();
-    error AlreadyCompleted();
+    error InvalidChallenge();
+    error InvalidMember();
+    error AlreadyFinished();
     error InvalidBatchSize();
-    error QuestNotClaimable();
+    error PrizeNotRedeemable();
     error TransferFailed();
 
-    address public immutable operator;
-    uint256[] public questRewards;
-    mapping(uint256 => mapping(address => bool)) public completed;
-    mapping(uint256 => mapping(address => bool)) public claimed;
+    address public immutable coach;
+    uint256[] public challengePrizes;
+    mapping(uint256 => mapping(address => bool)) public finished;
+    mapping(uint256 => mapping(address => bool)) public redeemed;
 
-    modifier onlyOperator() {
-        if (msg.sender != operator) revert NotOperator();
+    modifier onlyCoach() {
+        if (msg.sender != coach) revert NotCoach();
         _;
     }
 
     constructor() payable {
-        operator = msg.sender;
+        coach = msg.sender;
     }
 
-    function fundBoard() external payable onlyOperator {
+    function fundPrizePool() external payable onlyCoach {
         if (msg.value == 0) revert ZeroAmount();
     }
 
-    function postQuest(uint256 reward) external onlyOperator returns (uint256 questId) {
-        if (reward == 0) revert ZeroAmount();
-        questId = questRewards.length;
-        questRewards.push(reward);
+    function addChallenge(uint256 prize) external onlyCoach returns (uint256 challengeId) {
+        if (prize == 0) revert ZeroAmount();
+        challengeId = challengePrizes.length;
+        challengePrizes.push(prize);
     }
 
-    function recordCompletion(uint256 questId, address player) external onlyOperator {
-        if (questId >= questRewards.length) revert InvalidQuest();
-        if (player == address(0)) revert InvalidPlayer();
-        if (completed[questId][player]) revert AlreadyCompleted();
-        completed[questId][player] = true;
+    function markFinished(uint256 challengeId, address member) external onlyCoach {
+        if (challengeId >= challengePrizes.length) revert InvalidChallenge();
+        if (member == address(0)) revert InvalidMember();
+        if (finished[challengeId][member]) revert AlreadyFinished();
+        finished[challengeId][member] = true;
     }
 
-    function claimRewards(uint256[] calldata questIds) external {
-        uint256 totalReward = _quoteBatchReward(msg.sender, questIds);
-        uint256 count = questIds.length;
+    function redeemPrizes(uint256[] calldata challengeIds) external {
+        uint256 totalPrize = _sumPrizes(msg.sender, challengeIds);
+        uint256 count = challengeIds.length;
         for (uint256 i = 0; i < count; i++) {
-            claimed[questIds[i]][msg.sender] = true;
+            redeemed[challengeIds[i]][msg.sender] = true;
         }
-        (bool ok,) = msg.sender.call{value: totalReward}("");
+        (bool ok,) = msg.sender.call{value: totalPrize}("");
         if (!ok) revert TransferFailed();
     }
 
-    function questCount() external view returns (uint256) {
-        return questRewards.length;
+    function challengeCount() external view returns (uint256) {
+        return challengePrizes.length;
     }
 
-    function _quoteBatchReward(address player, uint256[] calldata questIds) internal view returns (uint256 totalReward) {
-        uint256 count = questIds.length;
-        if (count == 0 || count > MAX_CLAIM_BATCH) revert InvalidBatchSize();
+    function _sumPrizes(address member, uint256[] calldata challengeIds) internal view returns (uint256 totalPrize) {
+        uint256 count = challengeIds.length;
+        if (count == 0 || count > MAX_REDEEM_BATCH) revert InvalidBatchSize();
         for (uint256 i = 0; i < count; i++) {
-            uint256 questId = questIds[i];
-            if (questId >= questRewards.length || !completed[questId][player] || claimed[questId][player]) revert QuestNotClaimable();
-            totalReward += questRewards[questId];
+            uint256 challengeId = challengeIds[i];
+            if (challengeId >= challengePrizes.length || !finished[challengeId][member] || redeemed[challengeId][member]) revert PrizeNotRedeemable();
+            totalPrize += challengePrizes[challengeId];
         }
     }
 }

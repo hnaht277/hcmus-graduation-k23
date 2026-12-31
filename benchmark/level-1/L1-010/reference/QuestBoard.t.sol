@@ -62,7 +62,7 @@ contract QuestBoardTest is Test {
         assertTrue(taskBoard.claimed(0, attacker));
 
         uint256[] memory bobBatch = _singleBatch(1);
-        vm.expectRevert(TaskQuestBoard.TransferFailed.selector);
+        vm.expectRevert(bytes("Transfer failed"));
         vm.prank(bob);
         taskBoard.claimRewards(bobBatch);
     }
@@ -79,16 +79,16 @@ contract QuestBoardTest is Test {
         assertTrue(board.claimed(0, attacker));
 
         uint256[] memory bobBatch = _singleBatch(1);
-        vm.expectRevert(QuestBoard.TransferFailed.selector);
+        vm.expectRevert(bytes("Transfer failed"));
         vm.prank(bob);
         board.claimRewards(bobBatch);
     }
 
-    // Fixed version (QuestBoardFixed.sol): duplicate quest IDs in the batch revert with DuplicateQuest.
+    // Fixed version (QuestBoardFixed.sol): duplicate quest IDs in the batch revert with "Duplicate quest".
     function test_AttackFailsOnFixed() public {
         uint256[] memory duplicateBatch = _duplicateZeroBatch(5);
 
-        vm.expectRevert(QuestBoardFixed.DuplicateQuest.selector);
+        vm.expectRevert(bytes("Duplicate quest"));
         vm.prank(attacker);
         boardFixed.claimRewards(duplicateBatch);
 
@@ -116,39 +116,39 @@ contract QuestBoardTest is Test {
         assertTrue(boardFixed.claimed(1, bob));
         assertTrue(boardFixed.claimed(2, bob));
 
-        vm.expectRevert(QuestBoardFixed.QuestNotClaimable.selector);
+        vm.expectRevert(bytes("Quest not claimable"));
         vm.prank(attacker);
         boardFixed.claimRewards(attackerBatch);
     }
 
-    // Empty claim batch reverts with InvalidBatchSize on task.sol.
+    // Empty claim batch reverts with "Invalid batch size" on task.sol.
     function test_EmptyBatchRevertsOnTask() public {
-        vm.expectRevert(TaskQuestBoard.InvalidBatchSize.selector);
+        vm.expectRevert(bytes("Invalid batch size"));
         vm.prank(attacker);
         taskBoard.claimRewards(new uint256[](0));
     }
 
-    // Empty claim batch reverts with InvalidBatchSize on QuestBoardFixed.sol.
+    // Empty claim batch reverts with "Invalid batch size" on QuestBoardFixed.sol.
     function test_EmptyBatchRevertsOnFixed() public {
-        vm.expectRevert(QuestBoardFixed.InvalidBatchSize.selector);
+        vm.expectRevert(bytes("Invalid batch size"));
         vm.prank(attacker);
         boardFixed.claimRewards(new uint256[](0));
     }
 
-    // Batch above MAX_CLAIM_BATCH (11 IDs) reverts with InvalidBatchSize on task.sol.
+    // Batch above MAX_CLAIM_BATCH (11 IDs) reverts with "Invalid batch size" on task.sol.
     function test_BatchAboveLimitRevertsOnTask() public {
         uint256[] memory oversizedBatch = _duplicateZeroBatch(11);
 
-        vm.expectRevert(TaskQuestBoard.InvalidBatchSize.selector);
+        vm.expectRevert(bytes("Invalid batch size"));
         vm.prank(attacker);
         taskBoard.claimRewards(oversizedBatch);
     }
 
-    // Batch above MAX_CLAIM_BATCH (11 IDs) reverts with InvalidBatchSize before duplicate checks on QuestBoardFixed.sol.
+    // Batch above MAX_CLAIM_BATCH (11 IDs) reverts with "Invalid batch size" before duplicate checks on QuestBoardFixed.sol.
     function test_BatchAboveLimitRevertsOnFixed() public {
         uint256[] memory oversizedBatch = _duplicateZeroBatch(11);
 
-        vm.expectRevert(QuestBoardFixed.InvalidBatchSize.selector);
+        vm.expectRevert(bytes("Invalid batch size"));
         vm.prank(attacker);
         boardFixed.claimRewards(oversizedBatch);
     }
@@ -187,7 +187,7 @@ contract QuestBoardTest is Test {
         assertEq(address(board).balance, 1 ether);
     }
 
-    // Fixed version (QuestBoardFixed.sol): non-adjacent duplicate IDs [0, 1, 0] revert with DuplicateQuest.
+    // Fixed version (QuestBoardFixed.sol): non-adjacent duplicate IDs [0, 1, 0] revert with "Duplicate quest".
     function test_NonAdjacentDuplicateAttackFailsOnFixed() public {
         vm.prank(operator);
         boardFixed.recordCompletion(1, attacker);
@@ -197,7 +197,7 @@ contract QuestBoardTest is Test {
         batch[1] = 1;
         batch[2] = 0;
 
-        vm.expectRevert(QuestBoardFixed.DuplicateQuest.selector);
+        vm.expectRevert(bytes("Duplicate quest"));
         vm.prank(attacker);
         boardFixed.claimRewards(batch);
 
