@@ -68,3 +68,4 @@ Khi soạn đề mới, thêm một dòng với số kế tiếp của mức nga
 
 | Mã cũ | Mã mới | Ngày | Lý do |
 | ----- | ------ | ---- | ----- |
+| `L2-001` | `L1-009` | 23/12/2026 | `L2-001` cũ (EquipmentRental) là code gốc, chưa biến đổi nên thuộc Mức 1; mã `L2-001` dùng lại cho biến thể RoomBooking |

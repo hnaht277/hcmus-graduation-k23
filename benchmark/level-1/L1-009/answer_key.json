@@ -10,7 +10,7 @@
   "author": "Quang",
   "reviewer": "Khang",
   "status": "official",
-  "created_at": "2026-12-23",
+  "created_at": "2026-12-01",
   "task_files": ["task.sol"],
   "vulnerabilities": [
     {

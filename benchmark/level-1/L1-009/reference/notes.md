@@ -6,7 +6,7 @@
 
 Package này trước đây được đăng ký là `L2-001` (commit `5260a31`, review chéo và lên `official` ở SCRUM-33, commit `53dd0c6`). Nhưng `L2-001` khi đó là code gốc của bài tập, `origin_task_id: null`, `transformations: []`, tức là chưa biến đổi gì để thành Mức 2. Khi sửa `L2-001` theo ranh giới Mức 2 đã chốt với người hướng dẫn (đổi bối cảnh nghiệp vụ, giữ nguyên logic nghiệp vụ, tham khảo L2-002), code gốc được tách thành đề `L1-009` để `L2-001` có `origin_task_id` trỏ về một đề gốc có thật (`answer-schema-and-severity-matrix.md` mục 3.5).
 
-So với `L2-001` cũ: code, đáp án (5 lỗi, số dòng), mô tả và 16 test giữ nguyên; chỉ đổi `task_id`, `difficulty` = 1, `status` = `draft`, `created_at`, bỏ `reviewer` chờ người review mới.
+So với `L2-001` cũ: code, đáp án (5 lỗi, số dòng), mô tả và 16 test giữ nguyên; chỉ đổi `task_id`, `difficulty` = 1, `status` = `draft`, bỏ `reviewer` chờ người review mới. `created_at` giữ 2026-12-01 vì code đã có từ commit `5260a31`.
 
 Nguồn ở commit `0978861`: `src/EquipmentRentalVulnerable.sol`, `src/EquipmentRentalFixed.sol`, `src/IRentalToken.sol`, `test/EquipmentRental.t.sol`, `test/helpers/RentalTestHelpers.sol`. `task.sol` gộp interface và contract vào một file, bỏ comment và SPDX, dùng tên `EquipmentRental`. Số dòng đáp án tính trên `task.sol`.
 
