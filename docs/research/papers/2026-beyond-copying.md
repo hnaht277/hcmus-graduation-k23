@@ -15,7 +15,7 @@
 
 ### Lý do chọn paper chủ chốt
 
-Mức liên quan tự đánh giá: từ 80% trở lên. Giống đồ án, paper xây benchmark đánh giá AI tìm lỗi smart contract và tạo nhiều phiên bản đề từ một lỗi gốc để hạn chế việc AI dùng lại đáp án có sẵn. Khác biệt chính: paper dùng LLM tạo đề và không có thang độ khó.
+Mức liên quan tự đánh giá từ 80% trở lên vì giống đồ án, paper xây benchmark đánh giá AI tìm lỗi smart contract và tạo nhiều phiên bản đề từ một lỗi gốc để hạn chế việc AI dùng lại đáp án có sẵn. Khác biệt chính là paper dùng LLM tạo đề và không có thang độ khó.
 
 ## 2. Đại ý của paper
 
@@ -199,7 +199,7 @@ Người chấm phần giải thích không biết báo cáo thuộc model nào;
 - **Tác động của biến đổi (§4.2.3, C.1.4, C.2):** trung bình 6 model từ Base → Combined: detect 35,5% → 35,2% \*, exploit 41,3% → 46,2% \*, patch 50,5% → 42,3% (mọi khoảng tin cậy 95% đều chứa 0, Bảng 8 → chưa kết luận được đề khó hơn). Tuy nhiên tổng điểm che mất biến động từng đề (vd exploit: DeepSeek-V4.1-Flash thêm 12 case, mất 6; Qwen3.8-Max thêm 10, mất 3) → **Finding 2:** biến đổi làm thay đổi _đề nào_ AI giải được, kể cả khi tổng điểm tăng. Protocol mutation buộc 68,2% (60/88) exploit phải sửa sâu hơn việc thêm bước chuẩn bị (so với 9,0% ở simple preparation, Bảng 9). Case SMOOFSStaking (Hình 6, C.2) cũng cho thấy hiểu đúng lỗi chưa đủ để khai thác được.
 - **Ablation quy trình tạo đề (§4.2.4, Bảng 3):** trên 122 đề xuất từ 61 case, full method đạt 82,0% (1,50 USD/bản đạt) so với viết lại trực tiếp 53,3% (1,73 USD); bỏ test feedback giảm mạnh nhất còn 50,0% (bỏ execution trace: 59,8%; bỏ paired checks: 61,5%) → **Finding 3:** sửa dần theo test thất bại cho nhiều đề đạt hơn chỉ kiểm tra cuối. Simple preparation đạt 86,1% nhưng đề dễ thích nghi (9,0%).
 
-_\* Số có dấu `*` do người đọc tự tính từ Bảng 2 và Bảng 10._
+_\* Số có dấu `*` do người đọc tự tính từ Bảng 2, Bảng 5 và Bảng 10._
 
 **Hạn chế:**
 
@@ -212,23 +212,25 @@ _\* Số có dấu `*` do người đọc tự tính từ Bảng 2 và Bảng 10
 
 ## 3. Dùng được gì cho đồ án
 
+_Lưu ý: Các điểm dưới đây là nhận xét và đề xuất của người đọc, chưa phải quyết định đã được nhóm duyệt._
+
 ### 3.1. Áp dụng vào quy trình tạo, kiểm chứng và review đề
 
 - **Chuẩn hóa kiểm chứng cặp bản lỗi – bản sửa `(P, Q)` (§3.2.1, §3.2.3):**
   - _Paper làm:_ mọi đề chỉ được nhận khi tấn công thành công trên bản lỗi `P`, thất bại trên bản đã sửa `Q`, và test chức năng bình thường pass trên cả hai.
-  - _Áp dụng:_ đối chiếu trực tiếp với bộ test trong `reference/` của nhóm — đảm bảo `exploit_test` pass trên `task.sol` / bản lỗi (chứng minh lỗi khai thác được), fail trên `<Contract>Fixed.sol` (chứng minh bản sửa chặn đúng lỗi gốc), và chức năng bình thường vẫn chạy đúng trên cả hai.
+  - _Đề xuất áp dụng:_ đối chiếu trực tiếp với bộ test trong `reference/` của nhóm — đảm bảo `exploit_test` pass trên `task.sol` / bản lỗi (chứng minh lỗi khai thác được), fail trên `<Contract>Fixed.sol` (chứng minh bản sửa chặn đúng lỗi gốc), và chức năng bình thường vẫn chạy đúng trên cả hai.
 - **Bổ sung checklist review chéo từ danh sách lý do loại đề (A.4):** khi review đề của thành viên khác, có thể thêm 6 tiêu chí lọc lỗi tạo đề từ paper: _thiếu hành vi; lỗi bị thay hoặc phát sinh lối tắt ngoài ý muốn; mất lỗi; điều kiện không thể đạt; hỏng chức năng bình thường; thiếu bằng chứng_ (`answer_key.json`, bản sửa, test trong `reference/`).
 
 ### 3.2. Áp dụng vào cách đánh giá, chấm điểm và báo cáo
 
 - **So sánh theo cặp đề gốc – đề biến đổi, đếm số đề "được thêm / mất đi" (Finding 2, Bảng 8):**
   - _Vấn đề paper chỉ ra:_ tổng tỷ lệ thành công có thể che giấu biến động thực tế (vd ở exploit, DeepSeek-V4.1-Flash giải thêm 12 case nhưng mất 6 case khi biến đổi). Nếu chỉ nhìn tổng điểm Mức 1 và Mức 2 gần bằng nhau, ta sẽ không thấy việc AI sai ở đề cũ nhưng lại đúng ở đề mới.
-  - _Áp dụng:_ dùng `origin_task_id` để ghép cặp Mức 1 → Mức 2 (và Mức 3) trong báo cáo kết quả, thống kê rõ số đề giữ đúng, mất đi và được thêm. Vì kho đề còn nhỏ, luôn ghi số đếm kèm `%` (vd `8/20 (40%)`).
+  - _Đề xuất áp dụng:_ dùng `origin_task_id` để ghép cặp Mức 1 → Mức 2 (và Mức 3) trong báo cáo kết quả, thống kê rõ số đề giữ đúng, mất đi và được thêm. Vì kho đề còn nhỏ, luôn ghi số đếm kèm `%` (vd `8/20 (40%)`).
 - **Chạy AI trên bản đã sửa để đo báo nhầm (repaired control `Q`, B.4.2):**
   - _Mục đích (trực tiếp trả lời câu hỏi nghiên cứu của đồ án):_ kiểm tra xem AI thật sự hiểu lỗi hay chỉ nhớ mẫu quen. Nếu AI thấy cấu trúc quen mặt (vd hàm `withdraw` có `.call`) là tự động báo lỗi mà không kiểm tra kỹ luồng thực thi, nó sẽ vẫn báo lỗi cũ ngay cả khi bản sửa đã chặn được lỗ hổng. Ngoài ra, cách đo này giúp phát hiện các model đạt Recall cao trên `task.sol` chỉ nhờ "thấy gì cũng báo lỗi".
-  - _Cách áp dụng:_ lấy `<Contract>Fixed.sol`, làm sạch (xóa toàn bộ comment, đặt tên trung tính giống `task.sol`) rồi cho AI chấm ở một **phiên chạy độc lập** (AI không biết đây là bản đã sửa). Tuyệt đối không đưa bản sửa kèm đề gốc vì AI không được thấy bản sửa.
+  - _Đề xuất áp dụng:_ lấy `<Contract>Fixed.sol`, làm sạch (xóa toàn bộ comment, đặt tên trung tính giống `task.sol`) rồi cho AI chấm ở một **phiên chạy độc lập** (AI không biết đây là bản đã sửa). Tuyệt đối không đưa bản sửa kèm đề gốc vì AI không được thấy bản sửa.
 - **Không nên chấm detect chỉ dựa trên vị trí (Bảng 5 & đối chiếu script public):**
-  - _Thực tế từ paper:_ trên cả 6 model, tỷ lệ AI chỉ đúng vị trí luôn cao hơn tỷ lệ giải thích đúng bản chất lỗi (chênh 4,9–7,9 điểm %) — nghĩa là AI hay đoán trúng hàm có lỗi nhưng nhận diện sai loại lỗi hoặc nguyên nhân. Ngoài ra, script chấm tự động công bố trên repo của paper hiện chỉ mới so tên file và tên hàm.
+  - _Thực tế từ paper:_ trên cả 6 model, tỷ lệ AI chỉ đúng vị trí luôn cao hơn tỷ lệ giải thích đúng bản chất lỗi (chênh 4,9–7,9 điểm % \*) — nghĩa là AI hay đoán trúng hàm có lỗi nhưng nhận diện sai loại lỗi hoặc nguyên nhân. Ngoài ra, script chấm tự động công bố trên repo của paper hiện chỉ mới so tên file và tên hàm.
   - _Áp dụng:_ giữ nguyên tiêu chí chấm đã chốt của nhóm (**đúng loại lỗi + đúng hàm + dòng ±2**), không rút gọn về mức chỉ so file/hàm để tránh chấm quá lỏng.
 
 ### 3.3. Gợi ý cho đề Mức 2 và Mức 3
@@ -236,7 +238,7 @@ _\* Số có dấu `*` do người đọc tự tính từ Bảng 2 và Bảng 10
 - **Mức 2 chỉ tương ứng một phần của `Equivalent control` (§3.2.2, §4.1):** trong paper, `Equivalent control` cho phép 2 hướng biến đổi sao cho lỗ hổng và tấn công cũ vẫn chạy được:
   - _(a) Đổi cách trình bày (`presentation`)_ — giữ nguyên logic, chỉ đổi bề mặt code.
   - _(b) Đổi hành vi ngoài đường tấn công_ — vd thêm nút tạm dừng ở một hàm khác.
-  - Căn cứ quy định Mức 2 ([project-overview.md:29](../../project-overview.md): đổi tên và cách viết): Mức 2 của nhóm **chỉ áp dụng hướng (a)**, không áp dụng hướng (b) vì thêm/sửa hành vi ở nhánh khác đã là thay đổi logic nghiệp vụ. => Chỉ đổi bối cảnh nghiệp vụ
+  - Căn cứ quy định Mức 2 ([project-overview.md:29](../../project-overview.md): đổi tên và cách viết): Mức 2 của nhóm **chỉ áp dụng hướng (a)**, không áp dụng hướng (b) vì thêm/sửa hành vi ở nhánh khác đã là thay đổi logic nghiệp vụ.
 - **Kiểu `Change 1 / Change 2` không hợp Mức 2, mà gần với Mức 3:** việc thêm bước/quy tắc bắt buộc vào workflow (như đăng ký trước khi nạp, mở lịch trước khi chuyển kỳ) làm thay đổi logic nghiệp vụ và kịch bản khai thác nên không dùng cho Mức 2. Hướng này gần với **Mức 3** ([project-overview.md:31](../../project-overview.md): _"Lỗi trải qua nhiều hàm"_; [answer-schema-and-severity-matrix.md:185-186](../../benchmark-conventions/answer-schema-and-severity-matrix.md): `multi_function` / `multi_contract`). Tuy nhiên, rút kinh nghiệm từ Finding 1 (63/89 bài detect sau `Change 1/2` vẫn giữ nguyên chẩn đoán cũ), ở Mức 3 không nên chỉ thêm 1 dòng kiểm tra đơn giản ở đầu hàm, mà nên thiết kế sao cho bản thân điều kiện gây lỗi trải qua nhiều hàm/contract để AI buộc phải đọc liên hàm mới phát hiện được.
 - **Cách tự kiểm tra nhanh đề Mức 2 có bị đổi logic không (từ _mechanical porting_, §3.2.2):**
   - _Cách làm:_ lấy test khai thác của đề gốc Mức 1, chỉ cập nhật tên contract/hàm/biến và interface cho khớp đề Mức 2 (giữ nguyên các bước tấn công) rồi chạy thử.
@@ -253,15 +255,16 @@ Tất cả theo [arXiv 2610.32453v1](https://arxiv.org/html/2610.32453v1), trừ
 | Dựng lại cặp gốc, 4 điều kiện cặp gốc hợp lệ                             | §3.2.1                                                                                                                               | arXiv v1                                                                                                                         |
 | Calling condition, 3 kiểu đổi, original/adapted attack                   | §3.2.2                                                                                                                               | arXiv v1                                                                                                                         |
 | 3 bài, 4 kiểm tra (a)–(d), sửa và nhận đề                                | §3.2.3                                                                                                                               | arXiv v1                                                                                                                         |
-| Ví dụ 5 phiên bản; full factorial                                        | A.1, Bảng 4; B.1                                                                                                                     | arXiv v1                                                                                                                         |
+| Ví dụ 5 phiên bản; full factorial                                        | A.1, Bảng 4; B.1, B.5                                                                                                                | arXiv v1                                                                                                                         |
 | Giới hạn 10 lần sửa; quy tắc chống lộ đề; lý do loại đề                  | A.2; A.3, B.4.1; A.4                                                                                                                 | arXiv v1                                                                                                                         |
 | Mẫu 61 case, model, cấu hình chạy                                        | §4.1, B.2, B.3                                                                                                                       | arXiv v1                                                                                                                         |
 | Cách chấm detect; quy tắc chung, khoảng tin cậy                          | B.4.2; B.5                                                                                                                           | arXiv v1                                                                                                                         |
+| Patch pass hết test vẫn chưa chắc đúng hoàn toàn                         | B.4.4                                                                                                                                | arXiv v1                                                                                                                         |
 | Kết quả chung; tỷ lệ detect, báo nhầm; chi phí                           | §4.2.1, Bảng 2; Bảng 5; Bảng 7                                                                                                       | arXiv v1                                                                                                                         |
-| Ảnh hưởng của đáp án có sẵn, chép đáp án                                 | §4.2.2, Bảng 10, Bảng 11                                                                                                             | arXiv v1                                                                                                                         |
+| Ảnh hưởng của đáp án có sẵn, chép đáp án                                 | §4.2.2, Bảng 10, Bảng 11, C.3                                                                                                        | arXiv v1                                                                                                                         |
 | Điều chỉnh sau biến đổi; 68,2% so với 9,0%; khoảng tin cậy               | §4.2.3, Bảng 9; Bảng 8, C.1.4                                                                                                        | arXiv v1                                                                                                                         |
 | Ví dụ SMOOFSStaking                                                      | Hình 6, C.2                                                                                                                          | arXiv v1                                                                                                                         |
 | Ablation, chi phí tạo đề                                                 | §4.2.4, Bảng 3                                                                                                                       | arXiv v1                                                                                                                         |
 | Bộ kiểm tra đầy đủ chỉ cho 305 phiên bản                                 | C.3.1                                                                                                                                | arXiv v1                                                                                                                         |
 | 3 finding, kết luận                                                      | §4.2.2–4.2.4, §5                                                                                                                     | arXiv v1                                                                                                                         |
-| Script chấm detect, runtime, thao tác exploit, ngưỡng security objective | `prompt.md`, `info.json`, `task_manifest.csv`, `oracle/spec.md`, `judge/judge.py`, `construction/lib.py`, `construction/gold/*.json` | [ConstraintDial](https://github.com/sfofgalaxy/ConstraintDial), [dataset](https://huggingface.co/datasets/Ziffer/constraintdial) |
+| Script chấm detect, runtime, thao tác exploit, ngưỡng security objective | `prompt.md`, `info.json`, `task_manifest.csv`, `oracle/spec.md`, `judge/judge.py`, `construction/lib.py`, `construction/gold/*.json`, `run_gold.py`, `README.md`, `infra/revm_node.py`, `bootstrap.py` | [ConstraintDial](https://github.com/sfofgalaxy/ConstraintDial), [dataset](https://huggingface.co/datasets/Ziffer/constraintdial) |
